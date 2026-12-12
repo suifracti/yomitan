@@ -248,7 +248,10 @@ export class CaptionList {
  * @returns {{recommended: Set<string>, items: {word: string, gloss: string, term: string, cueId: string}[], learning: number, wpm: number}}
  */
 export function learningCaptions(session, words, cardContexts = []) {
-    /** @param {string} text */
+    /**
+     * @param {string} text
+     * @returns {string}
+     */
     const normalize = (text) => text.toLowerCase().replaceAll(/\s+/g, ' ').trim();
     const carded = new Set(cardContexts.map((row) => {
         const info = wordInfo(row.word, words);

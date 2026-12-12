@@ -51,6 +51,7 @@
     /**
      * @this {XMLHttpRequest}
      * @param {[body?: XMLHttpRequestBodyInit | null]} args
+     * @returns {void}
      */
     XMLHttpRequest.prototype.send = function captionSend(...args) {
         this.addEventListener('load', () => {

@@ -24,11 +24,21 @@ const head = '<head><style id="study-ui-style"></style></head>';
 
 test('level candidates exclude saved and function words, and page selection writes only unchecked words as known', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: head + '<p>We appreciate sophisticated architecture every day.</p>', url: 'https://example.test/article'}});
-    const calls = []; vi.stubGlobal('chrome', {runtime: {sendMessage: async (message) => { calls.push(message); return {ok: true, value: message.studyAction === 'knownWords' ? {known: [], ignored: []} : true}; }}});
-    const {WordMarks} = await import('../ext/js/study/word-marks.js'); const marks = new WordMarks(); marks._encounters = false;
+    const calls = [];
+    vi.stubGlobal('chrome', {runtime: {sendMessage: async (message) => {
+        calls.push(message);
+        return {ok: true, value: message.studyAction === 'knownWords' ? {known: [], ignored: []} : true};
+    }}});
+    const {WordMarks} = await import('../ext/js/study/word-marks.js');
+    const marks = new WordMarks();
+    // eslint-disable-next-line no-underscore-dangle
+    marks._encounters = false;
+    // eslint-disable-next-line no-underscore-dangle
     marks._levels = {we: [1, 1], appreciate: [3, 2000], sophisticated: [6, 9000], architecture: [3, 4000]}; marks._glosses = {appreciate: '欣赏', sophisticated: '复杂的', architecture: '建筑'};
+    // eslint-disable-next-line no-underscore-dangle
     marks._words = {architecture: {s: 'learning'}}; marks._highlights = {possible: new Set(), learning: new Set()};
     try {
+        // eslint-disable-next-line no-underscore-dangle
         marks._mark(document.querySelector('p').firstChild); expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate', 'sophisticated']);
         await marks.openPageWords(); document.querySelector('#study-page-words input').checked = true;
         const done = [...document.querySelectorAll('#study-page-words button')].find((n) => n.textContent === '完成'); done.click();
@@ -36,7 +46,11 @@ test('level candidates exclude saved and function words, and page selection writ
         expect(calls.some((c) => c.studyAction === 'pageWordsSave')).toBe(false);
         [...document.querySelectorAll('[role=status] button')].find((b) => b.textContent === '撤销').click();
         await vi.waitFor(() => expect(calls.some((c) => c.data.known?.remove?.includes('sophisticated'))).toBe(true));
-        marks._words.sophisticated = {s: 'ignored'}; marks._mark(document.querySelector('p').firstChild); expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate']);
+        // eslint-disable-next-line no-underscore-dangle
+        marks._words.sophisticated = {s: 'ignored'};
+        // eslint-disable-next-line no-underscore-dangle
+        marks._mark(document.querySelector('p').firstChild);
+        expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate']);
     } finally { vi.unstubAllGlobals(); await env.teardown(global); }
 });
 

@@ -1370,13 +1370,15 @@ export function prepareStudyService(lookupDictionary = null) {
                     await service.refreshWordStatus().catch(() => { colourIncomplete = true; });
                 }
                 return {saved, ...(error ? {error} : {}), ...(colourIncomplete ? {colourIncomplete} : {}), ...(localSyncIncomplete ? {localSyncIncomplete} : {})};
-            })().then((value) => reply({ok: true, value}), (error) => reply({ok: false, error: error.message})); return true;
+            })().then((value) => reply({ok: true, value}), (/** @type {unknown} */ error) => reply({ok: false, error: error instanceof Error ? error.message : String(error)})); return true;
         }
         if (studyAction === 'youtubeCaptionTracks' && sender.id === chrome.runtime.id && sender.tab?.id && /^https:\/\/(www\.)?youtube\.com\//.test(sender.url || '')) {
             void chrome.scripting.executeScript({target: {tabId: sender.tab.id, frameIds: [sender.frameId || 0]},
                 world: 'MAIN',
                 func: () => {
-                    const player = /** @type {(Element & {getPlayerResponse?: () => {captions?: {playerCaptionsTracklistRenderer?: {captionTracks?: unknown[]}}}, getOption?: (module: string, option: string) => unknown})|null} */ (document.querySelector('#movie_player'));
+                    /** @typedef {{captions?: {playerCaptionsTracklistRenderer?: {captionTracks?: unknown[]}}}} PlayerResponse */
+                    /** @typedef {Element & {getPlayerResponse?: (() => PlayerResponse), getOption?: ((group: string, option: string) => unknown)}} MoviePlayer */
+                    const player = /** @type {?MoviePlayer} */ (document.querySelector('#movie_player'));
                     const response = player?.getPlayerResponse?.();
                     return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || player?.getOption?.('captions', 'tracklist') || [];
                 }}).then((rows) => reply({ok: true, value: rows[0]?.result || []}), () => reply({ok: true, value: []}));

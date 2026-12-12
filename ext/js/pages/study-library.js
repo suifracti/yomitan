@@ -843,7 +843,7 @@ async function initializePage() {
         /** @type {Parameters<typeof canOfferUseCard>[1]} */
         let upgrades;
         try {
-            upgrades = /** @type {typeof upgrades} */ ((await chrome.storage.local.get(AUTO_SYNC_STATE_KEY))[AUTO_SYNC_STATE_KEY]);
+            upgrades = /** @type {Parameters<typeof canOfferUseCard>[1]} */ ((await chrome.storage.local.get(AUTO_SYNC_STATE_KEY))[AUTO_SYNC_STATE_KEY]);
         } catch { /* The reminder is optional. */ }
         try {
             const optionsFull = await application.api.optionsGetFull();
@@ -2101,7 +2101,7 @@ listedQuery :
         }
         chrome.storage?.onChanged?.addListener((changes, area) => {
             if (area === 'local' && changes[AUTO_SYNC_STATE_KEY]) {
-                upgrades = /** @type {typeof upgrades} */ (changes[AUTO_SYNC_STATE_KEY].newValue);
+                upgrades = /** @type {Parameters<typeof canOfferUseCard>[1]} */ (changes[AUTO_SYNC_STATE_KEY].newValue);
                 paintLearningActions();
             }
             if (area === 'local' && changes[WORD_STATUS_KEY]) {
@@ -2110,7 +2110,7 @@ listedQuery :
                 for (const row of records.values()) { row.manualKnown = wordInfo(row.entry?.word || '', words)?.manualKnown === true; }
                 if (category === 'manual-known') {
                     const before = change.oldValue?.words || {};
-                    const membershipChanged = Object.keys({...before, ...words}).some((word) => Boolean(normalizeInfo(before[word])?.manualKnown) !== Boolean(normalizeInfo(words[word])?.manualKnown));
+                    const membershipChanged = Object.keys({...before, ...words}).some((key) => Boolean(normalizeInfo(before[key])?.manualKnown) !== Boolean(normalizeInfo(words[key])?.manualKnown));
                     if (membershipChanged) { void loadPage(true); }
                 }
                 paintLearningActions();

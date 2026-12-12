@@ -946,12 +946,19 @@ export class YoutubeReader extends EventTarget {
             return field;
         };
         const translation = group('翻译'); translation.append(translationEngineSelect((engine) => this.updatePrefs({engine}), this._prefs.engine));
-        const modelRows = document.createElement('div'); modelRows.dataset.modelRows = ''; translation.append(modelRows);
-        const model = document.createElement('select'); model.dataset.model = ''; model.dataset.label = '模型';
-        const effort = document.createElement('select'); effort.dataset.effort = ''; effort.dataset.label = '推理强度';
+        const modelRows = document.createElement('div');
+        modelRows.dataset.modelRows = '';
+        translation.append(modelRows);
+        const model = document.createElement('select');
+        model.dataset.model = '';
+        model.dataset.label = '模型';
+        const effort = document.createElement('select');
+        effort.dataset.effort = '';
+        effort.dataset.label = '推理强度';
         const modelStatus = document.createElement('small'); modelStatus.setAttribute('role', 'status');
         modelRows.append(model, effort, modelStatus);
-        /** @type {{model: string, displayName: string, efforts?: string[], defaultEffort?: string}[]} */
+        /** @typedef {{model: string, displayName: string, efforts?: string[], defaultEffort?: string}} ModelRow */
+        /** @type {ModelRow[]} */
         let catalog = [];
         const fillModel = async () => {
             const config = studyConfig((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
@@ -967,15 +974,28 @@ export class YoutubeReader extends EventTarget {
         /** @param {{model?: string, effort?: string}} patch */
         const saveModel = async (patch) => {
             const config = studyConfig((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
-            await chrome.storage.local.set({[SETTINGS_KEY]: {...config, ...patch}}); await fillModel(); modelStatus.textContent = '已保存';
+            await chrome.storage.local.set({[SETTINGS_KEY]: {...config, ...patch}});
+            await fillModel();
+            modelStatus.textContent = '已保存';
         };
-        model.addEventListener('change', () => { const found = catalog.find((m) => m.model === model.value); void saveModel({model: model.value, effort: found?.defaultEffort || 'low'}); });
+        model.addEventListener('change', () => {
+            const found = catalog.find((m) => m.model === model.value);
+            void saveModel({model: model.value, effort: found?.defaultEffort || 'low'});
+        });
         effort.addEventListener('change', () => { void saveModel({effort: effort.value}); });
         let loadingModels = false;
         translation.addEventListener('click', () => {
             if (this._prefs.engine !== 'model' || catalog.length > 0 || loadingModels) { return; }
             loadingModels = true; modelStatus.textContent = '正在读取模型列表…';
-            void studyCall('subtitleModels').then((rows) => { catalog = /** @type {typeof catalog} */ (rows); modelStatus.textContent = ''; return fillModel(); }, () => { modelStatus.textContent = '没读到模型列表，请在设置里授权本机连接后再点一次。'; }).finally(() => { loadingModels = false; });
+            void studyCall('subtitleModels').then((rows) => {
+                catalog = /** @type {ModelRow[]} */ (rows);
+                modelStatus.textContent = '';
+                return fillModel();
+            }, () => {
+                modelStatus.textContent = '没读到模型列表，请在设置里授权本机连接后再点一次。';
+            }).finally(() => {
+                loadingModels = false;
+            });
         });
         if (typeof chrome !== 'undefined' && chrome.storage?.local) {
             void fillModel();
@@ -994,7 +1014,9 @@ export class YoutubeReader extends EventTarget {
         source.className = 'r-source';
         source.hidden = true;
         source.append('字幕来源');
-        const sourceSelect = document.createElement('select'); sourceSelect.dataset.source = ''; sourceSelect.dataset.label = '字幕语言';
+        const sourceSelect = document.createElement('select');
+        sourceSelect.dataset.source = '';
+        sourceSelect.dataset.label = '字幕语言';
         sourceSelect.addEventListener('change', () => {
             void this._load(generation, sourceSelect.value);
         });
@@ -1297,7 +1319,8 @@ export class YoutubeReader extends EventTarget {
         try {
             const tracks = await this._call('youtubeCaptionTracks').catch(() => []);
             if (!current()) { return; }
-            const available = /** @type {{baseUrl: string, languageCode: string, vssId?: string, kind?: string, name?: {simpleText?: string, runs?: {text: string}[]}}[]} */ ((Array.isArray(tracks) ? tracks : []).filter((track) => captionUrl(track.baseUrl, videoId)));
+            /** @typedef {{baseUrl: string, languageCode: string, vssId?: string, kind?: string, name?: {simpleText?: string, runs?: {text: string}[]}}} PlayerTrack */
+            const available = /** @type {PlayerTrack[]} */ ((Array.isArray(tracks) ? tracks : []).filter((/** @type {PlayerTrack} */ track) => captionUrl(track.baseUrl, videoId)));
             available.sort((a, b) => Number(a.kind === 'asr') - Number(b.kind === 'asr'));
             this._sources = available.map((track) => ({id: captionTrackId(track), label: `${track.name?.simpleText || track.name?.runs?.map((r) => r.text).join('') || track.languageCode}${track.kind === 'asr' ? ' · 自动' : ''}`}));
             const source = {mediaKey: `youtube:${videoId}`, url: `https://www.youtube.com/watch?v=${videoId}`};
@@ -1309,7 +1332,7 @@ export class YoutubeReader extends EventTarget {
                 this._status('刚选的字幕已经找不到，请重新选择。');
                 return;
             }
-            /** @type {(typeof available)[number]|undefined} */
+            /** @type {PlayerTrack|undefined} */
             let chosen = selected || available.find((t) => /^en(?:-|$)/i.test(t.languageCode)) || available[0];
             const captured = await this._findCaptionUrl(videoId, generation, controller.signal);
             if (!current()) { return; }

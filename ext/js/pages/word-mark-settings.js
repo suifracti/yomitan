@@ -37,7 +37,9 @@ export async function prepareWordMarkSettings(root) {
     const stored = /** @type {Record<string, unknown>} */ (await chrome.storage.local.get([WORD_MARKS_KEY, WORD_STATUS_KEY]));
     const marks = /** @type {{enabled?: unknown, excluded?: unknown, tiers?: Record<string, unknown>, hover?: unknown, encounters?: unknown, level?: string, possible?: unknown, shortcuts?: unknown}|undefined} */ (stored[WORD_MARKS_KEY]);
     box.checked = marks?.enabled !== false;
-    level.value = marks?.level || 'gk'; possible.checked = marks?.possible !== false; shortcuts.checked = marks?.shortcuts !== false;
+    level.value = marks?.level || 'gk';
+    possible.checked = marks?.possible !== false;
+    shortcuts.checked = marks?.shortcuts !== false;
     if (hover) { hover.checked = marks?.hover !== false; }
     if (encounters) { encounters.checked = marks?.encounters !== false; }
     for (const tier of tierBoxes) { tier.checked = marks?.tiers?.[tier.dataset.wordTier ?? ''] !== false; }

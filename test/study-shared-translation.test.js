@@ -54,12 +54,16 @@ test('migrates the old engine once and shares manual sentence translation with a
         document.body.append(source);
         const call = vi.fn(async (action) => (action === 'subtitleTranslate' ? {items: [{id: 'part-0', translation: '一句学习用的句子。'}]} : {}));
         dispose = prepareParallelSentence(source, {call, isCurrent: () => true, language: 'en'});
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => { setTimeout(resolve, 0); });
         expect(call).not.toHaveBeenCalled();
         source.querySelector('button').click();
         await vi.waitFor(() => expect(source.dataset.studySegmentTranslation).toBe('一句学习用的句子。'));
         expect(call.mock.calls.some(([action]) => action === 'subtitleTranslate')).toBe(true);
     } finally {
-        dispose?.(); reader?._reset(); vi.unstubAllGlobals(); await env.teardown(global);
+        dispose?.();
+        // eslint-disable-next-line no-underscore-dangle
+        reader?._reset();
+        vi.unstubAllGlobals();
+        await env.teardown(global);
     }
 });

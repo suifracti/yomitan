@@ -80,6 +80,7 @@
     /**
      * @this {XMLHttpRequest}
      * @param {[body?: XMLHttpRequestBodyInit | null]} args
+     * @returns {void}
      */
     XMLHttpRequest.prototype.send = function probeSend(...args) {
         this.addEventListener('load', () => {

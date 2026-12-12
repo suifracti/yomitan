@@ -1055,7 +1055,6 @@ describe('study library page', () => {
         mocks.studyCall.mockResolvedValue([]);
         const panel = document.createElement('div');
         document.body.append(panel);
-        const {mountStudyLibrary} = await import('../ext/js/display/study-library.js');
         const dispose = mountStudyLibrary(panel, () => entry, () => true);
         panel.dispatchEvent(new CustomEvent('study-record-current', {detail: record}));
         panel.querySelector('[data-study-add-card]').click();

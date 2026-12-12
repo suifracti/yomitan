@@ -32,7 +32,10 @@ const parallelTranslations = new Map();
  * @returns {string[]}
  */
 export function splitStudySentence(text) {
-    /** @param {string} value */
+    /**
+     * @param {string} value
+     * @returns {number}
+     */
     const words = (value) => (value.match(/\b[\w'-]+\b/g) || []).length;
     if (words(text) <= 25) { return []; }
     const parts = [];

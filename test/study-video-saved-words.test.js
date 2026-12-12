@@ -187,7 +187,13 @@ test('explains saved video words, opens uncarded words for card selection, and r
         await vi.waitFor(() => expect(savedPanel.querySelector('[data-listen-saved]')).not.toBeNull());
         await reader.writeSummary();
         expect(savedPanel.querySelector('.r-summary').textContent).toContain('已保存 · 打开笔记 ↗');
-    } finally { reader._reset(); youtubeStudyContext.openCard = null; vi.unstubAllGlobals(); await env.teardown(global); }
+    } finally {
+        // eslint-disable-next-line no-underscore-dangle
+        reader._reset();
+        youtubeStudyContext.openCard = null;
+        vi.unstubAllGlobals();
+        await env.teardown(global);
+    }
 });
 
 test('confirmed card creation updates the open video word list even when word status has not changed', async () => {

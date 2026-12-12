@@ -225,23 +225,33 @@ test('my records opens two senses of the same sentence by their saved IDs', asyn
 test('opens settings through the background and keeps video and settings engine controls in sync', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: readFileSync(new URL('../ext/settings.html', import.meta.url), 'utf8'), url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
     const stored = {studyTranslationPrefs: {engine: 'chrome', autoTranslate: false}};
+    /** @typedef {(changes: Record<string, {newValue: unknown}>, area: string) => void} ChangeListener */
+    /** @typedef {(message: unknown, sender: object, sendResponse: (value: unknown) => void) => void} MessageListener */
+    /** @type {ChangeListener[]} */
     const listeners = [];
-    let receive;
+    /** @type {MessageListener} */
+    let receive = () => {};
     const create = vi.fn(async () => ({}));
-    const runtime = {id: 'test',
-        getURL: (p) => `chrome-extension://test/${p}`,
-        onMessage: {addListener(fn) { receive = fn; }},
-        sendMessage: (message) => new Promise((resolve) => receive(message, {id: 'test', url: location.href, frameId: 0}, resolve))};
-    vi.stubGlobal('chrome', {runtime,
+    const runtime = {
+        id: 'test',
+        getURL: (/** @type {string} */ p) => `chrome-extension://test/${p}`,
+        onMessage: {addListener(/** @type {MessageListener} */ fn) { receive = fn; }},
+        sendMessage: (/** @type {unknown} */ message) => new Promise((resolve) => { receive(message, {id: 'test', url: location.href, frameId: 0}, resolve); }),
+    };
+    vi.stubGlobal('chrome', {
+        runtime,
         tabs: {create},
-        storage: {onChanged: {addListener: (fn) => listeners.push(fn), removeListener() {}},
+        storage: {
+            onChanged: {addListener: (/** @type {ChangeListener} */ fn) => listeners.push(fn), removeListener() {}},
             local: {
                 get: async () => ({...stored}),
-                set: async (value) => {
+                set: async (/** @type {Record<string, unknown>} */ value) => {
                     Object.assign(stored, value);
                     for (const fn of listeners) { fn(Object.fromEntries(Object.entries(value).map(([key, newValue]) => [key, {newValue}])), 'local'); }
                 },
-            }}});
+            },
+        },
+    });
     try {
         prepareStudyService();
         await studyCall('openStudySettings', {section: 'ai'});
@@ -249,7 +259,9 @@ test('opens settings through the background and keeps video and settings engine 
         await prepareSubtitleSettings(document);
         const picker = translationEngineSelect((engine) => { void writeSubtitlePrefs({engine}); });
         document.body.append(picker);
-        const select = picker.querySelector('select'); select.value = 'model'; select.dispatchEvent(new Event('change'));
+        const select = picker.querySelector('select');
+        select.value = 'model';
+        select.dispatchEvent(new Event('change'));
         await vi.waitFor(() => expect(document.querySelector('[data-translation-model]').hidden).toBe(false));
         expect(document.querySelector('select[name=subtitle-engine]').value).toBe('model');
         expect(document.querySelectorAll('select[name=subtitle-engine]').length).toBe(1);

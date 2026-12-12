@@ -326,9 +326,14 @@ export class YoutubeOverlay {
          * @returns {HTMLSelectElement}
          */
         const choice = (label, key, values, change) => {
-            const select = document.createElement('select'); select.dataset.label = label; select.dataset[key] = '';
+            const select = document.createElement('select');
+            select.dataset.label = label;
+            select.dataset[key] = '';
             for (const [value, text] of values) { select.append(Object.assign(document.createElement('option'), {value, textContent: text})); }
-            panel.append(select); select.addEventListener('change', () => change(select.value)); menuSelect(select); return select;
+            panel.append(select);
+            select.addEventListener('change', () => change(select.value));
+            menuSelect(select);
+            return select;
         };
         choice('字幕', 'subtitleMode', [['original', '原文'], ['bilingual', '双语'], ['blur', '双语·译文模糊'], ['off', '关闭']], (mode) => this._reader.updatePrefs(mode === 'off' ? {overlay: false} : {overlay: true, bilingual: mode !== 'original', blur: mode === 'blur'}));
         choice('跟读', 'shadowMode', [['0', '关'], ['1', '每句 1 遍'], ['2', '每句 2 遍'], ['3', '每句 3 遍']], (value) => this._reader.updatePrefs(value === '0' ? {shadow: false} : {shadow: true, shadowRepeats: Number(value)}));
@@ -595,7 +600,11 @@ export class YoutubeOverlay {
         text.className = 'o-text';
         // Same sentence boundary as the sidebar: the trailing newline ends the scan here.
         text.textContent = `${info.text}\n`;
-        if (/^en(?:-|$)/i.test(this._reader.session?.source.language || '')) { youtubeStudyContext.register(text, info); } else { text.classList.add('scan-disable'); }
+        if (/^en(?:-|$)/i.test(this._reader.session?.source.language || '')) {
+            youtubeStudyContext.register(text, info);
+        } else {
+            text.classList.add('scan-disable');
+        }
         const zh = document.createElement('p');
         zh.className = 'o-zh scan-disable';
         zh.lang = 'zh-CN';
