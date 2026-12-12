@@ -1,4 +1,22 @@
-export type StudyConfig = {model: string; effort: string; autoDictionaryTranslate?: boolean; practiceEnabled?: boolean; cacheEnabled: boolean};
+/*
+ * Copyright (C) 2026  Yomitan Authors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+export type StudyConfig = {model: string, effort: string, autoDictionaryTranslate?: boolean, practiceEnabled?: boolean, cacheEnabled: boolean};
+
 export type Lookup = {
     language?: string;
     dictionaryNotes?: string;
@@ -9,7 +27,8 @@ export type Lookup = {
     question?: string;
 };
 
-export type Result = {translation: string; meaning: string; notes: string};
+export type Result = {translation: string, meaning: string, notes: string};
+
 export type NativeResult = {
     usage?: Usage;
     usageStats?: UsageStats;
@@ -26,16 +45,25 @@ export type OrganizationResult = {
 
 /** Frozen internal cue provenance, never a page-provided permission token. */
 export type SubtitleSourceV1 = {
-    version: 1; url: string; language: 'en' | 'ja'; trackIndex: number; trackName: string;
-    text: string; originalStartMs: number; originalEndMs: number; subtitleOffsetMs: number;
-    selectionStart: number; selectionEnd: number; word: string;
-    provenance: {queryId: string; sourceRevision: string; cueIndex: number; tabId: number; frameId: 0; documentId: string};
+    version: 1;
+    url: string;
+    language: 'en' | 'ja';
+    trackIndex: number;
+    trackName: string;
+    text: string;
+    originalStartMs: number;
+    originalEndMs: number;
+    subtitleOffsetMs: number;
+    selectionStart: number;
+    selectionEnd: number;
+    word: string;
+    provenance: {queryId: string, sourceRevision: string, cueIndex: number, tabId: number, frameId: 0, documentId: string};
 };
 
-export type CueSaveIntent = {targetId?: string; key: string; entry: LibraryEntry; turns: LearningTurn[]};
+export type CueSaveIntent = {targetId?: string, key: string, entry: LibraryEntry, turns: LearningTurn[]};
 
 export type LibraryEntry = {
-    sense?: {key: string; gloss: string};
+    sense?: {key: string, gloss: string};
     kind?: 'expression' | 'sentence';
     baseWord?: string;
     recordId?: string;
@@ -57,7 +85,7 @@ export type LibraryEntry = {
     explanationSource?: string;
 };
 
-export type SavedVideoListening = Pick<LibraryEntry, 'word' | 'sentence'> & {id: string; videoTime: number | null; sense?: {gloss?: string}; supplementAudio?: boolean; translation?: string};
+export type SavedVideoListening = Pick<LibraryEntry, 'word' | 'sentence'> & {id: string, videoTime: number | null, sense?: {gloss?: string}, supplementAudio?: boolean, translation?: string};
 
 export type ReviewDraft = {
     id: string;
@@ -72,9 +100,12 @@ export type StudyTarget = {
 };
 
 export type CardKind = typeof import('../../ext/js/study/card-catalog.js').CARD_CATALOG[number]['kind'];
-export type SyncConflict = {key: string; local: unknown; remote: unknown};
-export type SaveTargetSettings = {deckByKind?: Partial<Record<CardKind, string>>; ankiEnabled: boolean; targetId: string; vault: string; directory: string; deck: string; model: string};
-export type SavedStudyAsset = {name: string; sha256?: string; start?: number; end?: number; origin?: 'capture' | 'import'};
+
+export type SyncConflict = {key: string, local: unknown, remote: unknown};
+
+export type SaveTargetSettings = {deckByKind?: Partial<Record<CardKind, string>>, ankiEnabled: boolean, targetId: string, vault: string, directory: string, deck: string, model: string};
+
+export type SavedStudyAsset = {name: string, sha256?: string, start?: number, end?: number, origin?: 'capture' | 'import'};
 
 export type LibraryRecord = {
     /** A bridge-confirmed save whose browser journal or sync link could not be updated. */
@@ -82,13 +113,13 @@ export type LibraryRecord = {
     searchHit?: {label: string, text: string};
     articleHref?: string;
     /** Alternate saved answers to the same English sentence, only in translation practice. */
-    translationAlternates?: {text: string; title: string}[];
+    translationAlternates?: {text: string, title: string}[];
     cardProgress?: {confirmed: number, waiting: number, stage?: number};
     turnIds?: string[];
     manualKnown?: boolean;
-    candidates?: {noteId: number; front: string}[];
+    candidates?: {noteId: number, front: string}[];
     repairCardId?: string;
-    confirmRestoreTo?: {targetId: string; path: string};
+    confirmRestoreTo?: {targetId: string, path: string};
     orphanAccount?: string;
     media?: Partial<Record<'audio' | 'image' | 'video', SavedStudyAsset>>;
     audioContextChanged?: true;
@@ -125,19 +156,26 @@ export type LibraryRecord = {
     error?: string;
 };
 
-export type Model = {model: string; displayName: string; efforts: string[]; defaultEffort: string};
-export type SavedWord = {sourceUrl?: string; language?: string; libraryId?: string; syncPending?: boolean; id: string; word: string; sentence: string; context: string; url: string; title: string; created: number; videoTime?: number};
-export type CacheEntry = {key: string; sentenceKey: string; created: number; result: Result};
-export type NativeCall = (payload: object) => {promise: Promise<NativeResult>; cancel: () => void};
-export type Storage = {get: (key: string) => Promise<Record<string, unknown>>; set: (value: Record<string, unknown>) => Promise<void>};
+export type Model = {model: string, displayName: string, efforts: string[], defaultEffort: string};
+
+export type SavedWord = {sourceUrl?: string, language?: string, libraryId?: string, syncPending?: boolean, id: string, word: string, sentence: string, context: string, url: string, title: string, created: number, videoTime?: number};
+
+export type CacheEntry = {key: string, sentenceKey: string, created: number, result: Result};
+
+export type NativeCall = (payload: object) => {promise: Promise<NativeResult>, cancel: () => void};
+
+export type Storage = {get: (key: string) => Promise<Record<string, unknown>>, set: (value: Record<string, unknown>) => Promise<void>};
+
 export type DictionaryLookup = {
     language?: string;
     word: string;
     items: {id: string, text: string}[];
 };
 
-export type DictionaryResult = {items: {id: string; translation: string}[]};
-export type DictionaryCacheEntry = {key: string; created: number; lookup: DictionaryLookup; result: DictionaryResult};
+export type DictionaryResult = {items: {id: string, translation: string}[]};
+
+export type DictionaryCacheEntry = {key: string, created: number, lookup: DictionaryLookup, result: DictionaryResult};
+
 export type DetailSource = {
     language?: string;
     word: string;
@@ -150,7 +188,7 @@ export type DetailSource = {
     profileIndex?: number;
 };
 
-export type DetailSnapshot = {id: string; source: DetailSource; created: number};
+export type DetailSnapshot = {id: string, source: DetailSource, created: number};
 
 export type Usage = {
     requestId?: string;
@@ -258,8 +296,10 @@ export type MiniLookup = {
     };
 };
 
-export type RememberSaveIntent = {targetId?: string; key: string; entry: LibraryEntry; turns: LearningTurn[]};
+export type RememberSaveIntent = {targetId?: string, key: string, entry: LibraryEntry, turns: LearningTurn[]};
 
-export type SyncLink = {key: string; id: string; language: string; targetId?: string};
-export type SyncTask = {remember?: boolean; key: string; action: string; language: string; id?: string; targetId?: string; entry?: Partial<LibraryEntry>; fillMissing?: Partial<Pick<LibraryEntry, 'meaning' | 'translation' | 'notes'>>; ifUnchanged?: Partial<Record<keyof LibraryEntry, string | number | null>>; turns?: LearningTurn[]; favorite?: boolean; revision?: string; error?: string};
+export type SyncLink = {key: string, id: string, language: string, targetId?: string};
+
+export type SyncTask = {remember?: boolean, key: string, action: string, language: string, id?: string, targetId?: string, entry?: Partial<LibraryEntry>, fillMissing?: Partial<Pick<LibraryEntry, 'meaning' | 'translation' | 'notes'>>, ifUnchanged?: Partial<Record<keyof LibraryEntry, string | number | null>>, turns?: LearningTurn[], favorite?: boolean, revision?: string, error?: string};
+
 export type PendingSyncTask = SyncTask & {reviewOnly?: true};

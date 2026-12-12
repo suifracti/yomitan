@@ -36,15 +36,38 @@ test('lists all tracks, defaults to English, remembers another language and skip
     const call = vi.fn(async (action) => (action === 'youtubeCaptionTracks' ? tracks : ({items: []})));
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js'); const reader = new YoutubeReader({prefs: {merge: false}, call});
     try {
+        // eslint-disable-next-line no-underscore-dangle
         reader._seen.push('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en&pot=player-proof&signature=player-signature');
-        reader._mediaKey = 'youtube:abcdefghijk'; reader._videoId = 'abcdefghijk'; await reader._mount(0); await vi.waitFor(() => expect(reader.session?.source.language).toBe('en'));
+        // eslint-disable-next-line no-underscore-dangle
+        reader._mediaKey = 'youtube:abcdefghijk';
+        // eslint-disable-next-line no-underscore-dangle
+        reader._videoId = 'abcdefghijk';
+        // eslint-disable-next-line no-underscore-dangle
+        await reader._mount(0);
+        await vi.waitFor(() => expect(reader.session?.source.language).toBe('en'));
+        // eslint-disable-next-line no-underscore-dangle
         expect(reader.session.source.language).toBe('en'); expect(reader._sources.length).toBe(3);
+        // eslint-disable-next-line no-underscore-dangle
         await reader._load(0, reader._sources[0].id); expect(reader.session.source.language).toBe('fr');
         expect(requests[0].searchParams.get('pot')).toBe('player-proof');
         expect(requests[1].searchParams.get('pot')).toBe('player-proof');
         expect(requests[1].searchParams.get('signature')).toBe('player-signature');
         expect(document.querySelector('.r-text').classList.contains('scan-disable')).toBe(true);
+        // eslint-disable-next-line no-underscore-dangle
         await reader._load(0); expect(reader.session.source.language).toBe('fr');
-        await reader._load(0, reader._sources[1].id); const translations = () => call.mock.calls.filter(([action]) => String(action).startsWith('subtitle')).length; const before = translations(); await reader._translate(false, true); expect(translations()).toBe(before); expect(reader._view.translate.hidden).toBe(true);
-    } finally { reader._reset(); vi.unstubAllGlobals(); await env.teardown(global); }
+        // eslint-disable-next-line no-underscore-dangle
+        await reader._load(0, reader._sources[1].id);
+        const translations = () => call.mock.calls.filter(([action]) => String(action).startsWith('subtitle')).length;
+        const before = translations();
+        // eslint-disable-next-line no-underscore-dangle
+        await reader._translate(false, true);
+        expect(translations()).toBe(before);
+        // eslint-disable-next-line no-underscore-dangle
+        expect(reader._view.translate.hidden).toBe(true);
+    } finally {
+        // eslint-disable-next-line no-underscore-dangle
+        reader._reset();
+        vi.unstubAllGlobals();
+        await env.teardown(global);
+    }
 });

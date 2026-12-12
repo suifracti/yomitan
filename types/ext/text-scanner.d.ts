@@ -165,6 +165,8 @@ export type ConstructorDetails = {
     searchOnClickOnly?: boolean;
     textSourceGenerator: TextSourceGenerator;
     browser: Environment.Browser | null;
+    /** Called on Escape (not while typing); the handler closes the study mini panel or the popup. */
+    onLookupKey?: ((event: KeyboardEvent) => Promise<boolean>) | null;
 };
 
 export type SearchContext = {

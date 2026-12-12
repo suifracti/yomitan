@@ -1227,7 +1227,7 @@ export function prepareStudyService(lookupDictionary = null) {
         const id = 'study-youtube-caption-capture';
         const update = async () => {
             const stored = await chrome.storage.local.get(SUBTITLE_PREFS_KEY);
-            const enabled = stored[SUBTITLE_PREFS_KEY]?.enabled !== false;
+            const enabled = /** @type {{enabled?: boolean}|undefined} */ (stored[SUBTITLE_PREFS_KEY])?.enabled !== false;
             const registered = (await chrome.scripting.getRegisteredContentScripts({ids: [id]})).length > 0;
             if (enabled && !registered) { await chrome.scripting.registerContentScripts([{id, js: ['js/study/youtube-caption-capture.js'], matches: ['https://www.youtube.com/*'], world: 'MAIN', runAt: 'document_start'}]); }
             if (!enabled && registered) { await chrome.scripting.unregisterContentScripts({ids: [id]}); }
@@ -1297,7 +1297,7 @@ export function prepareStudyService(lookupDictionary = null) {
             const origin = new URL(/** @type {string} */ (sender.url)).origin;
             void (async () => {
                 const {studyTranslationConsents = []} = /** @type {{studyTranslationConsents?: string[]}} */ (await chrome.storage.session.get('studyTranslationConsents'));
-                if (data?.approve === true && !studyTranslationConsents.includes(origin)) {
+                if (/** @type {{approve?: boolean}|undefined} */ (data)?.approve === true && !studyTranslationConsents.includes(origin)) {
                     studyTranslationConsents.push(origin);
                     await chrome.storage.session.set({studyTranslationConsents});
                 }
@@ -1336,7 +1336,7 @@ export function prepareStudyService(lookupDictionary = null) {
                 return false;
             }
             if (!Array.isArray(items) || items.length > 6000 || items.some((r) => !r || typeof r.word !== 'string' || r.word.length > 128 || typeof r.sentence !== 'string' || !r.sentence || r.sentence.length > 2400 || typeof r.meaning !== 'string' || r.meaning.length > 5000)) {
-                reply({ok:false,error:'词和原句没读完整，请重试。'}); return false;
+                reply({ok: false, error: '词和原句没读完整，请重试。'}); return false;
             }
             void (async () => {
                 let saved = 0;
@@ -1370,14 +1370,18 @@ export function prepareStudyService(lookupDictionary = null) {
                     await service.refreshWordStatus().catch(() => { colourIncomplete = true; });
                 }
                 return {saved, ...(error ? {error} : {}), ...(colourIncomplete ? {colourIncomplete} : {}), ...(localSyncIncomplete ? {localSyncIncomplete} : {})};
-            })().then(value=>reply({ok:true,value}),error=>reply({ok:false,error:error.message})); return true;
+            })().then((value) => reply({ok: true, value}), (/** @type {unknown} */ error) => reply({ok: false, error: error instanceof Error ? error.message : String(error)})); return true;
         }
         if (studyAction === 'youtubeCaptionTracks' && sender.id === chrome.runtime.id && sender.tab?.id && /^https:\/\/(www\.)?youtube\.com\//.test(sender.url || '')) {
-            void chrome.scripting.executeScript({target:{tabId:sender.tab.id,frameIds:[sender.frameId || 0]},world:'MAIN',func:() => {
-                const player = document.querySelector('#movie_player');
-                const response = player?.getPlayerResponse?.();
-                return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || player?.getOption?.('captions','tracklist') || [];
-            }}).then((rows) => reply({ok:true,value:rows[0]?.result || []}), () => reply({ok:true,value:[]}));
+            void chrome.scripting.executeScript({target: {tabId: sender.tab.id, frameIds: [sender.frameId || 0]},
+                world: 'MAIN',
+                func: () => {
+                    /** @typedef {{captions?: {playerCaptionsTracklistRenderer?: {captionTracks?: unknown[]}}}} PlayerResponse */
+                    /** @typedef {Element & {getPlayerResponse?: (() => PlayerResponse), getOption?: ((group: string, option: string) => unknown)}} MoviePlayer */
+                    const player = /** @type {?MoviePlayer} */ (document.querySelector('#movie_player'));
+                    const response = player?.getPlayerResponse?.();
+                    return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || player?.getOption?.('captions', 'tracklist') || [];
+                }}).then((rows) => reply({ok: true, value: rows[0]?.result || []}), () => reply({ok: true, value: []}));
             return true;
         }
         if (studyAction === 'openStudySettings' && sender.id === chrome.runtime.id &&

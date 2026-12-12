@@ -2,7 +2,7 @@
 
 Data: English Wiktionary contributors, extracted by Wiktextract/Kaikki and converted by WTY contributors. Distributed under CC BY-SA 4.0; this data license is separate from Yomitan's GPL and the converter's MIT license. The accompanying license text is WTY-CC-BY-SA-4.0.txt. See https://en.wiktionary.org/wiki/Wiktionary:Copyrights and https://creativecommons.org/licenses/by-sa/4.0/ . No endorsement by the source authors is implied.
 
-- Source dictionary: https://en.wiktionary.org/ (each word page is accessible via https://en.wiktionary.org/wiki/WORD#English ; page histories credit contributors)
+- Source dictionary: https://en.wiktionary.org/ (each word page is accessible via `https://en.wiktionary.org/wiki/<word>#English`; page histories credit contributors)
 - Extraction: https://kaikki.org/ and https://github.com/tatuylonen/wiktextract
 - Converter: https://github.com/yomidevs/wiktionary-to-yomitan ; source revision c111da6463f672bfa9d0224bdfef75d7de97199b
 - Published package: https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/en/en/wty-en-en.zip

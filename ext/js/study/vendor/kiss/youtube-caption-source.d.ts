@@ -19,7 +19,7 @@ export type CaptionSnapshot = {
 
 export function youtubeVideoId(href?: string): string | null;
 export function activeYoutubePlayer(root?: ParentNode, href?: string): Element | null;
-export function captionUrl(value: string, videoId: string, base?: string): URL | null;
+export function captionUrl(value: string, videoId: string | null, base?: string): URL | null;
 export function captionTrackId(track: CaptionTrack): string;
 export function selectCaptionTrack(snapshot: CaptionSnapshot): CaptionTrack | null;
 export function parseTimedText(text: string): unknown[];

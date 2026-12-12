@@ -19,20 +19,49 @@ import {expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 
 test('custom menus keep native bindings and the player uses three submenus', async () => {
-    const env = await builtinEnvironments.jsdom.setup(global,{jsdom:{html:'<div id="movie_player"><video></video><div class="ytp-right-controls"></div></div>',url:'https://www.youtube.com/watch?v=abcdefghijk'}});
-    vi.stubGlobal('ResizeObserver',class {observe() {} disconnect() {}});
+    const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<div id="movie_player"><video></video><div class="ytp-right-controls"></div></div>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
+    vi.stubGlobal('ResizeObserver', class {/**
+                                            *
+                                            */
+        observe() {} /**
+                      *
+                      */
+        disconnect() {}
+    });
     try {
-        const {menuSelect,switchRow} = await import('../ext/js/study/study-ui.js');
-        const select = document.createElement('select'); select.innerHTML = '<option value="a">甲</option><option value="b">乙</option>'; document.body.append(select);
-        const changed = vi.fn(); select.addEventListener('change',changed); const menu = menuSelect(select);
-        menu.querySelector('.su-current').click(); menu.querySelector('[data-value=b]').click(); expect(select.value).toBe('b'); expect(changed).toHaveBeenCalledOnce();
-        select.value = 'a'; select.dispatchEvent(new Event('study-ui-sync')); expect(menu.querySelector('.su-value').textContent).toContain('甲');
-        const input = document.createElement('input'); input.type='checkbox'; document.body.append(input); const toggle=switchRow(input); toggle.querySelector('button').click(); expect(input.checked).toBe(true);
+        const {menuSelect, switchRow} = await import('../ext/js/study/study-ui.js');
+        const select = document.createElement('select');
+        select.innerHTML = '<option value="a">甲</option><option value="b">乙</option>';
+        document.body.append(select);
+        const changed = vi.fn();
+        select.addEventListener('change', changed);
+        const menu = menuSelect(select);
+        menu.querySelector('.su-current').click();
+        menu.querySelector('[data-value=b]').click();
+        expect(select.value).toBe('b');
+        expect(changed).toHaveBeenCalledOnce();
+        select.value = 'a';
+        select.dispatchEvent(new Event('study-ui-sync'));
+        expect(menu.querySelector('.su-value').textContent).toContain('甲');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        document.body.append(input);
+        const toggle = switchRow(input);
+        toggle.querySelector('button').click();
+        expect(input.checked).toBe(true);
         const {YoutubeOverlay} = await import('../ext/js/study/youtube-overlay.js');
-        const reader = new EventTarget(); reader.updatePrefs=vi.fn(); reader.setOffset=vi.fn(); reader.offsetMs=0;
-        const overlay=new YoutubeOverlay(reader); const panel=overlay._makePanel(); document.body.append(panel);
+        const reader = new EventTarget();
+        reader.updatePrefs = vi.fn();
+        reader.setOffset = vi.fn();
+        reader.offsetMs = 0;
+        const overlay = new YoutubeOverlay(reader);
+        // eslint-disable-next-line no-underscore-dangle
+        const panel = overlay._makePanel();
+        document.body.append(panel);
         expect(panel.querySelectorAll('.study-ui-select').length).toBe(3);
-        const mode=panel.querySelector('[data-subtitle-mode]').parentElement; mode.querySelector('.su-current').click(); mode.querySelector('[data-value=blur]').click();
-        expect(reader.updatePrefs).toHaveBeenCalledWith({overlay:true,bilingual:true,blur:true});
-    } finally {vi.unstubAllGlobals(); await env.teardown(global);}
+        const mode = panel.querySelector('[data-subtitle-mode]').parentElement;
+        mode.querySelector('.su-current').click();
+        mode.querySelector('[data-value=blur]').click();
+        expect(reader.updatePrefs).toHaveBeenCalledWith({overlay: true, bilingual: true, blur: true});
+    } finally { vi.unstubAllGlobals(); await env.teardown(global); }
 });

@@ -27,6 +27,8 @@ async function main() {
     log.configure(webExtension.extensionName);
 
     const backend = new Backend(webExtension);
+    // Reuse the backend's own termsFind handler for study lookups; there is no public wrapper.
+    // eslint-disable-next-line no-underscore-dangle
     prepareStudyService(async (text, optionsContext, sender) => await backend._onApiTermsFind({text, details: {}, optionsContext}, sender));
     await backend.prepare();
 }

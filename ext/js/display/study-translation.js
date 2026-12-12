@@ -32,6 +32,10 @@ const parallelTranslations = new Map();
  * @returns {string[]}
  */
 export function splitStudySentence(text) {
+    /**
+     * @param {string} value
+     * @returns {number}
+     */
     const words = (value) => (value.match(/\b[\w'-]+\b/g) || []).length;
     if (words(text) <= 25) { return []; }
     const parts = [];
@@ -66,7 +70,7 @@ export function splitStudySentence(text) {
  */
 export function prepareParallelSentence(source, {call, isCurrent, language, captionTranslation}) {
     const original = source.querySelector('p');
-    const action = source.querySelector('[data-study-translate-sentence]');
+    const action = /** @type {HTMLElement|null} */ (source.querySelector('[data-study-translate-sentence]'));
     if (!original || !action) { return () => {}; }
     const inline = /** @type {HTMLElement|null} */ (source.querySelector('.study-source-translation'));
     const doc = source.ownerDocument;
@@ -88,7 +92,7 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
         }
     };
     const paint = async (explicit = false) => {
-        const nextSentence = original.textContent.trim();
+        const nextSentence = (original.textContent ?? '').trim();
         const completed = source.dataset.studySegmentSentence === sentence && Boolean(source.dataset.studySegmentTranslation) && view.childElementCount > 0;
         if (nextSentence === sentence && (awaitingCaption || (!explicit && (manual || completed || captionInterrupted)))) { return; }
         const retryCaption = explicit && nextSentence === sentence && captionInterrupted;
@@ -110,9 +114,10 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
             selected = 0;
             for (const node of original.childNodes) {
                 if (node === mark) { break; }
-                selected += node.textContent.length;
+                selected += (node.textContent ?? '').length;
             }
-            selected -= original.textContent.length - original.textContent.trimStart().length;
+            const originalText = original.textContent ?? '';
+            selected -= originalText.length - originalText.trimStart().length;
         }
         let cursor = 0;
         const rows = parts.map((text) => {
@@ -121,7 +126,7 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
             const start = sentence.indexOf(text, cursor); cursor = start + text.length;
             if (selected >= start && selected < cursor && mark) {
                 row.classList.add('sf-selected-segment');
-                english.append(text.slice(0, selected - start), mark.cloneNode(true), text.slice(selected - start + mark.textContent.length));
+                english.append(text.slice(0, selected - start), mark.cloneNode(true), text.slice(selected - start + (mark.textContent ?? '').length));
             } else { english.textContent = text; }
             const chinese = doc.createElement('p'); chinese.className = 'sf-segment-translation';
             chinese.lang = 'zh-CN';
@@ -227,6 +232,7 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
             if (run === sequence) { manual = false; }
         }
     };
+    /** @param {Event} event */
     const onTranslate = (event) => {
         event.preventDefault(); event.stopImmediatePropagation();
         void paint(true);
@@ -237,7 +243,7 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
     };
     source.addEventListener('study-inline-translation', onInline);
     const observer = new MutationObserver(() => {
-        if (original.textContent.trim() !== sentence) { void paint(); }
+        if ((original.textContent ?? '').trim() !== sentence) { void paint(); }
     });
     observer.observe(original, {childList: true, subtree: true, characterData: true});
     void paint();
@@ -942,7 +948,7 @@ export function prepareStudyTranslation() {
                     .finally(() => {
                         if (isCurrent() && id === requestId) {
                             activePayload = null;
-                            const blocked = /已有翻译正在进行/.test(status.textContent);
+                            const blocked = /已有翻译正在进行/.test(status.textContent ?? '');
                             lock(false);
                             if (blocked) { stop.hidden = false; }
                         }
@@ -988,7 +994,7 @@ export function prepareStudyTranslation() {
                 if (sentenceChinese) { sentenceChinese.hidden = true; }
                 if (translateSentence) { translateSentence.hidden = editor.value.trim() === word.trim(); }
             });
-            context.addEventListener('input', () => { updatePinnedExplanation(''); });
+            context.addEventListener('input', () => { updatePinnedExplanation(null); });
             editor.addEventListener('change', () => {
                 // PR1 keeps the source inside this context/entry; the newer
                 // reading-anchor layout is not present in every candidate.
@@ -1035,7 +1041,7 @@ export function prepareStudyTranslation() {
             };
             globalButton.addEventListener('click', () => {
                 globalButton.disabled = true;
-                void (sentenceTranslation !== void 0 ? Promise.resolve(true) : chrome.permissions.request({permissions: ['nativeMessaging']})).then(async (allowed) => {
+                void chrome.permissions.request({permissions: ['nativeMessaging']}).then(async (allowed) => {
                     if (!allowed) {
                         throw new Error('需要本机通信权限才能读取用量。');
                     }

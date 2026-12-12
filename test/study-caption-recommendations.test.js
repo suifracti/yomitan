@@ -30,19 +30,23 @@ test('recommends distinct content words with glosses, skips carded contexts, and
     const video = document.querySelector('video');
     const play = vi.spyOn(video, 'play').mockResolvedValue();
     const pause = vi.spyOn(video, 'pause').mockImplementation(() => {});
-    const lookup = vi.fn(async (range) => {
+    const lookup = vi.fn(async (/** @type {Range} */ range) => {
         expect(youtubeStudyContext.read(range).sentence.text).toBe(texts[1]);
         expect(range.toString()).toBe('charges');
     });
     youtubeStudyContext.openCard = lookup;
-    const reader = new YoutubeReader({prefs: {merge: false}, call: async (action) => action === 'libraryVideoWords' ? {items: saved, cardContexts: saved} : {}});
+    const reader = new YoutubeReader({prefs: {merge: false}, call: async (action) => (action === 'libraryVideoWords' ? {items: saved, cardContexts: saved} : {})});
     try {
         const charge = {s: 'partial', gloss: '收费', lemma: 'charge'};
+        // eslint-disable-next-line no-underscore-dangle
         reader._learningWords = {we: {s: 'learning'}, charge, charges: charge, improve: {s: 'partial', gloss: '改善'}};
         reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en'); reader.start();
         await vi.waitFor(() => expect(reader.session?.cues.length).toBe(4));
+        // eslint-disable-next-line no-underscore-dangle
         await reader._loadWords();
+        // eslint-disable-next-line no-underscore-dangle
         expect(learningCaptions(reader.session, reader._learningWords).learning).toBe(2);
+        // eslint-disable-next-line no-underscore-dangle
         const section = reader._view.words.querySelector('.r-recommend');
         expect(section.querySelectorAll('.r-recommend-item').length).toBe(1);
         expect(section.textContent).toContain('charge · 收费');
@@ -54,7 +58,15 @@ test('recommends distinct content words with glosses, skips carded contexts, and
         section.querySelector('[data-recommend-card]').click();
         expect(lookup).toHaveBeenCalledOnce();
         saved.push(...texts.slice(0, 2).map((sentence) => ({word: 'charge', sentence, cards: 1})));
+        // eslint-disable-next-line no-underscore-dangle
         await reader._loadWords();
+        // eslint-disable-next-line no-underscore-dangle
         expect(reader._view.words.querySelector('.r-recommend').textContent).toContain('暂时没有：至少要有一个还在学的词出现在字幕里');
-    } finally { reader._reset(); youtubeStudyContext.openCard = null; vi.unstubAllGlobals(); await env.teardown(global); }
+    } finally {
+        // eslint-disable-next-line no-underscore-dangle
+        reader._reset();
+        youtubeStudyContext.openCard = null;
+        vi.unstubAllGlobals();
+        await env.teardown(global);
+    }
 });

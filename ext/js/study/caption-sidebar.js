@@ -248,6 +248,10 @@ export class CaptionList {
  * @returns {{recommended: Set<string>, items: {word: string, gloss: string, term: string, cueId: string}[], learning: number, wpm: number}}
  */
 export function learningCaptions(session, words, cardContexts = []) {
+    /**
+     * @param {string} text
+     * @returns {string}
+     */
     const normalize = (text) => text.toLowerCase().replaceAll(/\s+/g, ' ').trim();
     const carded = new Set(cardContexts.map((row) => {
         const info = wordInfo(row.word, words);
@@ -279,7 +283,7 @@ export function learningCaptions(session, words, cardContexts = []) {
             if (carded.has(JSON.stringify([item.word, normalize(cue.text)]))) { continue; }
             recommended.add(cue.id);
             const preferred = tokens.length >= 8 && tokens.length <= 15;
-            if (!byWord.has(item.word) || (preferred && !byWord.get(item.word).preferred)) {
+            if (!byWord.has(item.word) || (preferred && !byWord.get(item.word)?.preferred)) {
                 byWord.set(item.word, {...item, preferred});
             }
         }

@@ -198,7 +198,7 @@ test('ordinary peek has zero library/Anki calls; English lemma and bounded evide
             throw new Error(p.action);
         })});
     await service.handle('draftCards', {ids: [id]});
-    assert.deepEqual(sent.filter((p) => p.action === 'libraryRead').map((p) => p.includeRelated), [true, undefined]);
+    assert.deepEqual(sent.filter((p) => p.action === 'libraryRead').map((p) => p.includeRelated), [true, void 0]);
     const payload = sent.find((p) => p.action === 'cards').items[0].text;
     assert.match(payload, /noteId=101/); assert.ok(payload.length <= 6500);
     assert.equal(sent.some((p) => p.action === 'libraryDraftCommit'), false);

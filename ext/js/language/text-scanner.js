@@ -47,6 +47,7 @@ export class TextScanner extends EventDispatcher {
         searchOnClickOnly = false,
         textSourceGenerator,
         browser = null,
+        onLookupKey = null,
     }) {
         super();
         /** @type {import('../comm/api.js').API} */
@@ -69,6 +70,8 @@ export class TextScanner extends EventDispatcher {
         this._searchOnClickOnly = searchOnClickOnly;
         /** @type {import('../dom/text-source-generator').TextSourceGenerator} */
         this._textSourceGenerator = textSourceGenerator;
+        /** @type {?((event: KeyboardEvent) => Promise<boolean>)} */
+        this._onLookupKey = onLookupKey;
 
         /** @type {boolean} */
         this._isPrepared = false;
@@ -657,6 +660,12 @@ export class TextScanner extends EventDispatcher {
      * @param {KeyboardEvent} e
      */
     _onKeyDown(e) {
+        // Escape closes the study mini panel or the lookup popup (Frontend decides which).
+        // Typing in a field keeps Escape for that field; key repeat only acts once.
+        if (e.key === 'Escape' && this._onLookupKey !== null && !e.repeat && !this._inputtingText()) {
+            void this._onLookupKey(e);
+            return;
+        }
         const modifiers = getActiveModifiers(e);
         if (['ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight'].includes(e.code) &&
         modifiers.length > 0 && this._modifierKeySet(modifiers) && !this._inputtingText()) {
@@ -1181,7 +1190,7 @@ export class TextScanner extends EventDispatcher {
         eventListenerInfos.push(...this._getClickEventListeners(capture));
         if (!this._searchOnClickOnly) {
             eventListenerInfos.push(...this._getPointerEventListeners(capture));
-            if (this._scanWithoutMousemove || this.hasListeners('selectionShortcut')) {
+            if (this._scanWithoutMousemove || this.hasListeners('selectionShortcut') || this._onLookupKey !== null) {
                 eventListenerInfos.push(...this._getKeyboardEventListeners(capture));
             }
         }

@@ -50,9 +50,9 @@
             }
         } catch {
             const xml = new DOMParser().parseFromString(body, 'text/xml');
-            const cue = [...xml.querySelectorAll('text, p')].find((node) => node.textContent.trim());
+            const cue = [...xml.querySelectorAll('text, p')].find((node) => node.textContent?.trim());
             if (cue) {
-                first = cue.textContent;
+                first = cue.textContent ?? '';
                 start = cue.hasAttribute('start') ? Number(cue.getAttribute('start')) : Number(cue.getAttribute('t')) / 1000;
                 format = 'xml';
             }
@@ -60,7 +60,7 @@
         const summary = {transport, status, length: body.length, first, start, format};
         // Requested console inspection handle; no persistent storage.
         // eslint-disable-next-line no-underscore-dangle
-        window.__probe = {...summary, url: String(url), body};
+        /** @type {Window & {__probe?: unknown}} */ (window).__probe = {...summary, url: String(url), body};
         console.log('[probe]', JSON.stringify(summary));
     };
     const originalFetch = window.fetch;
@@ -77,6 +77,11 @@
     // Preserve the method, then invoke it below with the actual XHR receiver.
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const originalSend = XMLHttpRequest.prototype.send;
+    /**
+     * @this {XMLHttpRequest}
+     * @param {[body?: XMLHttpRequestBodyInit | null]} args
+     * @returns {void}
+     */
     XMLHttpRequest.prototype.send = function probeSend(...args) {
         this.addEventListener('load', () => {
             if (matches(this.responseURL) && (!this.responseType || this.responseType === 'text')) {

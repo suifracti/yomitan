@@ -600,7 +600,7 @@ export class Frontend {
                 if (consumedSelection) { window.getSelection()?.removeAllRanges(); }
                 scanner.setCurrentTextSource(null);
                 try {
-                    await scanner.search(pointer, {focus: true});
+                    await scanner.search(pointer, {focus: true, restoreSelection: false});
                 } finally { pointer.cleanup(); }
                 return;
             }
@@ -625,33 +625,23 @@ export class Frontend {
     }
 
     /**
+     * Escape from the scanner: inside a popup, first close its study mini panel
+     * (and stop the popup's own close hotkey); otherwise close this frame's lookup.
+     * Runs synchronously so stopImmediatePropagation reaches the hotkey handler in time.
      * @param {KeyboardEvent} event
      * @returns {Promise<boolean>}
      */
     async _onStudyLookupKey(event) {
-        if (event.key === 'Escape') {
-            const closeMini = new CustomEvent('study-mini-close', {cancelable: true});
-            if (this._pageType === 'popup') { document.dispatchEvent(closeMini); }
-            if (closeMini.defaultPrevented) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                this._textScanner.clearSelection();
-                return true;
-            }
-            this._clearSelection(false, true, true);
-            return true;
-        }
-        if (this._pageType === 'popup') {
+        const closeMini = new CustomEvent('study-mini-close', {cancelable: true});
+        if (this._pageType === 'popup') { document.dispatchEvent(closeMini); }
+        if (closeMini.defaultPrevented) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
             this._textScanner.clearSelection();
-            return false;
-        }
-        if (await this._isPointerOverAnyPopup()) { return true; }
-        if (this._popup !== null && await this._popup.isVisible()) {
-            this._clearSelection(false, true, true);
             return true;
         }
-        this._textScanner.clearSelection();
-        return false;
+        this._clearSelection(false, true, true);
+        return true;
     }
 
     /** @type {import('cross-frame-api').ApiHandler<'frontendCopySelection'>} */
@@ -848,8 +838,9 @@ export class Frontend {
         }
         this._textScanner.clearSelection();
         if (force) {
-            if (typeof this._textScanner.suppressStudyScan === 'function') {
-                this._textScanner.suppressStudyScan();
+            const scanner = /** @type {{suppressStudyScan?: () => void}} */ (/** @type {unknown} */ (this._textScanner));
+            if (typeof scanner.suppressStudyScan === 'function') {
+                scanner.suppressStudyScan();
             }
             // selectText=false leaves the user's native subtitle range behind. Chrome
             // can then treat the next drag as manipulation of that old selection.

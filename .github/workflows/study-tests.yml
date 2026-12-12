@@ -1,6 +1,7 @@
 name: Study tests
 # The upstream CI (ci.yml) runs for `master`; this fork develops on `main`.
-# Runs the unit tests that guard the study features on every push to main and every pull request.
+# Runs lint, type checks and the unit tests that guard the study features on every
+# push to main and every pull request.
 on:
   push:
     branches: [main]
@@ -12,6 +13,31 @@ concurrency:
   group: study-tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  static:
+    name: Lint and type check
+    if: github.repository == 'suifracti/yomitan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+      - name: Install exact lockfile without package lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Build third-party libraries
+        run: npm run build:libs
+      - name: ESLint (JavaScript and TypeScript)
+        run: npm run test:js
+      - name: TypeScript (extension)
+        run: npm run test:ts:main
+      - name: TypeScript (dev tools)
+        run: npm run test:ts:dev
+      - name: JSON type tests
+        run: npm run test:json:types
   vitest:
     name: Vitest (unit and options)
     if: github.repository == 'suifracti/yomitan'
@@ -52,4 +78,4 @@ jobs:
         run: python -m pytest -q
       - name: Bridge contract tests (browser-free)
         working-directory: test-localization
-        run: python -m pytest -q $(ls test_*.py | grep -v -e _browser -e card_render)
+        run: python -m pytest -q --ignore-glob='*_browser*' --ignore-glob='*card_render*'

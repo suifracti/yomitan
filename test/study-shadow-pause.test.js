@@ -22,12 +22,22 @@ test('keeps shadow pause actions visible, repeats with R outside inputs, and can
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<div id="movie_player"><video></video><div class="ytp-right-controls"></div></div><div id="secondary-inner"></div><input>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const {YoutubeOverlay} = await import('../ext/js/study/youtube-overlay.js');
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('ResizeObserver', class { /**
+                                             *
+                                             */
+        observe() {} /**
+                      *
+                      */
+        disconnect() {}
+    });
     vi.stubGlobal('chrome', {runtime: {getURL: (p) => `chrome-extension://test/${p}`}});
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events: [0, 3000].map((t) => ({tStartMs: t, dDurationMs: 3000, segs: [{utf8: 'A sentence to repeat.'}]}))})}));
     const video = document.querySelector('video'); let paused = false;
     Object.defineProperty(video, 'paused', {get: () => paused});
-    const play = vi.spyOn(video, 'play').mockImplementation(async () => { paused = false; video.dispatchEvent(new Event('play')); });
+    const play = vi.spyOn(video, 'play').mockImplementation(async () => {
+        paused = false;
+        video.dispatchEvent(new Event('play'));
+    });
     vi.spyOn(video, 'pause').mockImplementation(() => { paused = true; });
     const reader = new YoutubeReader({prefs: {merge: false, shadow: true, shadowContinueSeconds: 3}});
     const overlay = new YoutubeOverlay(reader);
@@ -35,7 +45,9 @@ test('keeps shadow pause actions visible, repeats with R outside inputs, and can
     const tick = () => reader._shadowTick();
     vi.useFakeTimers();
     try {
-        reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en'); overlay.start(); reader.start();
+        reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en');
+        overlay.start();
+        reader.start();
         await vi.advanceTimersByTimeAsync(0);
         tick();
         video.currentTime = 2.98;
@@ -51,7 +63,9 @@ test('keeps shadow pause actions visible, repeats with R outside inputs, and can
         tick();
         reader.session.acceptTranslation(reader.session.cues[0].id, '一句跟读用的句子。');
         const translation = [...bar.querySelectorAll('button')].find((b) => b.textContent === '看译文');
-        expect(translation).toBeDefined(); translation.click(); await vi.advanceTimersByTimeAsync(0);
+        expect(translation).toBeDefined();
+        translation.click();
+        await vi.advanceTimersByTimeAsync(0);
         expect(bar.textContent).toContain('一句跟读用的句子。');
         await vi.advanceTimersByTimeAsync(3100); expect(paused).toBe(true);
         [...bar.querySelectorAll('button')].find((b) => b.textContent === '空格 继续').click();
@@ -78,5 +92,14 @@ test('keeps shadow pause actions visible, repeats with R outside inputs, and can
         expect(play).toHaveBeenCalledTimes(playsBeforeSeek);
         expect(paused).toBe(true);
         expect(video.currentTime).toBe(4);
-    } finally { reader._reset(); clearInterval(overlay._timer); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); await env.teardown(global); }
+    } finally {
+        // eslint-disable-next-line no-underscore-dangle
+        reader._reset();
+        // eslint-disable-next-line no-underscore-dangle
+        clearInterval(overlay._timer);
+        vi.clearAllTimers();
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+        await env.teardown(global);
+    }
 });

@@ -59,6 +59,7 @@ export class DisplayController {
             if (!tab?.id) {
                 return;
             }
+            const tabId = tab.id;
             await preparePageControls(document, tab);
             try {
                 const result = /** @type {{count: number}} */ (await chrome.tabs.sendMessage(
@@ -68,7 +69,7 @@ export class DisplayController {
                 ));
                 pageWords.textContent = `本页 ${result.count} 个 ›`;
                 pageWords.onclick = () => {
-                    void chrome.tabs.sendMessage(tab.id, {studyPageWords: 'open'}, {frameId: 0});
+                    void chrome.tabs.sendMessage(tabId, {studyPageWords: 'open'}, {frameId: 0});
                     window.close();
                 };
             } catch {
@@ -257,7 +258,8 @@ export class DisplayController {
      */
     _setupOptions({options}) {
         const extensionEnabled = options.general.enable;
-        const showState = (enabled) => { document.querySelector('.scan-state').textContent = enabled ? '划词查询已开启' : '已暂停'; };
+        /** @param {boolean} enabled */
+        const showState = (enabled) => { /** @type {HTMLElement} */ (document.querySelector('.scan-state')).textContent = enabled ? '划词查询已开启' : '已暂停'; };
         showState(extensionEnabled);
         for (const toggle of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('.enable-search,.enable-search2'))) {
             if (toggle.checked !== extensionEnabled) {

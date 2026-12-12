@@ -1,4 +1,20 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * Copyright (C) 2026  Yomitan Authors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 import {CARD_CATALOG} from '../study/card-catalog.js';
 import {timedUrl} from '../study/media-key.js';
 import {studyCall} from '../study/study-client.js';
@@ -11,12 +27,25 @@ import {WORD_STATUS_KEY, createResumeUrl, createSourceLibraryUrl, createWordLibr
 import {timeLabel} from '../study/subtitle-session.js';
 import {markWordKnown, wordInfo} from '../study/word-marks.js';
 
-const cleanText = (value) => typeof value === 'string' ? value : '';
-const asArray = (value) => Array.isArray(value) ? value : [];
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
+const cleanText = (value) => (typeof value === 'string' ? value : '');
+/**
+ * @param {unknown} value
+ * @returns {unknown[]}
+ */
+const asArray = (value) => (Array.isArray(value) ? value : []);
+/**
+ * @param {unknown} value
+ * @returns {value is string}
+ */
 const validId = (value) => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const LIBRARY_PATH = '/study-library.html';
 
-/** A reading-first view over the existing lookup, journal and save controls.
+/**
+ * A reading-first view over the existing lookup, journal and save controls.
  * No new model, save pipeline, collection, or learning identity is created here.
  * @param {import('./display.js').Display} display
  * @param {{call?: typeof studyCall}} options
@@ -48,9 +77,9 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const token = ++revision;
         const inner = d.querySelector('.content-body-inner');
         const anchor = d.querySelector('.study-reading-anchor');
-        const context = d.querySelector('#study-context');
+        const context = /** @type {HTMLElement|null} */ (d.querySelector('#study-context'));
         if (!inner || !anchor || !context || context.hidden) { return; }
-        const source = anchor.querySelector('.study-source');
+        const source = /** @type {HTMLElement|null} */ (anchor.querySelector('.study-source'));
         if (!source) { return; }
         const entry = context.closest('.study-entry');
         const word = cleanText(display.query);
@@ -65,7 +94,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const savedMeaning = savedWithoutDictionary ? savedEntry.meaning?.trim() || savedEntry.sense?.gloss?.trim() || '' : '';
         const savedNotes = savedWithoutDictionary ? savedEntry.notes?.trim() || '' : '';
         const sourceUrlCurrent = cleanText(display.history?.state?.url);
-        const sourceTitleCurrent = cleanText(display.history?.state?.documentTitle) || cleanText(display.history?.state?.title);
+        const sourceTitleCurrent = cleanText(display.history?.state?.documentTitle);
         const sourceTimeCurrent = display.history?.state?.videoTime;
         const mediaToken = cleanText(display.history?.state?.studyMediaToken);
         const sourceLabel = source.querySelector('.study-source-label')?.textContent || '';
@@ -77,12 +106,25 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const owner = {word, language, sentence: original, ...(lemma ? {lemma} : {})};
         if (validId(savedRecordId)) { context.dataset.studyRecordId = savedRecordId; }
         const current = () => token === revision && shell.isConnected;
+        /** @type {[Element, Comment][]} */
         const homes = [];
+        /** @type {{disconnect: () => void}[]} */
         const observers = [];
+        /** @type {Element[]} */
         const owned = [];
         let resizeFollowup = () => {};
+        /**
+         * @template {keyof HTMLElementTagNameMap} K
+         * @param {K} tag
+         * @param {string} cls
+         * @param {string} [text]
+         * @returns {HTMLElementTagNameMap[K]}
+         */
         const make = (tag, cls, text = '') => {
-            const el = d.createElement(tag); el.className = cls; el.textContent = text; return el;
+            const el = d.createElement(tag);
+            el.className = cls;
+            el.textContent = text;
+            return el;
         };
         /**
          * @param {string} text
@@ -97,10 +139,16 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             el.setAttribute('aria-label', label);
             return el;
         };
+        /**
+         * @param {Element|null|undefined} node
+         * @param {Element} parent
+         */
         const move = (node, parent) => {
             if (!node || !node.parentNode) { return; }
             const mark = d.createComment('study-focus-home');
-            node.before(mark); homes.push([node, mark]); parent.append(node);
+            node.before(mark);
+            homes.push([node, mark]);
+            parent.append(node);
         };
         const shell = make('section', 'study-focus-shell');
         shell.setAttribute('aria-label', hasSentence ? '当前语境学习' : '单词查询');
@@ -122,19 +170,31 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             known.hidden = !info; known.disabled = info?.manualKnown === true;
             known.textContent = info?.manualKnown ? '✓ 已认识' : '✓ 认识了';
         };
-        void chrome.storage.local.get(WORD_STATUS_KEY).then((stored) => paintKnown(stored[WORD_STATUS_KEY]));
+        void chrome.storage.local.get(WORD_STATUS_KEY).then((stored) => paintKnown(/** @type {{words?: Record<string, unknown>}|undefined} */ (stored[WORD_STATUS_KEY])));
+        /**
+         * @param {Record<string, chrome.storage.StorageChange>} changes
+         * @param {string} area
+         */
         const knownChanged = (changes, area) => {
-            if (area === 'local' && changes[WORD_STATUS_KEY]) { paintKnown(changes[WORD_STATUS_KEY].newValue); }
+            if (area === 'local' && changes[WORD_STATUS_KEY]) { paintKnown(/** @type {{words?: Record<string, unknown>}|undefined} */ (changes[WORD_STATUS_KEY].newValue)); }
         };
         chrome.storage.onChanged.addListener(knownChanged);
         known.onclick = () => {
             known.disabled = true;
-            void markWordKnown(owner.lemma || word).catch(() => { if (current()) { known.disabled = false; } });
+            void markWordKnown(owner.lemma || word).catch(() => {
+                if (current()) {
+                    known.disabled = false;
+                }
+            });
         };
         const sound = button('发音', '播放当前词的发音');
-        const play = entry?.querySelector('[data-action="play-audio"]');
+        const play = /** @type {HTMLElement|null|undefined} */ (entry?.querySelector('[data-action="play-audio"]'));
         sound.disabled = !play;
-        sound.addEventListener('click', () => { if (current()) { play?.click(); } });
+        sound.addEventListener('click', () => {
+            if (current()) {
+                play?.click();
+            }
+        });
         // One visible play control. The original button stays for hotkeys and the source menu.
         if (play) { play.classList.add('sf-audio-primary-hidden'); }
         const audioTools = make('div', 'sf-audio-tools');
@@ -171,8 +231,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                     d.documentElement.classList.toggle('sf-search-open', expanded);
                     searchToggle.setAttribute('aria-expanded', String(expanded));
                     searchToggle.textContent = expanded ? '收起搜索' : '换词';
-                    if (expanded) { searchBox.focus(); }
-                    else if (d.activeElement === searchBox) { searchToggle.focus(); }
+                    if (expanded) {
+                        searchBox.focus();
+                    } else if (d.activeElement === searchBox) {
+                        searchToggle.focus();
+                    }
                 });
                 audioTools.prepend(searchToggle);
                 if (!searchWasOpen && d.activeElement === searchBox) { searchToggle.focus({preventScroll: true}); }
@@ -197,7 +260,6 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const dictionaryPager = make('div', 'sf-dictionary-pager');
         dictionary.append(dictionaryHeading, dictionaryScroll, dictionaryPager);
         const records = make('section', 'sf-records');
-        let learningScroll;
         const panels = [learn, dictionary, records];
         const labels = ['词义与原句', '详细词典', '我的记录'];
         const tabButtons = labels.map((label, index) => {
@@ -212,19 +274,20 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             tab.addEventListener('keydown', (e) => {
                 if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { return; }
                 e.preventDefault();
-                const next = e.key === 'Home' ? 0 : e.key === 'End' ? 2 : (index + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
+                const next = e.key === 'Home' ? 0 : (e.key === 'End' ? 2 : (index + (e.key === 'ArrowRight' ? 1 : 2)) % 3);
                 select(next); tabButtons[next].focus();
             });
             tabs.append(tab); return tab;
         });
         // A standalone lookup still starts with its Chinese meaning, not a blank AI panel.
         let activeTab = 0;
+        /** @param {number} index */
         const select = (index) => {
             activeTab = index;
-            panels.forEach((panel, i) => { panel.hidden = i !== index; });
-            tabButtons.forEach((tab, i) => {
+            for (const [i, panel] of panels.entries()) { panel.hidden = i !== index; }
+            for (const [i, tab] of tabButtons.entries()) {
                 tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1;
-            });
+            }
             shell.dataset.panel = String(index);
             // The original sentence belongs to the first learning page only.
             sourcePane.hidden = !hasSentence || index !== 0;
@@ -251,15 +314,15 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const factNodes = entryHeader?.querySelectorAll('[data-study-meta-role="tags"], [data-sc-study-role="tags"], [data-study-meta-role="frequency"], [data-sc-study-role="frequency"]') || [];
         for (const node of factNodes) { move(node, wordFacts); }
         const readingInfo = anchor.querySelector('.study-reading-info');
-        move(readingInfo, factNodes.length ? dictionaryReference : wordFacts);
-        if (wordFacts.textContent.trim()) {
+        move(readingInfo, factNodes.length > 0 ? dictionaryReference : wordFacts);
+        if (wordFacts.textContent?.trim()) {
             wordFacts.title = wordFacts.textContent.trim();
             headerSense.before(wordFacts); owned.push(wordFacts);
         }
         move(entry?.querySelector('.study-dictionary-details'), dictionaryScroll);
-        const dictDisclosure = dictionary.querySelector('.study-dictionary-details');
+        const dictDisclosure = /** @type {HTMLDetailsElement|null} */ (dictionary.querySelector('.study-dictionary-details'));
         if (dictDisclosure) { dictDisclosure.open = true; }
-        const originalDictionary = dictionary.querySelector('.study-original-dictionary');
+        const originalDictionary = /** @type {HTMLDetailsElement|null} */ (dictionary.querySelector('.study-original-dictionary'));
         if (originalDictionary) { originalDictionary.open = true; }
         // Keep one dictionary content scroller; its two toolbars never scroll away.
         move(dictionary.querySelector('.study-dictionary-heading'), dictionaryHeading);
@@ -267,9 +330,10 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         move(dictionary.querySelector('.study-dictionary-pagination'), dictionaryPager);
         dictionaryHeading.hidden = !dictionaryHeading.childElementCount;
         dictionaryPager.hidden = !dictionaryPager.childElementCount;
+        /** @type {Map<HTMLDetailsElement, {open: boolean, hidden: boolean}>} */
         const referenceStates = new Map();
         const seenReferences = new Set();
-        for (const label of /** @type {HTMLElement[]} */ ([...dictionaryScroll.querySelectorAll('[data-sc-content=summary-entry]')])) {
+        for (const label of /** @type {NodeListOf<HTMLElement>} */ (dictionaryScroll.querySelectorAll('[data-sc-content=summary-entry]'))) {
             if (!['词形与语法', '词源', 'Grammar', 'Etymology'].includes(label.textContent?.trim() || '')) { continue; }
             const details = label.closest('details');
             if (!details || referenceStates.has(details)) { continue; }
@@ -316,11 +380,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const formNodes = entryHeader?.querySelectorAll('[data-study-meta-role="forms"], [data-sc-study-role="forms"]') || [];
         const formText = [...formNodes].map((node) => {
             const items = [...node.querySelectorAll('.study-form-item')];
-            return (items.length ? items.map((item) => item.textContent?.trim()).join(' · ') : node.textContent?.trim()) || '';
+            return (items.length > 0 ? items.map((item) => item.textContent?.trim()).join(' · ') : node.textContent?.trim()) || '';
         }).filter(Boolean).join(' · ');
         let disposeForms = () => {};
         if (formText) {
-            const formOrigins = [...dictionaryForms.querySelectorAll('.sf-reference-source')].map((node) => node.textContent.trim());
+            const formOrigins = [...dictionaryForms.querySelectorAll('.sf-reference-source')].map((node) => node.textContent?.trim() || '');
             // Each form is its own control: hover or focus explains it, a click pins the note.
             const formsPreview = make('div', 'sf-forms-preview scan-disable');
             formsPreview.setAttribute('role', 'group');
@@ -366,13 +430,13 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             /**
              * @param {string} example
              * @param {string} form
-             * @returns {HTMLElement}
+             * @returns {HTMLDivElement}
              */
             const exampleTranslation = (example, form) => {
                 const holder = make('div', 'sf-form-explain-translation');
-                const known = exampleTranslations.get(example);
-                if (known) {
-                    holder.append(make('p', '', known));
+                const cached = exampleTranslations.get(example);
+                if (cached) {
+                    holder.append(make('p', '', cached));
                     return holder;
                 }
                 const action = button('翻译例句', `翻译 ${form} 的例句`);
@@ -487,7 +551,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                     const rawLabel = part.slice(0, split);
                     let label = rawLabel;
                     if (/\p{Script=Han}/u.test(label)) {
-                        label = label.replace(/\b(?:pl\.|3sg\.|past\.|p\.p\.|V-ing|comp\.|superl\.)\s*/gi, '').replace(/过去式/g, '过去').replace(/过去分词/g, '分词').replace(/现在分词/g, '进行').replace(/第三人称/g, '三单').replace(/\s*\/\s*/g, '/').trim();
+                        label = label.replace(/\b(?:pl\.|3sg\.|past\.|p\.p\.|V-ing|comp\.|superl\.)\s*/gi, '').replace(/过去式/g, '过去').replace(/过去分词/g, '分词')
+                            .replace(/现在分词/g, '进行')
+                            .replace(/第三人称/g, '三单')
+                            .replace(/\s*\/\s*/g, '/')
+                            .trim();
                     }
                     const form = part.slice(split + 1).trim();
                     piece.dataset.label = rawLabel;
@@ -544,9 +612,14 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             if (formOrigins.length > 0) { formsPreview.title = formOrigins.join('\n'); }
             headerSense.before(formsPreview); owned.push(formsPreview);
         }
-        const resetDictionaryScroll = () => { if (current()) { dictionaryScroll.scrollTop = 0; } };
+        const resetDictionaryScroll = () => {
+            if (current()) {
+                dictionaryScroll.scrollTop = 0;
+            }
+        };
         entry?.addEventListener('study-dictionary-pagechange', resetDictionaryScroll);
         owned.push(dictionaryForms, dictionaryInfo, dictionaryReference, dictionaryEtymology);
+        /** @type {Map<Element, string|null>} */
         const quickLabels = new Map();
         const syncQuickLabels = () => {
             for (const label of dictionaryInfo.querySelectorAll('.note-actions-container [data-action="save-note"] .study-action-label')) {
@@ -558,7 +631,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         quickObserver.observe(dictionaryInfo, {childList: true, subtree: true});
         observers.push(quickObserver);
         syncQuickLabels();
-        const direct = dictionaryInfo.querySelector('.note-actions-container');
+        const direct = /** @type {HTMLElement|null} */ (dictionaryInfo.querySelector('.note-actions-container'));
         if (direct) { direct.dataset.studyQuickCard = 'true'; }
 
         // Reuse the existing input, save intent, feedback and request controls.
@@ -581,9 +654,9 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         headerSense.append(shortGloss, noSource);
         context.prepend(focusAnswer);
         owned.push(focusAnswer);
-        const history = context.querySelector('.study-conversation-history');
+        const history = /** @type {HTMLDetailsElement|null} */ (context.querySelector('.study-conversation-history'));
         const output = context.querySelector('.study-translation-output');
-        const input = context.querySelector('.study-followup');
+        const input = /** @type {HTMLTextAreaElement|null} */ (context.querySelector('.study-followup'));
         const actions = context.querySelector('.study-translation-actions');
         const inputOriginal = input ? {rows: input.getAttribute('rows'), height: input.style.height} : null;
         if (input) {
@@ -594,13 +667,21 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         context.append(compose); owned.push(compose);
         // Usage and source editing are real secondary tools, never deleted.
         const usage = context.querySelector('.study-token-summary');
-        if (usage) { move(usage, dictionaryInfo); usage.classList.add('sf-usage-reference'); }
-        const editSource = context.querySelector('.study-more-actions');
+        if (usage) {
+            move(usage, dictionaryInfo);
+            usage.classList.add('sf-usage-reference');
+        }
+        const editSource = /** @type {HTMLDetailsElement|null} */ (context.querySelector('.study-more-actions'));
         // Correct a captured sentence beside that sentence. A word-only lookup keeps the same editor on the dictionary page.
         if (editSource) { move(editSource, hasSentence ? sourcePane : dictionaryInfo); }
         const neighborAction = editSource?.querySelector('[data-study-use-context]');
         const sourceTools = make('div', 'sf-source-tools');
-        const openContextEditor = () => { if (current() && editSource) { editSource.open = true; resizeEditors(); } };
+        const openContextEditor = () => {
+            if (current() && editSource) {
+                editSource.open = true;
+                resizeEditors();
+            }
+        };
         const translateSentence = source.querySelector('[data-study-translate-sentence]');
         if (hasSentence && (translateSentence || neighborAction)) {
             (source.querySelector('.study-source-heading') || source).append(sourceTools); owned.push(sourceTools);
@@ -611,7 +692,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                 neighborAction.addEventListener('click', openContextEditor);
             }
         }
-        const editor = editSource?.querySelector('.study-source-editor');
+        const editor = /** @type {HTMLTextAreaElement|null|undefined} */ (editSource?.querySelector('.study-source-editor'));
         const onSourceEdit = () => {
             const paragraph = source.querySelector('p');
             if (current() && paragraph && editor) {
@@ -634,8 +715,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             if (node === focusAnswer || node === history || node === compose || node.matches('.study-more-actions, .study-stuck')) { continue; }
             move(node, compose);
         }
-        if (input && actions) { compose.prepend(input); input.after(actions); }
-        const save = context.querySelector('[data-study-save="note"]');
+        if (input && actions) {
+            compose.prepend(input);
+            input.after(actions);
+        }
+        const save = /** @type {HTMLElement|null} */ (context.querySelector('[data-study-save="note"]'));
         const saveBar = make('div', 'sf-save-bar');
         shell.append(saveBar); owned.push(saveBar);
         if (save) {
@@ -652,7 +736,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const cardControls = [...context.querySelectorAll('.study-card-add-toggle')];
         for (const control of cardControls) { move(control, saveBar); }
         save?.after(...cardControls);
-        learningScroll = make('div', 'sf-learning-scroll');
+        const learningScroll = make('div', 'sf-learning-scroll');
         learningScroll.setAttribute('aria-label', '原句与问答内容');
         context.prepend(learningScroll); owned.push(learningScroll);
         learningScroll.append(sourcePane);
@@ -662,21 +746,23 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const cardPanel = context.querySelector('.study-card-add');
         if (cardPanel) { move(cardPanel, learningScroll); }
         resizeFollowup = () => {
-            if (!current() || !input || !input.getClientRects().length) { return; }
-            const style = getComputedStyle(input);
-            const line = parseFloat(style.lineHeight) || 18;
-            const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-            const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+            if (!current() || !input || input.getClientRects().length === 0) { return; }
+            const inputStyle = getComputedStyle(input);
+            const line = Number.parseFloat(inputStyle.lineHeight) || 18;
+            const padding = Number.parseFloat(inputStyle.paddingTop) + Number.parseFloat(inputStyle.paddingBottom);
+            const border = Number.parseFloat(inputStyle.borderTopWidth) + Number.parseFloat(inputStyle.borderBottomWidth);
             input.style.height = '0px';
             const dock = getComputedStyle(compose);
-            const available = Math.max(line + padding + border, context.clientHeight - parseFloat(dock.paddingTop) - parseFloat(dock.paddingBottom) - 16);
+            const available = Math.max(line + padding + border, context.clientHeight - Number.parseFloat(dock.paddingTop) - Number.parseFloat(dock.paddingBottom) - 16);
             input.style.height = `${Math.min(input.scrollHeight + border, line * 3 + padding + border, available)}px`;
         };
         const dockSizeObserver = new ResizeObserver(() => {
             shell.style.setProperty('--sf-save-height', `${saveBar.getBoundingClientRect().height}px`);
             shell.style.setProperty('--sf-input-height', `${compose.getBoundingClientRect().height}px`);
         });
-        dockSizeObserver.observe(saveBar); dockSizeObserver.observe(compose); observers.push(dockSizeObserver);
+        dockSizeObserver.observe(saveBar);
+        dockSizeObserver.observe(compose);
+        observers.push(dockSizeObserver);
         const disposeParallel = prepareParallelSentence(source, {
             call,
             isCurrent: current,
@@ -686,7 +772,9 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const readingGloss = make('div', 'sf-reading-gloss'); readingGloss.hidden = true;
         const readingWord = make('strong', '', word);
         const readingMeanings = make('span', 'sf-reading-meanings');
-        readingGloss.append(readingWord, readingMeanings); shell.prepend(readingGloss); owned.push(readingGloss);
+        readingGloss.append(readingWord, readingMeanings);
+        shell.prepend(readingGloss);
+        owned.push(readingGloss);
         const onReadingScroll = () => {
             readingGloss.hidden = activeTab !== 0 || headerSense.getBoundingClientRect().bottom > shell.getBoundingClientRect().top;
         };
@@ -699,7 +787,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const syncSave = () => {
             if (!current()) { return; }
             const note = saveBar.querySelector('.study-library-status');
-            const anki = saveBar.querySelector('.study-anki-status');
+            const anki = /** @type {HTMLElement|null} */ (saveBar.querySelector('.study-anki-status'));
             const failed = anki?.getAttribute('data-delivery') === 'pending' || /失败|未完成|待|错误|异常|拒绝|重试|未确认/.test(note?.textContent || '');
             summary.dataset.state = failed ? 'pending' : 'normal';
             const text = [note?.textContent, !anki?.hidden ? anki?.querySelector('span')?.textContent : ''].filter(Boolean).join(' · ');
@@ -716,27 +804,38 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         }
 
         let glossSignature = '';
+        /** @param {HTMLElement} host */
         const paintDictionaryHint = (host) => {
+            /**
+             * @param {Iterable<Element>} rows
+             * @returns {{pos: Element|null, text: string}[]}
+             */
             const collect = (rows) => [...rows].map((sense) => {
-                const plain = sense.cloneNode(true);
-                plain.querySelectorAll('.study-pos, [data-sc-study-role="label"]').forEach((node) => node.remove());
+                const plain = /** @type {Element} */ (sense.cloneNode(true));
+                for (const node of plain.querySelectorAll('.study-pos, [data-sc-study-role="label"]')) { node.remove(); }
                 const text = sense.querySelector('.study-meaning-text')?.textContent?.trim() || plain.textContent?.trim() || '';
                 return {pos: sense.querySelector('.study-pos'), text};
             }).filter(({text}) => /\p{Script=Han}/u.test(text));
             let senses = collect(dictionaryReference.querySelectorAll('.study-reading-sense'));
-            if (!senses.length) { senses = collect(entry?.querySelectorAll('.study-primary-meaning > div:not([data-sc-study-role="label"])') || []); }
+            if (senses.length === 0) { senses = collect(entry?.querySelectorAll('.study-primary-meaning > div:not([data-sc-study-role="label"])') || []); }
             const signature = JSON.stringify(senses.map(({pos, text}) => [pos?.textContent || '', text]));
             if (signature === glossSignature) { return; }
             glossSignature = signature;
             host.replaceChildren();
-            if (!senses.length) {
+            if (senses.length === 0) {
                 if (!savedMeaning && !savedNotes) { host.append(make('p', 'sf-gloss-unavailable', '暂无中文释义')); }
                 return;
             }
+            /**
+             * @param {Element} parent
+             * @param {{pos: Element|null, text: string}} row
+             */
             const appendRow = (parent, {pos, text}) => {
                 const row = make('div', 'sf-gloss-row');
                 if (pos) {
-                    const copy = pos.cloneNode(true); copy.classList.add('sf-gloss-pos'); row.append(copy);
+                    const copy = /** @type {Element} */ (pos.cloneNode(true));
+                    copy.classList.add('sf-gloss-pos');
+                    row.append(copy);
                 }
                 row.append(make('strong', 'sf-gloss-text', text)); parent.append(row);
             };
@@ -756,8 +855,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const updateAnswer = () => {
             if (!current()) { return; }
             const turns = /** @type {HTMLElement[]} */ ([...(output?.querySelectorAll('.study-conversation-turn') || [])]);
-            /** @param {Element} node */
-            const isTranslationTurn = (node) => node.getAttribute('data-study-mode') === 'translate';
+            /**
+             * @param {HTMLElement} node
+             * @returns {boolean}
+             */
+            const isTranslationTurn = (node) => node.dataset.studyMode === 'translate';
             const questionTurns = turns.filter((node) => !isTranslationTurn(node) && typeof node.dataset.studyArchived === 'undefined' && (!savedWithoutDictionary || typeof node.dataset.studyRestored === 'undefined'));
             const turn = [...questionTurns].reverse().find((node) => node.querySelector('.study-turn-answer')) || questionTurns.at(-1);
             const prior = turns.filter((node) => node !== turn);
@@ -781,11 +883,15 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             notes.textContent = showSaved ? savedNotes : noteText;
             notes.hidden = !notes.textContent || notes.textContent === meaning.textContent;
             feedback.replaceChildren();
-            for (const originalButton of turn?.querySelectorAll('.study-feedback button') || []) {
+            for (const originalButton of /** @type {Iterable<HTMLButtonElement>} */ (turn?.querySelectorAll('.study-feedback button') || [])) {
                 const proxy = button(originalButton.textContent || '反馈');
                 proxy.setAttribute('aria-pressed', originalButton.getAttribute('aria-pressed') || 'false');
                 proxy.disabled = originalButton.disabled;
-                proxy.addEventListener('click', () => { if (current() && originalButton.isConnected) { originalButton.click(); } });
+                proxy.addEventListener('click', () => {
+                    if (current() && originalButton.isConnected) {
+                        originalButton.click();
+                    }
+                });
                 feedback.append(proxy);
             }
             for (const panel of turns) { panel.classList.toggle('sf-current-history', panel === turn); }
@@ -800,7 +906,10 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             // latest turn, but the latest answer is displayed only once.
         };
         if (output) {
-            const observer = new MutationObserver(() => { updateAnswer(); syncSave(); });
+            const observer = new MutationObserver(() => {
+                updateAnswer();
+                syncSave();
+            });
             observer.observe(output, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-pressed', 'disabled']});
             observers.push(observer);
         }
@@ -818,13 +927,18 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         records.append(recordsHead, readStatus, memoryBody);
         memoryBody.append(make('p', 'sf-record-destination', 'Obsidian · 未核实'), make('p', 'sf-record-destination', 'Anki · 未核实'));
         let reading = false;
+        /** @param {boolean} interactive */
         const readRecords = async (interactive) => {
             if (reading || !current()) { return; }
             reading = true; refresh.disabled = true;
             try {
-                const permitted = interactive ? await chrome.permissions.request({permissions: ['nativeMessaging']}) :
+                const permitted = interactive ?
+await chrome.permissions.request({permissions: ['nativeMessaging']}) :
                     await chrome.permissions.contains?.({permissions: ['nativeMessaging']});
-                if (!permitted) { readStatus.textContent = '点「刷新笔记与卡片」后读取你自己的学习记录。'; return; }
+                if (!permitted) {
+                    readStatus.textContent = '点「刷新笔记与卡片」后读取你自己的学习记录。';
+                    return;
+                }
                 readStatus.textContent = '正在读取笔记…';
                 const currentSentence = () => (hasSentence ? (cleanText(editor?.value).trim() || original.trim()) : '');
                 const sentence = currentSentence();
@@ -837,13 +951,14 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                     sentence: sentence.length <= 2400 ? sentence : '',
                     ...(savedRecordId ? {id: savedRecordId} : {}),
                     ...(typeof sourceTimeCurrent === 'number' ? {videoTime: sourceTimeCurrent} : {})};
-                /** @type {{items: import('study').LibraryRecord[], total: number, focusIds?: string[], focusTotal?: number, focusComplete?: boolean, ankiNoteIds?: number[]}} */
+                /** @typedef {{items: import('study').LibraryRecord[], total: number, focusIds?: string[], focusTotal?: number, focusComplete?: boolean, ankiNoteIds?: number[]}} LibraryPage */
+                /** @type {LibraryPage} */
                 let page;
                 try {
-                    page = await call('libraryList', {...scope, focus});
+                    page = /** @type {LibraryPage} */ (await call('libraryList', {...scope, focus}));
                 } catch (error) {
                     if (!current() || !(error instanceof Error) || error.message !== '不支持的学习库操作或字段。') { throw error; }
-                    page = await call('libraryList', scope);
+                    page = /** @type {LibraryPage} */ (await call('libraryList', scope));
                 }
                 if (!current()) { return; }
                 const exactRecords = page.items.filter((row) => row.vaultSaved && validId(row.id));
@@ -853,7 +968,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                 const matchingRecord = exactRecords.find((row) => row.id === matchingId);
                 if (matchingRecord) {
                     context.dataset.studyRecordId = matchingRecord.id;
-                    context.dispatchEvent(new d.defaultView.CustomEvent('study-record-current', {detail: matchingRecord}));
+                    context.dispatchEvent(new (d.defaultView ?? window).CustomEvent('study-record-current', {detail: matchingRecord}));
                 }
                 /** @typedef {{status: string, total?: number, items: {noteId: number, fields: Record<string, string>}[]}} AnkiRead */
                 /** @type {AnkiRead} */
@@ -927,9 +1042,9 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                         const front = cleanText(linked?.card?.front || remote?.fields?.Question || remote?.fields?.Word || remote?.fields?.Front).replace(/<[^>]*>/g, ' ').trim();
                         const kind = CARD_CATALOG.find((item) => item.kind === linked?.card?.kind)?.label ?? '既有卡片';
                         const cardWord = linked?.word || word;
-                        const summary = front.length > 56 ? `${front.slice(0, 56)}…` : front;
+                        const cardSummary = front.length > 56 ? `${front.slice(0, 56)}…` : front;
                         const cardStatus = remote ? kind : `${kind}（已关联，未核实）`;
-                        const open = button(`Anki · ${cardWord} · ${cardStatus}\n${summary || '查看卡片'} ↗`, noteIds.length === 1 ? '在 Anki 查看' : `在 Anki 查看卡片 ${noteId}`);
+                        const open = button(`Anki · ${cardWord} · ${cardStatus}\n${cardSummary || '查看卡片'} ↗`, noteIds.length === 1 ? '在 Anki 查看' : `在 Anki 查看卡片 ${noteId}`);
                         open.classList.add('sf-record-jump'); open.title = front || '打开这张卡片';
                         open.addEventListener('click', () => {
                             if (!current()) { return; }
@@ -955,11 +1070,10 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                 const pending = exactRecords.some((item) => item.syncState === 'pending' || item.ankiState === 'pending');
                 const missing = exactRecords.some((item) => ['missing', 'ambiguous', 'error'].includes(item.syncState ?? ''));
                 if (conflict || pending || missing) {
-                    const link = make('a', 'sf-link sf-record-sync scan-disable', conflict ? '同步有冲突 · 去学习库处理 ↗' : pending ? '同步待处理 · 去学习库查看 ↗' : '同步未完成 · 去学习库重试 ↗');
+                    const link = make('a', 'sf-link sf-record-sync scan-disable', conflict ? '同步有冲突 · 去学习库处理 ↗' : (pending ? '同步待处理 · 去学习库查看 ↗' : '同步未完成 · 去学习库重试 ↗'));
                     link.href = libraryLink.href;
                     link.target = '_blank'; memoryBody.append(link);
                 }
-
             } catch (error) {
                 if (current()) {
                     const reason = error instanceof Error ? error.message : '请稍后重试';
@@ -967,14 +1081,24 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                         '本机桥还不能按词读取笔记，更新后再点「刷新」。' :
                         `暂未读回：${reason}`;
                 }
-            } finally { reading = false; if (current()) { refresh.disabled = false; } }
+            } finally {
+                reading = false;
+                if (current()) {
+                    refresh.disabled = false;
+                }
+            }
         };
         refresh.addEventListener('click', () => { void readRecords(true); });
         const sourceFooter = make('div', 'sf-source-footer');
         const sourceUrl = cleanText(display.history?.state?.url);
-        const sourceTitle = cleanText(display.history?.state?.documentTitle) || cleanText(display.history?.state?.title);
+        const sourceTitle = cleanText(display.history?.state?.documentTitle);
         const videoTime = display.history?.state?.videoTime;
         const sourceMeta = make('dl', 'sf-source-meta');
+        /**
+         * @param {string} label
+         * @param {string} value
+         * @param {string} [href]
+         */
         const addSourceMeta = (label, value, href = '') => {
             if (!value) { return; }
             const row = make('div', 'sf-source-meta-row');
@@ -1017,7 +1141,9 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                 }
             }
             const link = make('a', 'sf-link scan-disable', label); link.href = href;
-            link.target = '_blank'; link.rel = 'noopener noreferrer'; sourceFooter.append(link);
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            sourceFooter.append(link);
         }
         const relatedSource = librarySource(savedEntry?.url ?? '');
         if (relatedSource) {
@@ -1077,19 +1203,21 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             tag.title = '这张词卡来自视频字幕，可回听原句、采集原声和画面';
             title.append(tag); owned.push(tag);
         }
-        select(activeTab); updateAnswer(); syncSave();
+        select(activeTab);
+        updateAnswer();
+        syncSave();
         const workspace = prepareStudyWorkspace(display, {shell, dictionary, tabs, word});
         void readRecords(false);
         if (display.history?.state?.studyAddCard) {
             delete display.history.state.studyAddCard;
-            context.querySelector('[data-study-add-card]')?.click();
+            /** @type {HTMLElement|null} */ (context.querySelector('[data-study-add-card]'))?.click();
         }
         dispose = () => {
             chrome.storage.onChanged.removeListener(knownChanged);
             disposeParallel();
             shell.removeEventListener('scroll', onReadingScroll);
             workspace.dispose();
-            observers.forEach((observer) => observer.disconnect());
+            for (const observer of observers) { observer.disconnect(); }
             for (const node of formNodes) { node.classList.remove('sf-forms-original'); }
             entry?.removeEventListener('study-dictionary-pagechange', resetDictionaryScroll);
             disposeForms();
@@ -1105,7 +1233,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             window.removeEventListener('resize', resizeFollowup);
             window.removeEventListener('resize', resizeEditors);
             if (input && inputOriginal) {
-                if (inputOriginal.rows === null) { input.removeAttribute('rows'); } else { input.setAttribute('rows', inputOriginal.rows); }
+                if (inputOriginal.rows === null) {
+                    input.removeAttribute('rows');
+                } else {
+                    input.setAttribute('rows', inputOriginal.rows);
+                }
                 input.style.height = inputOriginal.height;
             }
             neighborAction?.removeEventListener('click', openContextEditor);

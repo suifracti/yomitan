@@ -94,7 +94,7 @@ export type ApiSurface = {
         return: void;
     };
     frontendCaptureStudyMedia: {
-        params: {token: string; start: number; duration: number; withFrame?: boolean; withVideo?: boolean};
+        params: {token: string, start: number, duration: number, withFrame?: boolean, withVideo?: boolean};
         return: import('study').MediaCapture;
     };
     frontendCancelStudyMedia: {
@@ -102,7 +102,7 @@ export type ApiSurface = {
         return: void;
     };
     frontendReadCaptionTranslation: {
-        params: {token: string; sentence: string};
+        params: {token: string, sentence: string};
         return: string | null;
     };
     frontendPlayStudyClip: {

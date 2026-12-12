@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import {log} from '../core/log.js';
 import {timedUrl} from '../study/media-key.js';
 import {prepareStudyTranslation} from './study-translation.js';
 import {prepareStudyDictionary} from './study-dictionary.js';
@@ -57,7 +58,15 @@ export function appendStudyContext(entry, sentence, query, asb = null) {
     const target = query.trim();
     const lower = sentence.text.toLowerCase();
     const needle = target.toLowerCase();
-    const wordChar = (char) => Boolean(char) && /[\p{L}\p{M}\p{N}_]/u.test(char);
+    /**
+     * @param {string|undefined} char
+     * @returns {boolean}
+     */
+    const wordChar = (char) => Boolean(char) && /[\p{L}\p{M}\p{N}_]/u.test(char ?? '');
+    /**
+     * @param {number} at
+     * @returns {boolean}
+     */
     const boundaryMatch = (at) => at >= 0 &&
     lower.slice(at, at + target.length) === needle &&
     !wordChar(sentence.text[at - 1]) && !wordChar(sentence.text[at + target.length]);
@@ -70,7 +79,10 @@ export function appendStudyContext(entry, sentence, query, asb = null) {
             const found = lower.indexOf(needle, start);
             if (found < 0) { break; }
             if (boundaryMatch(found)) {
-                if (at >= 0) { at = -1; break; } // Ambiguous: do not guess.
+                if (at >= 0) { // Ambiguous: do not guess.
+                    at = -1;
+                    break;
+                }
                 at = found;
             }
             start = found + Math.max(1, needle.length);
@@ -164,7 +176,7 @@ export function pinStudyContext(inner, context, word) {
         disclosure.append(summary, preview);
         const previewRetry = preview.querySelector('.study-english-retry');
         previewRetry?.addEventListener('click', () => {
-            /** @type {?HTMLButtonElement} */ (entry.querySelector('.study-primary-english .study-english-retry'))?.click();
+            /** @type {?HTMLButtonElement} */ (entry?.querySelector('.study-primary-english .study-english-retry'))?.click();
         });
         anchor.append(disclosure);
     }
@@ -409,7 +421,7 @@ export function mountOriginalEnglish(entry, word, automatic = true) {
         }).finally(() => {
             running = false;
             retry.disabled = false;
-            if (active) { showRetry(retry.hidden ? '' : retry.textContent); }
+            if (active) { showRetry(retry.hidden ? '' : retry.textContent ?? ''); }
         });
     };
     retry.addEventListener('click', () => { generate(true); });
@@ -417,12 +429,16 @@ export function mountOriginalEnglish(entry, word, automatic = true) {
         const cached = /** @type {{result?: import('study').DictionaryResult}} */ (await studyCall('dictionaryPeek', lookup));
         if (!active) { return; }
         const translated = cached?.result?.items?.find((item) => item.id === '0')?.translation?.trim();
-        if (translated) { showChinese(translated, true); showRetry(''); return; }
+        if (translated) {
+            showChinese(translated, true);
+            showRetry('');
+            return;
+        }
         let auto = false;
         if (automatic && typeof chrome !== 'undefined' && chrome.storage?.local?.get) {
             try {
                 const stored = await chrome.storage.local.get('studySettingsV2');
-                auto = stored?.studySettingsV2?.autoDictionaryTranslate === true;
+                auto = /** @type {{studySettingsV2?: {autoDictionaryTranslate?: boolean}}} */ (stored)?.studySettingsV2?.autoDictionaryTranslate === true;
             } catch { /* Missing settings stay manual; lookup still works. */ }
         }
         if (english.length > 1500) {
@@ -765,7 +781,7 @@ export function prepareStudyCard(display, detail = false) {
                     label.textContent = '词源';
                 }
             }
-            dictionaryViews.push(prepareStudyDictionary(element, dictionaryEntry.headwords[0]?.term ?? display.query, display.getOptions?.()?.general?.language ?? 'en'));
+            dictionaryViews.push(prepareStudyDictionary(element, dictionaryEntry.headwords[0]?.term ?? display.query));
         }
         const body = element.querySelector('.entry-body');
         if (body) {
@@ -782,12 +798,12 @@ export function prepareStudyCard(display, detail = false) {
         try {
             const savedLanguage = savedStudyLanguage(display.history.state, display.query);
             const language = savedLanguage ?? display.getOptions?.()?.general?.language ?? 'en';
-            const toolbar = document.querySelector('.study-toolbar');
-            const toolbarTitle = toolbar?.querySelector('.study-toolbar-title');
+            const currentToolbar = document.querySelector('.study-currentToolbar');
+            const toolbarTitle = currentToolbar?.querySelector('.study-currentToolbar-title');
             if (toolbarTitle) {
                 toolbarTitle.textContent = language === 'ja' ? '日语查词' : '英语查词';
             }
-            const settings = /** @type {HTMLAnchorElement|null} */ (toolbar?.querySelector('.study-settings'));
+            const settings = /** @type {HTMLAnchorElement|null} */ (currentToolbar?.querySelector('.study-settings'));
             if (settings) {
                 settings.href = '#';
                 settings.onclick = (event) => {
@@ -797,7 +813,7 @@ export function prepareStudyCard(display, detail = false) {
                 settings.textContent = '学习设置 ↗';
                 settings.title = '打开学习与保存设置';
             }
-            toolbar?.querySelector('.study-toolbar-asb')?.remove();
+            currentToolbar?.querySelector('.study-currentToolbar-asb')?.remove();
             const asb = display.history.state?.asb;
             if (asb?.label && toolbarTitle) {
                 const badge = document.createElement('span');
@@ -888,7 +904,7 @@ export function prepareStudyCard(display, detail = false) {
                 }
             }
         } catch (error) {
-            console.error('Study card contentUpdateComplete error:', error);
+            log.error(error);
         }
         schedule();
     });
