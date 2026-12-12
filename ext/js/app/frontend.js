@@ -319,10 +319,7 @@ export class Frontend {
         /** @type {TextSourceGenerator} */
         this._textSourceGenerator = new TextSourceGenerator();
         /** @type {TextScanner} */
-        // NOTE: TextScanner does not read onLookupKey yet (half-landed in f12bae5),
-        // so the study Escape handling below is currently inert. Kept typed
-        // as-is rather than silently changing scanner behaviour.
-        this._textScanner = new SubtitleTextScanner(/** @type {import('text-scanner').ConstructorDetails} */ ({
+        this._textScanner = new SubtitleTextScanner({
             api: application.api,
             node: window,
             ignoreElements: this._ignoreElements.bind(this),
@@ -333,7 +330,7 @@ export class Frontend {
             textSourceGenerator: this._textSourceGenerator,
             browser: browser,
             onLookupKey: this._onStudyLookupKey.bind(this),
-        }));
+        });
         /** @type {boolean} */
         this._textScannerHasBeenEnabled = false;
         /** @type {Map<'default'|'window'|'iframe'|'proxy', Promise<?import('popup').PopupAny>>} */
@@ -628,33 +625,23 @@ export class Frontend {
     }
 
     /**
+     * Escape from the scanner: inside a popup, first close its study mini panel
+     * (and stop the popup's own close hotkey); otherwise close this frame's lookup.
+     * Runs synchronously so stopImmediatePropagation reaches the hotkey handler in time.
      * @param {KeyboardEvent} event
      * @returns {Promise<boolean>}
      */
     async _onStudyLookupKey(event) {
-        if (event.key === 'Escape') {
-            const closeMini = new CustomEvent('study-mini-close', {cancelable: true});
-            if (this._pageType === 'popup') { document.dispatchEvent(closeMini); }
-            if (closeMini.defaultPrevented) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                this._textScanner.clearSelection();
-                return true;
-            }
-            this._clearSelection(false, true, true);
-            return true;
-        }
-        if (this._pageType === 'popup') {
+        const closeMini = new CustomEvent('study-mini-close', {cancelable: true});
+        if (this._pageType === 'popup') { document.dispatchEvent(closeMini); }
+        if (closeMini.defaultPrevented) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
             this._textScanner.clearSelection();
-            return false;
-        }
-        if (await this._isPointerOverAnyPopup()) { return true; }
-        if (this._popup !== null && await this._popup.isVisible()) {
-            this._clearSelection(false, true, true);
             return true;
         }
-        this._textScanner.clearSelection();
-        return false;
+        this._clearSelection(false, true, true);
+        return true;
     }
 
     /** @type {import('cross-frame-api').ApiHandler<'frontendCopySelection'>} */

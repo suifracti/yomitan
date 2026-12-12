@@ -4052,6 +4052,29 @@
     "local-bridge/study_note_view.py",
     "tools/apply-study-card-view.py"
    ]
+  },
+  {
+   "id": "Y132",
+   "title": "按 Esc 关不掉伴学小窗或查词弹窗",
+   "refs": [],
+   "since": "2026-12-12",
+   "cause": "f12bae5 把 Esc 处理接到扫描器不认识的 onLookupKey 参数上，扫描器从不调用它",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录",
+   "touches": [
+    "ext/js/language/text-scanner.js",
+    "ext/js/app/frontend.js",
+    "types/ext/text-scanner.d.ts",
+    "ext/js/display/study-mini.js",
+    "test/text-scanner-escape.test.js",
+    "docs/问题台账.*",
+    "docs/真机验收-10分钟.md"
+   ]
   }
  ]
 }
