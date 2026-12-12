@@ -229,7 +229,7 @@ export class DisplayAudio {
             eventListeners.addEventListener(button, 'contextmenu', this._onAudioPlayButtonContextMenuBind, false);
             eventListeners.addEventListener(button, 'menuClose', this._onAudioPlayMenuCloseClickBind, false);
         }
-        for (const button of element.querySelectorAll('.study-audio-sources')) {
+        for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (element.querySelectorAll('.study-audio-sources'))) {
             this._audioSourceButtonIndexes.set(button, {
                 dictionaryEntryIndex: this._display.getElementDictionaryEntryIndex(button),
                 headwordIndex: this._getAudioPlayButtonHeadwordIndex(button),
@@ -578,7 +578,7 @@ export class DisplayAudio {
     _setPrimaryAudio(dictionaryEntryIndex, headwordIndex, item, menu, canToggleOff) {
         if (item === null) { return; }
         const {source, subIndex} = this._getMenuItemSourceInfo(item);
-        const itemGroup = item.closest('.popup-menu-item-group');
+        const itemGroup = /** @type {HTMLElement|null} */ (item.closest('.popup-menu-item-group'));
         if (source === null || !source.downloadable || itemGroup?.dataset.valid === 'false' || itemGroup?.dataset.status === 'failed') { return; }
 
         const headword = this._getHeadword(dictionaryEntryIndex, headwordIndex);
@@ -946,7 +946,7 @@ export class DisplayAudio {
                 if (typeof subName === 'string' && subName.length > 0) { label += `: ${subName}`; }
                 labelNode.textContent = label;
 
-                /** @type {HTMLElement} */
+                /** @type {HTMLButtonElement} */
                 const cardButton = querySelectorNotNull(node, '.popup-menu-item-set-primary-audio-button');
                 cardButton.hidden = !downloadable;
                 cardButton.disabled = !downloadable || valid === false;

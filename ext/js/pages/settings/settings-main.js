@@ -104,6 +104,7 @@ await Application.main(true, async (application) => {
     const settingsDisplayController = new SettingsDisplayController(settingsController, modalController);
     await settingsDisplayController.prepare();
 
+    /** @type {HTMLElement} */
     const settingsRoot = querySelectorNotNull(document, '.content-center');
     prepareSettingsNavigation(settingsRoot);
     document.body.hidden = false;
@@ -112,6 +113,7 @@ await Application.main(true, async (application) => {
     void prepareAutoSyncSettings(settingsRoot);
     void prepareWordMarkSettings(settingsRoot);
 
+    /** @type {?PopupPreviewController} */
     let popupPreviewController = null;
     querySelectorNotNull(document, '#open-popup-preview').addEventListener('click', () => {
         if (settingsRoot.dataset.activeSettingsCategory !== 'interface') { return; }
@@ -219,5 +221,5 @@ await Application.main(true, async (application) => {
 
     void preparePageControls(document);
     document.documentElement.dataset.loaded = 'true';
-    void prepareBundledDictionary(settingsController, querySelectorNotNull(document, '[data-settings-category-panel="lookup"]'));
+    void prepareBundledDictionary(settingsController, /** @type {HTMLElement} */ (querySelectorNotNull(document, '[data-settings-category-panel="lookup"]')));
 });

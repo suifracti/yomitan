@@ -28,14 +28,14 @@ export async function prepareWordMarkSettings(root) {
     const excluded = /** @type {HTMLTextAreaElement|null} */ (root.querySelector('#word-marks-excluded'));
     const hover = /** @type {HTMLInputElement|null} */ (root.querySelector('#word-marks-hover'));
     const encounters = /** @type {HTMLInputElement|null} */ (root.querySelector('#word-marks-encounters'));
-    const level = root.querySelector('#word-marks-level');
-    const possible = root.querySelector('#word-marks-possible');
-    const shortcuts = root.querySelector('#word-marks-shortcuts');
+    const level = /** @type {HTMLSelectElement} */ (root.querySelector('#word-marks-level'));
+    const possible = /** @type {HTMLInputElement} */ (root.querySelector('#word-marks-possible'));
+    const shortcuts = /** @type {HTMLInputElement} */ (root.querySelector('#word-marks-shortcuts'));
     const state = /** @type {HTMLElement|null} */ (root.querySelector('#word-marks-state'));
     if (!box || !excluded || !state || typeof chrome === 'undefined' || !chrome.storage?.local) { return; }
     const tierBoxes = /** @type {HTMLInputElement[]} */ ([...root.querySelectorAll('input[data-word-tier]')]);
     const stored = /** @type {Record<string, unknown>} */ (await chrome.storage.local.get([WORD_MARKS_KEY, WORD_STATUS_KEY]));
-    const marks = /** @type {{enabled?: unknown, excluded?: unknown, tiers?: Record<string, unknown>, hover?: unknown, encounters?: unknown}|undefined} */ (stored[WORD_MARKS_KEY]);
+    const marks = /** @type {{enabled?: unknown, excluded?: unknown, tiers?: Record<string, unknown>, hover?: unknown, encounters?: unknown, level?: string, possible?: unknown, shortcuts?: unknown}|undefined} */ (stored[WORD_MARKS_KEY]);
     box.checked = marks?.enabled !== false;
     level.value = marks?.level || 'gk'; possible.checked = marks?.possible !== false; shortcuts.checked = marks?.shortcuts !== false;
     if (hover) { hover.checked = marks?.hover !== false; }

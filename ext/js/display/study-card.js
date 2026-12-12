@@ -57,7 +57,9 @@ export function appendStudyContext(entry, sentence, query, asb = null) {
     const target = query.trim();
     const lower = sentence.text.toLowerCase();
     const needle = target.toLowerCase();
-    const wordChar = (char) => Boolean(char) && /[\p{L}\p{M}\p{N}_]/u.test(char);
+    /** @param {string|undefined} char */
+    const wordChar = (char) => Boolean(char) && /[\p{L}\p{M}\p{N}_]/u.test(char ?? '');
+    /** @param {number} at */
     const boundaryMatch = (at) => at >= 0 &&
     lower.slice(at, at + target.length) === needle &&
     !wordChar(sentence.text[at - 1]) && !wordChar(sentence.text[at + target.length]);
@@ -164,7 +166,7 @@ export function pinStudyContext(inner, context, word) {
         disclosure.append(summary, preview);
         const previewRetry = preview.querySelector('.study-english-retry');
         previewRetry?.addEventListener('click', () => {
-            /** @type {?HTMLButtonElement} */ (entry.querySelector('.study-primary-english .study-english-retry'))?.click();
+            /** @type {?HTMLButtonElement} */ (entry?.querySelector('.study-primary-english .study-english-retry'))?.click();
         });
         anchor.append(disclosure);
     }
@@ -409,7 +411,7 @@ export function mountOriginalEnglish(entry, word, automatic = true) {
         }).finally(() => {
             running = false;
             retry.disabled = false;
-            if (active) { showRetry(retry.hidden ? '' : retry.textContent); }
+            if (active) { showRetry(retry.hidden ? '' : retry.textContent ?? ''); }
         });
     };
     retry.addEventListener('click', () => { generate(true); });
@@ -422,7 +424,7 @@ export function mountOriginalEnglish(entry, word, automatic = true) {
         if (automatic && typeof chrome !== 'undefined' && chrome.storage?.local?.get) {
             try {
                 const stored = await chrome.storage.local.get('studySettingsV2');
-                auto = stored?.studySettingsV2?.autoDictionaryTranslate === true;
+                auto = /** @type {{studySettingsV2?: {autoDictionaryTranslate?: boolean}}} */ (stored)?.studySettingsV2?.autoDictionaryTranslate === true;
             } catch { /* Missing settings stay manual; lookup still works. */ }
         }
         if (english.length > 1500) {
@@ -765,7 +767,7 @@ export function prepareStudyCard(display, detail = false) {
                     label.textContent = '词源';
                 }
             }
-            dictionaryViews.push(prepareStudyDictionary(element, dictionaryEntry.headwords[0]?.term ?? display.query, display.getOptions?.()?.general?.language ?? 'en'));
+            dictionaryViews.push(prepareStudyDictionary(element, dictionaryEntry.headwords[0]?.term ?? display.query));
         }
         const body = element.querySelector('.entry-body');
         if (body) {

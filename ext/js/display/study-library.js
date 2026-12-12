@@ -217,7 +217,7 @@ export function mountStudyLibrary(container, getEntry, isCurrent, media = {}) {
         upgradeHint.hidden = true;
         if (!saved || cardPanel.hidden || typeof chrome === 'undefined' || !chrome.storage?.local?.get) { return; }
         void chrome.storage.local.get(AUTO_SYNC_STATE_KEY).then((value) => {
-            if (disposed || !isCurrent() || saved !== currentSaved || cardPanel.hidden || !canOfferUseCard(saved, value[AUTO_SYNC_STATE_KEY]) ||
+            if (disposed || !isCurrent() || saved !== currentSaved || cardPanel.hidden || !canOfferUseCard(saved, /** @type {Parameters<typeof canOfferUseCard>[1]} */ (value[AUTO_SYNC_STATE_KEY])) ||
             [...draftedKinds].some((kind) => cardKind(kind)?.stage === 3)) { return; }
             const kinds = recommendedKinds('known', cardFacts());
             upgradeHint.textContent = '这条记录有一张卡，复习间隔已满 21 天。';

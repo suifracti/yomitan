@@ -80,7 +80,7 @@ export function prepareStudyDictionary(entry, word) {
         return {node: /** @type {HTMLElement} */ (node), id: `${i}`, text: dictionaryText(/** @type {HTMLElement} */ (node)), pos: studyPartOfSpeech(pos) || pos || '释义'};
     });
     for (const tag of entry.querySelectorAll('[data-sc-category], [data-sc-content=tag], .tag-label-content')) {
-        const translated = studyPartOfSpeech(tag.textContent.trim());
+        const translated = studyPartOfSpeech((tag.textContent ?? '').trim());
         if (translated) { tag.textContent = translated; }
     }
     if (senses.length === 0) { return () => {}; }

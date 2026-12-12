@@ -69,6 +69,7 @@ export function prepareSettingsNavigation(root = document) {
     const panels = /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[data-settings-category-panel]')]);
     const documentRoot = root.ownerDocument || document;
     const links = /** @type {HTMLAnchorElement[]} */ ([...documentRoot.querySelectorAll('[data-settings-category-link]')]);
+    /** @type {?ReturnType<typeof resolveSettingsCategory>} */
     let activeCategory = null;
     const update = () => {
         const category = resolveSettingsCategory(window.location.hash);

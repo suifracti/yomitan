@@ -799,7 +799,7 @@ export class PageTranslate {
                 const changed = [...record.addedNodes, ...record.removedNodes];
                 if (record.type === 'childList' && changed.every((node) => node instanceof Element && node.matches('.study-page-translation'))) { continue; }
                 let host = root;
-                for (let parent = root; parent; parent = parent.parentElement) {
+                for (let parent = /** @type {?Element} */ (root); parent; parent = parent.parentElement) {
                     const row = this.rows.get(parent);
                     if (row && row.snapshot !== this.source(parent)) {
                         this.restore(parent);

@@ -318,6 +318,13 @@ export class YoutubeOverlay {
         panel.setAttribute('aria-label', '字幕学习设置');
         panel.hidden = true;
         isolate(panel);
+        /**
+         * @param {string} label
+         * @param {string} key
+         * @param {[string, string][]} values
+         * @param {(value: string) => void} change
+         * @returns {HTMLSelectElement}
+         */
         const choice = (label, key, values, change) => {
             const select = document.createElement('select'); select.dataset.label = label; select.dataset[key] = '';
             for (const [value, text] of values) { select.append(Object.assign(document.createElement('option'), {value, textContent: text})); }
@@ -379,8 +386,8 @@ export class YoutubeOverlay {
                 mode = 'original';
                 if (prefs.bilingual) { mode = prefs.blur ? 'blur' : 'bilingual'; }
             }
-            this._panel.querySelector('select[data-subtitle-mode]').value = mode;
-            const offset = this._panel.querySelector('select[data-offset-menu]');
+            /** @type {HTMLSelectElement} */ (this._panel.querySelector('select[data-subtitle-mode]')).value = mode;
+            const offset = /** @type {HTMLSelectElement} */ (this._panel.querySelector('select[data-offset-menu]'));
             offset.options[0].textContent = `${this._reader.offsetMs / 1000} 秒`; offset.value = 'current';
             const shadow = /** @type {HTMLSelectElement} */ (this._panel.querySelector('[data-shadow-mode]'));
             shadow.querySelector('[data-legacy]')?.remove();

@@ -1227,7 +1227,7 @@ export function prepareStudyService(lookupDictionary = null) {
         const id = 'study-youtube-caption-capture';
         const update = async () => {
             const stored = await chrome.storage.local.get(SUBTITLE_PREFS_KEY);
-            const enabled = stored[SUBTITLE_PREFS_KEY]?.enabled !== false;
+            const enabled = /** @type {{enabled?: boolean}|undefined} */ (stored[SUBTITLE_PREFS_KEY])?.enabled !== false;
             const registered = (await chrome.scripting.getRegisteredContentScripts({ids: [id]})).length > 0;
             if (enabled && !registered) { await chrome.scripting.registerContentScripts([{id, js: ['js/study/youtube-caption-capture.js'], matches: ['https://www.youtube.com/*'], world: 'MAIN', runAt: 'document_start'}]); }
             if (!enabled && registered) { await chrome.scripting.unregisterContentScripts({ids: [id]}); }
@@ -1297,7 +1297,7 @@ export function prepareStudyService(lookupDictionary = null) {
             const origin = new URL(/** @type {string} */ (sender.url)).origin;
             void (async () => {
                 const {studyTranslationConsents = []} = /** @type {{studyTranslationConsents?: string[]}} */ (await chrome.storage.session.get('studyTranslationConsents'));
-                if (data?.approve === true && !studyTranslationConsents.includes(origin)) {
+                if (/** @type {{approve?: boolean}|undefined} */ (data)?.approve === true && !studyTranslationConsents.includes(origin)) {
                     studyTranslationConsents.push(origin);
                     await chrome.storage.session.set({studyTranslationConsents});
                 }
@@ -1376,7 +1376,7 @@ export function prepareStudyService(lookupDictionary = null) {
             void chrome.scripting.executeScript({target: {tabId: sender.tab.id, frameIds: [sender.frameId || 0]},
                 world: 'MAIN',
                 func: () => {
-                    const player = document.querySelector('#movie_player');
+                    const player = /** @type {(Element & {getPlayerResponse?: () => {captions?: {playerCaptionsTracklistRenderer?: {captionTracks?: unknown[]}}}, getOption?: (module: string, option: string) => unknown})|null} */ (document.querySelector('#movie_player'));
                     const response = player?.getPlayerResponse?.();
                     return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || player?.getOption?.('captions', 'tracklist') || [];
                 }}).then((rows) => reply({ok: true, value: rows[0]?.result || []}), () => reply({ok: true, value: []}));

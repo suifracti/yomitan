@@ -48,6 +48,10 @@
     // Preserve the method and call it with the actual XMLHttpRequest receiver.
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const originalSend = XMLHttpRequest.prototype.send;
+    /**
+     * @this {XMLHttpRequest}
+     * @param {[body?: XMLHttpRequestBodyInit | null]} args
+     */
     XMLHttpRequest.prototype.send = function captionSend(...args) {
         this.addEventListener('load', () => {
             if (this.responseURL.includes('/api/timedtext') && (!this.responseType || this.responseType === 'text')) {

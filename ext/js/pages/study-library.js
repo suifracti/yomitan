@@ -105,14 +105,14 @@ export function createSourceLine(entry, title, articleHref = '', libraryUrl = ''
     const seconds = entry.videoTime;
     const stamp = typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0 ? timeLabel(Math.floor(seconds) * 1000) : '';
     try {
-        const url = new URL(entry.url);
+        const url = new URL(entry.url ?? '');
         if (url.protocol === 'file:') {
-            name = decodeURIComponent(url.pathname.split('/').pop());
+            name = decodeURIComponent(url.pathname.split('/').pop() ?? '');
         } else if (['http:', 'https:'].includes(url.protocol)) {
             const host = url.hostname.replace(/^www\./, '');
             const platform = YOUTUBE_HOSTS.has(url.hostname) ? 'YouTube' : host;
             name = name ? `${platform} · ${name}` : platform;
-            href = articleHref || timedUrl(url.href, entry.videoTime).url;
+            href = articleHref || timedUrl(url.href, /** @type {number} */ (entry.videoTime)).url;
             if (stamp) { name += ` · ${stamp}`; }
         }
         source = librarySource(entry.url ?? '');
@@ -289,7 +289,7 @@ function makeTechnicalDetails(path, subtitleLocator, legacyLocator) {
         pathElement.textContent = `笔记位置：${path}`;
         details.append(pathElement);
     }
-    for (const [labelText, value] of [['原始字幕定位资料', subtitleLocator], ['原始来源定位资料', legacyLocator]]) {
+    for (const [labelText, value] of /** @type {[string, unknown][]} */ ([['原始字幕定位资料', subtitleLocator], ['原始来源定位资料', legacyLocator]])) {
         if (!value) { continue; }
         const label = document.createElement('p');
         label.textContent = labelText;
@@ -843,7 +843,7 @@ async function initializePage() {
         /** @type {Parameters<typeof canOfferUseCard>[1]} */
         let upgrades;
         try {
-            upgrades = (await chrome.storage.local.get(AUTO_SYNC_STATE_KEY))[AUTO_SYNC_STATE_KEY];
+            upgrades = /** @type {typeof upgrades} */ ((await chrome.storage.local.get(AUTO_SYNC_STATE_KEY))[AUTO_SYNC_STATE_KEY]);
         } catch { /* The reminder is optional. */ }
         try {
             const optionsFull = await application.api.optionsGetFull();
@@ -2101,7 +2101,7 @@ listedQuery :
         }
         chrome.storage?.onChanged?.addListener((changes, area) => {
             if (area === 'local' && changes[AUTO_SYNC_STATE_KEY]) {
-                upgrades = changes[AUTO_SYNC_STATE_KEY].newValue;
+                upgrades = /** @type {typeof upgrades} */ (changes[AUTO_SYNC_STATE_KEY].newValue);
                 paintLearningActions();
             }
             if (area === 'local' && changes[WORD_STATUS_KEY]) {

@@ -236,7 +236,7 @@ export class YoutubeReader extends EventTarget {
                     const key = captionCaptureKey(url);
                     this._capturedCaptions.delete(key);
                     this._capturedCaptions.set(key, {url, body: data.body});
-                    if (this._capturedCaptions.size > 10) { this._capturedCaptions.delete(this._capturedCaptions.keys().next().value); }
+                    if (this._capturedCaptions.size > 10) { this._capturedCaptions.delete(/** @type {string} */ (this._capturedCaptions.keys().next().value)); }
                     this.rememberRequest(url.href);
                 }
             });
@@ -951,6 +951,7 @@ export class YoutubeReader extends EventTarget {
         const effort = document.createElement('select'); effort.dataset.effort = ''; effort.dataset.label = '推理强度';
         const modelStatus = document.createElement('small'); modelStatus.setAttribute('role', 'status');
         modelRows.append(model, effort, modelStatus);
+        /** @type {{model: string, displayName: string, efforts?: string[], defaultEffort?: string}[]} */
         let catalog = [];
         const fillModel = async () => {
             const config = studyConfig((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
@@ -958,11 +959,12 @@ export class YoutubeReader extends EventTarget {
             if (![...model.options].some((o) => o.value === config.model)) { model.append(Object.assign(document.createElement('option'), {value: config.model, textContent: config.model})); }
             model.value = config.model;
             const found = catalog.find((m) => m.model === config.model);
-            effort.replaceChildren(...(found?.efforts || [config.effort]).map((value) => Object.assign(document.createElement('option'), {value, textContent: ({none: '关闭', minimal: '最小', low: '低 · 更快', medium: '中', high: '高', xhigh: '很高', max: '最高', ultra: '极高'})[value] || value})));
+            effort.replaceChildren(...(found?.efforts || [config.effort]).map((value) => Object.assign(document.createElement('option'), {value, textContent: /** @type {Record<string, string>} */ ({none: '关闭', minimal: '最小', low: '低 · 更快', medium: '中', high: '高', xhigh: '很高', max: '最高', ultra: '极高'})[value] || value})));
             effort.value = config.effort;
             model.dispatchEvent(new Event('study-ui-sync'));
             effort.dispatchEvent(new Event('study-ui-sync'));
         };
+        /** @param {{model?: string, effort?: string}} patch */
         const saveModel = async (patch) => {
             const config = studyConfig((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
             await chrome.storage.local.set({[SETTINGS_KEY]: {...config, ...patch}}); await fillModel(); modelStatus.textContent = '已保存';
@@ -973,7 +975,7 @@ export class YoutubeReader extends EventTarget {
         translation.addEventListener('click', () => {
             if (this._prefs.engine !== 'model' || catalog.length > 0 || loadingModels) { return; }
             loadingModels = true; modelStatus.textContent = '正在读取模型列表…';
-            void studyCall('subtitleModels').then((rows) => { catalog = rows; modelStatus.textContent = ''; return fillModel(); }, () => { modelStatus.textContent = '没读到模型列表，请在设置里授权本机连接后再点一次。'; }).finally(() => { loadingModels = false; });
+            void studyCall('subtitleModels').then((rows) => { catalog = /** @type {typeof catalog} */ (rows); modelStatus.textContent = ''; return fillModel(); }, () => { modelStatus.textContent = '没读到模型列表，请在设置里授权本机连接后再点一次。'; }).finally(() => { loadingModels = false; });
         });
         if (typeof chrome !== 'undefined' && chrome.storage?.local) {
             void fillModel();
@@ -1152,14 +1154,14 @@ export class YoutubeReader extends EventTarget {
         }
         for (const select of view.menu.querySelectorAll('select[data-engine]')) { /** @type {HTMLSelectElement} */ (select).value = this._prefs.engine; }
         syncControls(view.menu, this);
-        view.menu.querySelector('[data-model-rows]').hidden = this._prefs.engine !== 'model';
+        /** @type {HTMLElement} */ (view.menu.querySelector('[data-model-rows]')).hidden = this._prefs.engine !== 'model';
         for (const button of view.menu.querySelectorAll('button[data-download]')) {
             /** @type {HTMLButtonElement} */ (button).disabled = !this._session;
         }
         const select = /** @type {HTMLSelectElement|null} */ (view.root.querySelector('select[data-source]'));
         if (select) {
             const label = /** @type {HTMLElement} */ (select.parentElement);
-            (select.closest('.r-source') || label).hidden = this._sources.length < 2;
+            (/** @type {HTMLElement|null} */ (select.closest('.r-source')) || label).hidden = this._sources.length < 2;
             select.replaceChildren(...this._sources.map(({id, label: text}) => Object.assign(document.createElement('option'), {value: id, textContent: text})));
             select.value = this._session?.source.trackKey ?? ''; select.dispatchEvent(new Event('study-ui-sync'));
         }
@@ -1347,10 +1349,11 @@ export class YoutubeReader extends EventTarget {
                 capturedBody = [...this._capturedCaptions.values()].find(({url: candidate}) => /^en/i.test(candidate.searchParams.get('lang') || '') && !candidate.searchParams.get('tlang'));
             }
             if (capturedBody) {
-                url = capturedBody.url;
+                const capturedUrl = capturedBody.url;
+                url = capturedUrl;
                 chosen = available.find((entry) => {
                     const candidate = new URL(entry.baseUrl);
-                    return ['lang', 'kind', 'name'].every((part) => candidate.searchParams.get(part) === url.searchParams.get(part));
+                    return ['lang', 'kind', 'name'].every((part) => candidate.searchParams.get(part) === capturedUrl.searchParams.get(part));
                 });
             }
             const response = capturedBody ? new Response(capturedBody.body) : await fetch(url.href, {credentials: 'include', signal: controller.signal});
@@ -1369,7 +1372,7 @@ export class YoutubeReader extends EventTarget {
                 language: language || 'und',
                 acquisition: 'provider',
                 url: `https://www.youtube.com/watch?v=${videoId}`,
-                trackName: chosen ? this._sources.find((s) => s.id === captionTrackId(chosen)).label : (kind === 'asr' ? `${language} 自动字幕` : language),
+                trackName: chosen ? /** @type {{label: string}} */ (this._sources.find((s) => s.id === captionTrackId(chosen))).label : (kind === 'asr' ? `${language} 自动字幕` : language),
             }, cuesFromTimedText(text));
             if (chosen) {
                 await writeVideoState(source, {selectedTrackKey: captionTrackId(chosen), ifSelected: sourceId ? void 0 : state?.selectedTrackKey ?? null});
@@ -2023,7 +2026,7 @@ export class YoutubeReader extends EventTarget {
         const stats = learningCaptions(this._session, /^en(?:-|$)/i.test(this._session.source.language) ? this._learningWords : {}, this._cardContexts);
         this._recommended = stats.recommended;
         this._recommendationItems = stats.items;
-        this._view.root.querySelector('.r-difficulty').textContent = `语速 ${stats.wpm} 词/分 · 在学词 ${stats.learning}`;
+        /** @type {HTMLElement} */ (this._view.root.querySelector('.r-difficulty')).textContent = `语速 ${stats.wpm} 词/分 · 在学词 ${stats.learning}`;
         for (const [id, row] of this._rows) { /** @type {HTMLElement} */ (row.querySelector('.r-star')).hidden = !this._recommended.has(id); }
         const old = this._view.words.querySelector('.r-recommend');
         if (old) { old.replaceWith(this._recommendations()); }
@@ -2039,13 +2042,13 @@ export class YoutubeReader extends EventTarget {
             section.append(Object.assign(document.createElement('p'), {className: 'r-words-note', textContent: '暂时没有：至少要有一个还在学的词出现在字幕里'}));
         }
         for (const item of this._recommendationItems) {
-            const info = this._rowInfo.get(item.cueId);
+            const info = /** @type {RowInfo} */ (this._rowInfo.get(item.cueId));
             const row = document.createElement('div'); row.className = 'r-recommend-item';
             const word = document.createElement('strong'); word.textContent = [item.word, item.gloss].filter(Boolean).join(' · ');
             const text = document.createElement('p'); text.className = 'r-recommend-text';
-            const match = [...info.text.matchAll(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)].find((m) => m[0].toLowerCase() === item.term.toLowerCase());
+            const match = /** @type {RegExpMatchArray} */ ([...info.text.matchAll(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)].find((m) => m[0].toLowerCase() === item.term.toLowerCase()));
             const mark = document.createElement('mark'); mark.textContent = match[0];
-            text.append(info.text.slice(0, match.index), mark, info.text.slice(match.index + match[0].length));
+            text.append(info.text.slice(0, match.index), mark, info.text.slice((match.index ?? 0) + match[0].length));
             youtubeStudyContext.register(text, info);
             const range = () => {
                 const value = document.createRange(); value.selectNodeContents(mark);
@@ -2307,7 +2310,7 @@ export class YoutubeReader extends EventTarget {
         retry.dataset.listenRetry = '';
         const stop = this._button('退出', () => {
             this._endListening();
-            view.words.querySelector('button[data-listen-saved]')?.focus();
+            /** @type {HTMLElement|null} */ (view.words.querySelector('button[data-listen-saved]'))?.focus();
         });
         controls.append(miss, next, retry, stop);
         panel.append(title, hint, playback, dictation, written, answer, controls);
@@ -2426,7 +2429,7 @@ export class YoutubeReader extends EventTarget {
             }));
         } catch (error) {
             if (current()) {
-                view.words.querySelector('.r-recommend').textContent = '暂时无法挑选制卡句子，请重新打开这个页签。';
+                /** @type {HTMLElement} */ (view.words.querySelector('.r-recommend')).textContent = '暂时无法挑选制卡句子，请重新打开这个页签。';
                 saved.replaceChildren(Object.assign(document.createElement('p'), {className: 'r-words-note', textContent: `暂时读不到：${error instanceof Error ? error.message : String(error)}`}));
             }
         }

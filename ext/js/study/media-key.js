@@ -40,7 +40,7 @@ export function mediaKeyOf(url) {
     if (!parsed) { return ''; }
     if (parsed.protocol === 'file:') {
         const duration = new URLSearchParams(parsed.hash.slice(1)).get(FILE_DURATION_KEY);
-        return duration && /^\d+$/.test(duration) ? `file:${decodeURIComponent(parsed.pathname.split('/').pop())}|${duration}` : '';
+        return duration && /^\d+$/.test(duration) ? `file:${decodeURIComponent(parsed.pathname.split('/').pop() ?? '')}|${duration}` : '';
     }
     const host = parsed.hostname.toLowerCase();
     if (YOUTUBE_HOSTS.has(host)) {

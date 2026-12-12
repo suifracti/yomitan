@@ -26,7 +26,7 @@ import type {
     ApiParams as BaseApiParams,
     ApiNames as BaseApiNames,
     ApiMapInit as BaseApiMapInit,
-    ApiParamsAny as BaseApiParamsAny,
+    ApiReturnAny as BaseApiReturnAny,
     ApiHandler as BaseApiHandler,
     ApiReturn as BaseApiReturn,
 } from './api-map';
@@ -91,6 +91,8 @@ export type HistoryState = {
     studySentenceTranslation?: string;
     studyOpenCard?: boolean | 'audio';
     studyAddCard?: boolean;
+    /** Subtitle timing hint passed from asbplayer, shown as a badge. */
+    asb?: {label?: string, title?: string};
     /** What was the cause of the navigation. */
     cause?: 'queryParser';
     /** The sentence context. */
@@ -252,7 +254,7 @@ export type DirectApiReturn<TName extends DirectApiNames> = BaseApiReturn<Direct
 
 export type DirectApiMessageAny = {[name in DirectApiNames]: DirectApiMessage<name>}[DirectApiNames];
 
-export type DirectApiReturnAny = BaseApiParamsAny<DirectApiSurface>;
+export type DirectApiReturnAny = BaseApiReturnAny<DirectApiSurface>;
 
 type DirectApiMessage<TName extends DirectApiNames> = {
     action: TName;

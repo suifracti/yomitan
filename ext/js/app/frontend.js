@@ -319,7 +319,10 @@ export class Frontend {
         /** @type {TextSourceGenerator} */
         this._textSourceGenerator = new TextSourceGenerator();
         /** @type {TextScanner} */
-        this._textScanner = new SubtitleTextScanner({
+        // NOTE: TextScanner does not read onLookupKey yet (half-landed in f12bae5),
+        // so the study Escape handling below is currently inert. Kept typed
+        // as-is rather than silently changing scanner behaviour.
+        this._textScanner = new SubtitleTextScanner(/** @type {import('text-scanner').ConstructorDetails} */ ({
             api: application.api,
             node: window,
             ignoreElements: this._ignoreElements.bind(this),
@@ -330,7 +333,7 @@ export class Frontend {
             textSourceGenerator: this._textSourceGenerator,
             browser: browser,
             onLookupKey: this._onStudyLookupKey.bind(this),
-        });
+        }));
         /** @type {boolean} */
         this._textScannerHasBeenEnabled = false;
         /** @type {Map<'default'|'window'|'iframe'|'proxy', Promise<?import('popup').PopupAny>>} */
@@ -600,7 +603,7 @@ export class Frontend {
                 if (consumedSelection) { window.getSelection()?.removeAllRanges(); }
                 scanner.setCurrentTextSource(null);
                 try {
-                    await scanner.search(pointer, {focus: true});
+                    await scanner.search(pointer, {focus: true, restoreSelection: false});
                 } finally { pointer.cleanup(); }
                 return;
             }
@@ -848,8 +851,9 @@ export class Frontend {
         }
         this._textScanner.clearSelection();
         if (force) {
-            if (typeof this._textScanner.suppressStudyScan === 'function') {
-                this._textScanner.suppressStudyScan();
+            const scanner = /** @type {{suppressStudyScan?: () => void}} */ (/** @type {unknown} */ (this._textScanner));
+            if (typeof scanner.suppressStudyScan === 'function') {
+                scanner.suppressStudyScan();
             }
             // selectText=false leaves the user's native subtitle range behind. Chrome
             // can then treat the next drag as manipulation of that old selection.
