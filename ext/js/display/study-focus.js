@@ -11,12 +11,13 @@ import {WORD_STATUS_KEY, createResumeUrl, createSourceLibraryUrl, createWordLibr
 import {timeLabel} from '../study/subtitle-session.js';
 import {markWordKnown, wordInfo} from '../study/word-marks.js';
 
-const cleanText = (value) => typeof value === 'string' ? value : '';
-const asArray = (value) => Array.isArray(value) ? value : [];
+const cleanText = (value) => (typeof value === 'string' ? value : '');
+const asArray = (value) => (Array.isArray(value) ? value : []);
 const validId = (value) => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const LIBRARY_PATH = '/study-library.html';
 
-/** A reading-first view over the existing lookup, journal and save controls.
+/**
+ * A reading-first view over the existing lookup, journal and save controls.
  * No new model, save pipeline, collection, or learning identity is created here.
  * @param {import('./display.js').Display} display
  * @param {{call?: typeof studyCall}} options
@@ -171,8 +172,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                     d.documentElement.classList.toggle('sf-search-open', expanded);
                     searchToggle.setAttribute('aria-expanded', String(expanded));
                     searchToggle.textContent = expanded ? '收起搜索' : '换词';
-                    if (expanded) { searchBox.focus(); }
-                    else if (d.activeElement === searchBox) { searchToggle.focus(); }
+                    if (expanded) { searchBox.focus(); } else if (d.activeElement === searchBox) { searchToggle.focus(); }
                 });
                 audioTools.prepend(searchToggle);
                 if (!searchWasOpen && d.activeElement === searchBox) { searchToggle.focus({preventScroll: true}); }
@@ -212,7 +212,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             tab.addEventListener('keydown', (e) => {
                 if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { return; }
                 e.preventDefault();
-                const next = e.key === 'Home' ? 0 : e.key === 'End' ? 2 : (index + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
+                const next = e.key === 'Home' ? 0 : (e.key === 'End' ? 2 : (index + (e.key === 'ArrowRight' ? 1 : 2)) % 3);
                 select(next); tabButtons[next].focus();
             });
             tabs.append(tab); return tab;
@@ -221,10 +221,10 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         let activeTab = 0;
         const select = (index) => {
             activeTab = index;
-            panels.forEach((panel, i) => { panel.hidden = i !== index; });
-            tabButtons.forEach((tab, i) => {
+            for (const [i, panel] of panels.entries()) { panel.hidden = i !== index; }
+            for (const [i, tab] of tabButtons.entries()) {
                 tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1;
-            });
+            }
             shell.dataset.panel = String(index);
             // The original sentence belongs to the first learning page only.
             sourcePane.hidden = !hasSentence || index !== 0;
@@ -251,7 +251,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const factNodes = entryHeader?.querySelectorAll('[data-study-meta-role="tags"], [data-sc-study-role="tags"], [data-study-meta-role="frequency"], [data-sc-study-role="frequency"]') || [];
         for (const node of factNodes) { move(node, wordFacts); }
         const readingInfo = anchor.querySelector('.study-reading-info');
-        move(readingInfo, factNodes.length ? dictionaryReference : wordFacts);
+        move(readingInfo, factNodes.length > 0 ? dictionaryReference : wordFacts);
         if (wordFacts.textContent.trim()) {
             wordFacts.title = wordFacts.textContent.trim();
             headerSense.before(wordFacts); owned.push(wordFacts);
@@ -269,7 +269,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         dictionaryPager.hidden = !dictionaryPager.childElementCount;
         const referenceStates = new Map();
         const seenReferences = new Set();
-        for (const label of /** @type {HTMLElement[]} */ ([...dictionaryScroll.querySelectorAll('[data-sc-content=summary-entry]')])) {
+        for (const label of /** @type {HTMLElement[]} */ (dictionaryScroll.querySelectorAll('[data-sc-content=summary-entry]'))) {
             if (!['词形与语法', '词源', 'Grammar', 'Etymology'].includes(label.textContent?.trim() || '')) { continue; }
             const details = label.closest('details');
             if (!details || referenceStates.has(details)) { continue; }
@@ -316,7 +316,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const formNodes = entryHeader?.querySelectorAll('[data-study-meta-role="forms"], [data-sc-study-role="forms"]') || [];
         const formText = [...formNodes].map((node) => {
             const items = [...node.querySelectorAll('.study-form-item')];
-            return (items.length ? items.map((item) => item.textContent?.trim()).join(' · ') : node.textContent?.trim()) || '';
+            return (items.length > 0 ? items.map((item) => item.textContent?.trim()).join(' · ') : node.textContent?.trim()) || '';
         }).filter(Boolean).join(' · ');
         let disposeForms = () => {};
         if (formText) {
@@ -487,7 +487,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                     const rawLabel = part.slice(0, split);
                     let label = rawLabel;
                     if (/\p{Script=Han}/u.test(label)) {
-                        label = label.replace(/\b(?:pl\.|3sg\.|past\.|p\.p\.|V-ing|comp\.|superl\.)\s*/gi, '').replace(/过去式/g, '过去').replace(/过去分词/g, '分词').replace(/现在分词/g, '进行').replace(/第三人称/g, '三单').replace(/\s*\/\s*/g, '/').trim();
+                        label = label.replace(/\b(?:pl\.|3sg\.|past\.|p\.p\.|V-ing|comp\.|superl\.)\s*/gi, '').replace(/过去式/g, '过去').replace(/过去分词/g, '分词')
+                            .replace(/现在分词/g, '进行')
+                            .replace(/第三人称/g, '三单')
+                            .replace(/\s*\/\s*/g, '/')
+                            .trim();
                     }
                     const form = part.slice(split + 1).trim();
                     piece.dataset.label = rawLabel;
@@ -662,14 +666,14 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const cardPanel = context.querySelector('.study-card-add');
         if (cardPanel) { move(cardPanel, learningScroll); }
         resizeFollowup = () => {
-            if (!current() || !input || !input.getClientRects().length) { return; }
+            if (!current() || !input || input.getClientRects().length === 0) { return; }
             const style = getComputedStyle(input);
-            const line = parseFloat(style.lineHeight) || 18;
-            const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-            const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+            const line = Number.parseFloat(style.lineHeight) || 18;
+            const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+            const border = Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderBottomWidth);
             input.style.height = '0px';
             const dock = getComputedStyle(compose);
-            const available = Math.max(line + padding + border, context.clientHeight - parseFloat(dock.paddingTop) - parseFloat(dock.paddingBottom) - 16);
+            const available = Math.max(line + padding + border, context.clientHeight - Number.parseFloat(dock.paddingTop) - Number.parseFloat(dock.paddingBottom) - 16);
             input.style.height = `${Math.min(input.scrollHeight + border, line * 3 + padding + border, available)}px`;
         };
         const dockSizeObserver = new ResizeObserver(() => {
@@ -719,17 +723,17 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const paintDictionaryHint = (host) => {
             const collect = (rows) => [...rows].map((sense) => {
                 const plain = sense.cloneNode(true);
-                plain.querySelectorAll('.study-pos, [data-sc-study-role="label"]').forEach((node) => node.remove());
+                for (const node of plain.querySelectorAll('.study-pos, [data-sc-study-role="label"]')) { node.remove(); }
                 const text = sense.querySelector('.study-meaning-text')?.textContent?.trim() || plain.textContent?.trim() || '';
                 return {pos: sense.querySelector('.study-pos'), text};
             }).filter(({text}) => /\p{Script=Han}/u.test(text));
             let senses = collect(dictionaryReference.querySelectorAll('.study-reading-sense'));
-            if (!senses.length) { senses = collect(entry?.querySelectorAll('.study-primary-meaning > div:not([data-sc-study-role="label"])') || []); }
+            if (senses.length === 0) { senses = collect(entry?.querySelectorAll('.study-primary-meaning > div:not([data-sc-study-role="label"])') || []); }
             const signature = JSON.stringify(senses.map(({pos, text}) => [pos?.textContent || '', text]));
             if (signature === glossSignature) { return; }
             glossSignature = signature;
             host.replaceChildren();
-            if (!senses.length) {
+            if (senses.length === 0) {
                 if (!savedMeaning && !savedNotes) { host.append(make('p', 'sf-gloss-unavailable', '暂无中文释义')); }
                 return;
             }
@@ -757,7 +761,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             if (!current()) { return; }
             const turns = /** @type {HTMLElement[]} */ ([...(output?.querySelectorAll('.study-conversation-turn') || [])]);
             /** @param {Element} node */
-            const isTranslationTurn = (node) => node.getAttribute('data-study-mode') === 'translate';
+            const isTranslationTurn = (node) => node.dataset.studyMode === 'translate';
             const questionTurns = turns.filter((node) => !isTranslationTurn(node) && typeof node.dataset.studyArchived === 'undefined' && (!savedWithoutDictionary || typeof node.dataset.studyRestored === 'undefined'));
             const turn = [...questionTurns].reverse().find((node) => node.querySelector('.study-turn-answer')) || questionTurns.at(-1);
             const prior = turns.filter((node) => node !== turn);
@@ -822,7 +826,8 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             if (reading || !current()) { return; }
             reading = true; refresh.disabled = true;
             try {
-                const permitted = interactive ? await chrome.permissions.request({permissions: ['nativeMessaging']}) :
+                const permitted = interactive ?
+await chrome.permissions.request({permissions: ['nativeMessaging']}) :
                     await chrome.permissions.contains?.({permissions: ['nativeMessaging']});
                 if (!permitted) { readStatus.textContent = '点「刷新笔记与卡片」后读取你自己的学习记录。'; return; }
                 readStatus.textContent = '正在读取笔记…';
@@ -955,11 +960,10 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
                 const pending = exactRecords.some((item) => item.syncState === 'pending' || item.ankiState === 'pending');
                 const missing = exactRecords.some((item) => ['missing', 'ambiguous', 'error'].includes(item.syncState ?? ''));
                 if (conflict || pending || missing) {
-                    const link = make('a', 'sf-link sf-record-sync scan-disable', conflict ? '同步有冲突 · 去学习库处理 ↗' : pending ? '同步待处理 · 去学习库查看 ↗' : '同步未完成 · 去学习库重试 ↗');
+                    const link = make('a', 'sf-link sf-record-sync scan-disable', conflict ? '同步有冲突 · 去学习库处理 ↗' : (pending ? '同步待处理 · 去学习库查看 ↗' : '同步未完成 · 去学习库重试 ↗'));
                     link.href = libraryLink.href;
                     link.target = '_blank'; memoryBody.append(link);
                 }
-
             } catch (error) {
                 if (current()) {
                     const reason = error instanceof Error ? error.message : '请稍后重试';
@@ -1089,7 +1093,7 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             disposeParallel();
             shell.removeEventListener('scroll', onReadingScroll);
             workspace.dispose();
-            observers.forEach((observer) => observer.disconnect());
+            for (const observer of observers) { observer.disconnect(); }
             for (const node of formNodes) { node.classList.remove('sf-forms-original'); }
             entry?.removeEventListener('study-dictionary-pagechange', resetDictionaryScroll);
             disposeForms();

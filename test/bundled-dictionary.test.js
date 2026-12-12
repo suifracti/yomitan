@@ -1,3 +1,4 @@
+/* [object Object]*/
 import {readFileSync} from 'node:fs';
 import Ajv from 'ajv';
 import JSZip from 'jszip';

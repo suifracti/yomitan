@@ -58,7 +58,7 @@ export async function prepareWordMarkSettings(root) {
         const sites = excluded.value.split('\n').map((line) => line.trim()).filter(Boolean)
             .slice(0, 200);
         const tiers = Object.fromEntries(tierBoxes.map((tier) => [tier.dataset.wordTier ?? '', tier.checked]));
-        void chrome.storage.local.set({[WORD_MARKS_KEY]: {enabled: box.checked, excluded: sites, tiers, hover: hover?.checked !== false, encounters: encounters?.checked !== false, level:level.value, possible:possible.checked, shortcuts:shortcuts.checked}}).then(() => {
+        void chrome.storage.local.set({[WORD_MARKS_KEY]: {enabled: box.checked, excluded: sites, tiers, hover: hover?.checked !== false, encounters: encounters?.checked !== false, level: level.value, possible: possible.checked, shortcuts: shortcuts.checked}}).then(() => {
             state.textContent = '已保存，已打开的网页会立即更新。';
         });
     };

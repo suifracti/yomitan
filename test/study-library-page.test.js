@@ -818,7 +818,9 @@ describe('study library page', () => {
             expect(shelf?.textContent).toContain('/examples/folder-a/lesson one.mp4 · 1 条记录 · 1 条有原声 · 1 条卡点 · 1 句有译文');
             const links = [...(shelf?.querySelectorAll('a') ?? [])].map((a) => new URL(a.href));
             expect(links.map((link) => [link.protocol, link.searchParams.get('source'), link.searchParams.get('practice')])).toEqual([
-                ['chrome-extension:', url, null], ['chrome-extension:', url, 'dictation'], ['chrome-extension:', url, 'recall'],
+                ['chrome-extension:', url, null],
+                ['chrome-extension:', url, 'dictation'],
+                ['chrome-extension:', url, 'recall'],
                 ['chrome-extension:', url, 'translation'],
             ]);
             expect(mocks.studyCall.mock.calls.slice(2)).toEqual([['libraryList', {language: 'en', url: '', title: '', scope: 'sources', offset: 0}]]);

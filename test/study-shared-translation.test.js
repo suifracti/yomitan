@@ -52,7 +52,7 @@ test('migrates the old engine once and shares manual sentence translation with a
         const source = document.createElement('div');
         source.innerHTML = '<p>A sentence for learning.</p><button data-study-translate-sentence>翻译本句</button>';
         document.body.append(source);
-        const call = vi.fn(async (action) => action === 'subtitleTranslate' ? {items: [{id: 'part-0', translation: '一句学习用的句子。'}]} : {});
+        const call = vi.fn(async (action) => (action === 'subtitleTranslate' ? {items: [{id: 'part-0', translation: '一句学习用的句子。'}]} : {}));
         dispose = prepareParallelSentence(source, {call, isCurrent: () => true, language: 'en'});
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(call).not.toHaveBeenCalled();

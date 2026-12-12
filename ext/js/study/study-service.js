@@ -1336,7 +1336,7 @@ export function prepareStudyService(lookupDictionary = null) {
                 return false;
             }
             if (!Array.isArray(items) || items.length > 6000 || items.some((r) => !r || typeof r.word !== 'string' || r.word.length > 128 || typeof r.sentence !== 'string' || !r.sentence || r.sentence.length > 2400 || typeof r.meaning !== 'string' || r.meaning.length > 5000)) {
-                reply({ok:false,error:'词和原句没读完整，请重试。'}); return false;
+                reply({ok: false, error: '词和原句没读完整，请重试。'}); return false;
             }
             void (async () => {
                 let saved = 0;
@@ -1370,14 +1370,16 @@ export function prepareStudyService(lookupDictionary = null) {
                     await service.refreshWordStatus().catch(() => { colourIncomplete = true; });
                 }
                 return {saved, ...(error ? {error} : {}), ...(colourIncomplete ? {colourIncomplete} : {}), ...(localSyncIncomplete ? {localSyncIncomplete} : {})};
-            })().then(value=>reply({ok:true,value}),error=>reply({ok:false,error:error.message})); return true;
+            })().then((value) => reply({ok: true, value}), (error) => reply({ok: false, error: error.message})); return true;
         }
         if (studyAction === 'youtubeCaptionTracks' && sender.id === chrome.runtime.id && sender.tab?.id && /^https:\/\/(www\.)?youtube\.com\//.test(sender.url || '')) {
-            void chrome.scripting.executeScript({target:{tabId:sender.tab.id,frameIds:[sender.frameId || 0]},world:'MAIN',func:() => {
-                const player = document.querySelector('#movie_player');
-                const response = player?.getPlayerResponse?.();
-                return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || player?.getOption?.('captions','tracklist') || [];
-            }}).then((rows) => reply({ok:true,value:rows[0]?.result || []}), () => reply({ok:true,value:[]}));
+            void chrome.scripting.executeScript({target: {tabId: sender.tab.id, frameIds: [sender.frameId || 0]},
+                world: 'MAIN',
+                func: () => {
+                    const player = document.querySelector('#movie_player');
+                    const response = player?.getPlayerResponse?.();
+                    return response?.captions?.playerCaptionsTracklistRenderer?.captionTracks || player?.getOption?.('captions', 'tracklist') || [];
+                }}).then((rows) => reply({ok: true, value: rows[0]?.result || []}), () => reply({ok: true, value: []}));
             return true;
         }
         if (studyAction === 'openStudySettings' && sender.id === chrome.runtime.id &&

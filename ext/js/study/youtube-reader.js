@@ -625,7 +625,7 @@ export class YoutubeReader extends EventTarget {
         const host = root && this._site.pinFirst() ? this._host() : null;
         if (root && host && root.parentElement !== host) {
             enhanceStudyUi(root);
-        host.prepend(root);
+            host.prepend(root);
             this._keepFirst(host);
         }
     }
@@ -949,29 +949,29 @@ export class YoutubeReader extends EventTarget {
         const modelRows = document.createElement('div'); modelRows.dataset.modelRows = ''; translation.append(modelRows);
         const model = document.createElement('select'); model.dataset.model = ''; model.dataset.label = '模型';
         const effort = document.createElement('select'); effort.dataset.effort = ''; effort.dataset.label = '推理强度';
-        const modelStatus = document.createElement('small'); modelStatus.setAttribute('role','status');
+        const modelStatus = document.createElement('small'); modelStatus.setAttribute('role', 'status');
         modelRows.append(model, effort, modelStatus);
         let catalog = [];
         const fillModel = async () => {
             const config = studyConfig((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
-            model.replaceChildren(...(catalog.length ? catalog : [{model:config.model,displayName:config.model}]).map((m) => Object.assign(document.createElement('option'),{value:m.model,textContent:m.displayName})));
-            if (![...model.options].some((o) => o.value === config.model)) { model.append(Object.assign(document.createElement('option'),{value:config.model,textContent:config.model})); }
+            model.replaceChildren(...(catalog.length > 0 ? catalog : [{model: config.model, displayName: config.model}]).map((m) => Object.assign(document.createElement('option'), {value: m.model, textContent: m.displayName})));
+            if (![...model.options].some((o) => o.value === config.model)) { model.append(Object.assign(document.createElement('option'), {value: config.model, textContent: config.model})); }
             model.value = config.model;
             const found = catalog.find((m) => m.model === config.model);
-            effort.replaceChildren(...(found?.efforts || [config.effort]).map((value) => Object.assign(document.createElement('option'),{value,textContent:({none:'关闭',minimal:'最小',low:'低 · 更快',medium:'中',high:'高',xhigh:'很高',max:'最高',ultra:'极高'})[value] || value})));
+            effort.replaceChildren(...(found?.efforts || [config.effort]).map((value) => Object.assign(document.createElement('option'), {value, textContent: ({none: '关闭', minimal: '最小', low: '低 · 更快', medium: '中', high: '高', xhigh: '很高', max: '最高', ultra: '极高'})[value] || value})));
             effort.value = config.effort;
             model.dispatchEvent(new Event('study-ui-sync'));
             effort.dispatchEvent(new Event('study-ui-sync'));
         };
         const saveModel = async (patch) => {
             const config = studyConfig((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
-            await chrome.storage.local.set({[SETTINGS_KEY]:{...config,...patch}}); await fillModel(); modelStatus.textContent = '已保存';
+            await chrome.storage.local.set({[SETTINGS_KEY]: {...config, ...patch}}); await fillModel(); modelStatus.textContent = '已保存';
         };
-        model.addEventListener('change', () => { const found = catalog.find((m) => m.model === model.value); void saveModel({model:model.value,effort:found?.defaultEffort || 'low'}); });
-        effort.addEventListener('change', () => { void saveModel({effort:effort.value}); });
+        model.addEventListener('change', () => { const found = catalog.find((m) => m.model === model.value); void saveModel({model: model.value, effort: found?.defaultEffort || 'low'}); });
+        effort.addEventListener('change', () => { void saveModel({effort: effort.value}); });
         let loadingModels = false;
         translation.addEventListener('click', () => {
-            if (this._prefs.engine !== 'model' || catalog.length || loadingModels) { return; }
+            if (this._prefs.engine !== 'model' || catalog.length > 0 || loadingModels) { return; }
             loadingModels = true; modelStatus.textContent = '正在读取模型列表…';
             void studyCall('subtitleModels').then((rows) => { catalog = rows; modelStatus.textContent = ''; return fillModel(); }, () => { modelStatus.textContent = '没读到模型列表，请在设置里授权本机连接后再点一次。'; }).finally(() => { loadingModels = false; });
         });
@@ -1296,8 +1296,8 @@ export class YoutubeReader extends EventTarget {
             const tracks = await this._call('youtubeCaptionTracks').catch(() => []);
             if (!current()) { return; }
             const available = /** @type {{baseUrl: string, languageCode: string, vssId?: string, kind?: string, name?: {simpleText?: string, runs?: {text: string}[]}}[]} */ ((Array.isArray(tracks) ? tracks : []).filter((track) => captionUrl(track.baseUrl, videoId)));
-            available.sort((a,b) => Number(a.kind === 'asr') - Number(b.kind === 'asr'));
-            this._sources = available.map((track) => ({id:captionTrackId(track),label:`${track.name?.simpleText || track.name?.runs?.map((r) => r.text).join('') || track.languageCode}${track.kind === 'asr' ? ' · 自动' : ''}`}));
+            available.sort((a, b) => Number(a.kind === 'asr') - Number(b.kind === 'asr'));
+            this._sources = available.map((track) => ({id: captionTrackId(track), label: `${track.name?.simpleText || track.name?.runs?.map((r) => r.text).join('') || track.languageCode}${track.kind === 'asr' ? ' · 自动' : ''}`}));
             const source = {mediaKey: `youtube:${videoId}`, url: `https://www.youtube.com/watch?v=${videoId}`};
             const state = await readVideoState(source);
             if (!current()) { return; }

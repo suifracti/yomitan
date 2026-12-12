@@ -22,7 +22,14 @@ test('keeps three video controls and three rare-setting groups, preserving old v
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<div id="movie_player"><video></video><div class="ytp-right-controls"></div></div><div id="secondary-inner"></div>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const {YoutubeOverlay} = await import('../ext/js/study/youtube-overlay.js');
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('ResizeObserver', class { /**
+                                             *
+                                             */
+        observe() {} /**
+                      *
+                      */
+        disconnect() {}
+    });
     vi.stubGlobal('chrome', {runtime: {getURL: (p) => `chrome-extension://test/${p}`}});
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events: [{tStartMs: 0, dDurationMs: 3000, segs: [{utf8: 'A sentence to learn.'}]}]})}));
     const reader = new YoutubeReader({prefs: {overlay: true, bilingual: true, blur: true, shadow: true, shadowRepeats: 5, merge: false}});
@@ -50,8 +57,8 @@ test('keeps three video controls and three rare-setting groups, preserving old v
         expect([...menu.querySelectorAll('[data-pref]')].map((n) => n.dataset.pref)).toEqual(['merge', 'aiSegment', 'resume']);
         expect(menu.querySelector('[data-offset], [data-repeats]')).toBeNull();
         expect(menu.querySelector('details summary').textContent).toBe('下载 ▾');
-        expect(parseFloat(panel.style.left) + parseFloat(panel.style.width)).toBeLessThanOrEqual(640);
-        expect(parseFloat(panel.style.bottom) + parseFloat(panel.style.maxHeight)).toBeLessThanOrEqual(360);
+        expect(Number.parseFloat(panel.style.left) + Number.parseFloat(panel.style.width)).toBeLessThanOrEqual(640);
+        expect(Number.parseFloat(panel.style.bottom) + Number.parseFloat(panel.style.maxHeight)).toBeLessThanOrEqual(360);
         Object.defineProperty(document, 'fullscreenElement', {configurable: true, value: player}); document.dispatchEvent(new Event('fullscreenchange'));
         expect(panel.querySelector('.p-note').hidden).toBe(true);
         expect(getComputedStyle(panel.querySelector('.p-note')).display).toBe('none');

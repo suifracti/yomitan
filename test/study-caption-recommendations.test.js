@@ -35,7 +35,7 @@ test('recommends distinct content words with glosses, skips carded contexts, and
         expect(range.toString()).toBe('charges');
     });
     youtubeStudyContext.openCard = lookup;
-    const reader = new YoutubeReader({prefs: {merge: false}, call: async (action) => action === 'libraryVideoWords' ? {items: saved, cardContexts: saved} : {}});
+    const reader = new YoutubeReader({prefs: {merge: false}, call: async (action) => (action === 'libraryVideoWords' ? {items: saved, cardContexts: saved} : {})});
     try {
         const charge = {s: 'partial', gloss: '收费', lemma: 'charge'};
         reader._learningWords = {we: {s: 'learning'}, charge, charges: charge, improve: {s: 'partial', gloss: '改善'}};

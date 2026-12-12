@@ -28,15 +28,16 @@ test('translates the full track forward then back, keeps progress on cancel, and
     const batches = [];
     let release;
     const blocked = new Promise((resolve) => { release = resolve; });
-    const reader = new YoutubeReader({prefs: {merge: false, engine: 'model'}, call: async (action, data) => {
-        if (action === 'subtitleSettings') { return {model: 'test-model', effort: 'low'}; }
-        if (action === 'subtitleTranslate') {
-            batches.push(data.items.map((item) => item.id));
-            if (batches.length === 2) { await blocked; }
-            return {items: data.items.map((item) => ({id: item.id, translation: `译文 ${item.id}`}))};
-        }
-        return true;
-    }});
+    const reader = new YoutubeReader({prefs: {merge: false, engine: 'model'},
+        call: async (action, data) => {
+            if (action === 'subtitleSettings') { return {model: 'test-model', effort: 'low'}; }
+            if (action === 'subtitleTranslate') {
+                batches.push(data.items.map((item) => item.id));
+                if (batches.length === 2) { await blocked; }
+                return {items: data.items.map((item) => ({id: item.id, translation: `译文 ${item.id}`}))};
+            }
+            return true;
+        }});
     try {
         reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en'); reader.start();
         await vi.waitFor(() => expect(reader.session?.cues.length).toBe(20));

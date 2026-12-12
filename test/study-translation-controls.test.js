@@ -228,14 +228,20 @@ test('opens settings through the background and keeps video and settings engine 
     const listeners = [];
     let receive;
     const create = vi.fn(async () => ({}));
-    const runtime = {id: 'test', getURL: (p) => `chrome-extension://test/${p}`, onMessage: {addListener(fn) { receive = fn; }},
+    const runtime = {id: 'test',
+        getURL: (p) => `chrome-extension://test/${p}`,
+        onMessage: {addListener(fn) { receive = fn; }},
         sendMessage: (message) => new Promise((resolve) => receive(message, {id: 'test', url: location.href, frameId: 0}, resolve))};
-    vi.stubGlobal('chrome', {runtime, tabs: {create}, storage: {onChanged: {addListener: (fn) => listeners.push(fn), removeListener() {}}, local: {
-        get: async () => ({...stored}), set: async (value) => {
-            Object.assign(stored, value);
-            for (const fn of listeners) { fn(Object.fromEntries(Object.entries(value).map(([key, newValue]) => [key, {newValue}])), 'local'); }
-        },
-    }}});
+    vi.stubGlobal('chrome', {runtime,
+        tabs: {create},
+        storage: {onChanged: {addListener: (fn) => listeners.push(fn), removeListener() {}},
+            local: {
+                get: async () => ({...stored}),
+                set: async (value) => {
+                    Object.assign(stored, value);
+                    for (const fn of listeners) { fn(Object.fromEntries(Object.entries(value).map(([key, newValue]) => [key, {newValue}])), 'local'); }
+                },
+            }}});
     try {
         prepareStudyService();
         await studyCall('openStudySettings', {section: 'ai'});

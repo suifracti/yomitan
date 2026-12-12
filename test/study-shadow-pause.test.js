@@ -22,7 +22,14 @@ test('keeps shadow pause actions visible, repeats with R outside inputs, and can
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<div id="movie_player"><video></video><div class="ytp-right-controls"></div></div><div id="secondary-inner"></div><input>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const {YoutubeOverlay} = await import('../ext/js/study/youtube-overlay.js');
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('ResizeObserver', class { /**
+                                             *
+                                             */
+        observe() {} /**
+                      *
+                      */
+        disconnect() {}
+    });
     vi.stubGlobal('chrome', {runtime: {getURL: (p) => `chrome-extension://test/${p}`}});
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events: [0, 3000].map((t) => ({tStartMs: t, dDurationMs: 3000, segs: [{utf8: 'A sentence to repeat.'}]}))})}));
     const video = document.querySelector('video'); let paused = false;

@@ -320,14 +320,12 @@ export class YoutubeOverlay {
         isolate(panel);
         const choice = (label, key, values, change) => {
             const select = document.createElement('select'); select.dataset.label = label; select.dataset[key] = '';
-            for (const [value, text] of values) { select.append(Object.assign(document.createElement('option'), {value, textContent:text})); }
+            for (const [value, text] of values) { select.append(Object.assign(document.createElement('option'), {value, textContent: text})); }
             panel.append(select); select.addEventListener('change', () => change(select.value)); menuSelect(select); return select;
         };
-        choice('字幕', 'subtitleMode', [['original','原文'],['bilingual','双语'],['blur','双语·译文模糊'],['off','关闭']], (mode) =>
-            this._reader.updatePrefs(mode === 'off' ? {overlay:false} : {overlay:true,bilingual:mode !== 'original',blur:mode === 'blur'}));
-        choice('跟读', 'shadowMode', [['0','关'],['1','每句 1 遍'],['2','每句 2 遍'],['3','每句 3 遍']], (value) =>
-            this._reader.updatePrefs(value === '0' ? {shadow:false} : {shadow:true,shadowRepeats:Number(value)}));
-        choice('字幕偏移', 'offsetMenu', [['current','0 秒'],['minus','−0.5 秒'],['plus','+0.5 秒'],['reset','归零']], (value) => {
+        choice('字幕', 'subtitleMode', [['original', '原文'], ['bilingual', '双语'], ['blur', '双语·译文模糊'], ['off', '关闭']], (mode) => this._reader.updatePrefs(mode === 'off' ? {overlay: false} : {overlay: true, bilingual: mode !== 'original', blur: mode === 'blur'}));
+        choice('跟读', 'shadowMode', [['0', '关'], ['1', '每句 1 遍'], ['2', '每句 2 遍'], ['3', '每句 3 遍']], (value) => this._reader.updatePrefs(value === '0' ? {shadow: false} : {shadow: true, shadowRepeats: Number(value)}));
+        choice('字幕偏移', 'offsetMenu', [['current', '0 秒'], ['minus', '−0.5 秒'], ['plus', '+0.5 秒'], ['reset', '归零']], (value) => {
             if (value !== 'current') { this._reader.setOffset(value === 'reset' ? 0 : this._reader.offsetMs + (value === 'minus' ? -500 : 500)); }
             this._applyPrefs();
         });

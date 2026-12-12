@@ -15,29 +15,29 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {expect,test,vi} from 'vitest';
+import {expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 import {deferPromise} from '../ext/js/core/utilities.js';
 
 // Disable the study control stylesheet: jsdom cannot compute styles with its nested :has() selector.
 const head = '<head><style id="study-ui-style"></style></head>';
 
-test('level candidates exclude saved and function words, and page selection writes only unchecked words as known',async()=>{
+test('level candidates exclude saved and function words, and page selection writes only unchecked words as known', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: head + '<p>We appreciate sophisticated architecture every day.</p>', url: 'https://example.test/article'}});
- const calls=[]; vi.stubGlobal('chrome',{runtime:{sendMessage:async message=>{calls.push(message);return {ok:true,value:message.studyAction==='knownWords'?{known:[],ignored:[]}:true};}}});
- const {WordMarks}=await import('../ext/js/study/word-marks.js'); const marks=new WordMarks();marks._encounters=false;
- marks._levels={we:[1,1],appreciate:[3,2000],sophisticated:[6,9000],architecture:[3,4000]};marks._glosses={appreciate:'欣赏',sophisticated:'复杂的',architecture:'建筑'};
- marks._words={architecture:{s:'learning'}};marks._highlights={possible:new Set(),learning:new Set()};
- try{
-  marks._mark(document.querySelector('p').firstChild);expect(marks.pageWords().map(r=>r.word)).toEqual(['appreciate','sophisticated']);
-  await marks.openPageWords();document.querySelector('#study-page-words input').checked=true;
-  const done=[...document.querySelectorAll('#study-page-words button')].find(n=>n.textContent==='完成');done.click();
-  await vi.waitFor(()=>expect(calls.some(c=>c.studyAction==='knownWords'&&c.data.known?.add?.includes('sophisticated'))).toBe(true));
-  expect(calls.some(c=>c.studyAction==='pageWordsSave')).toBe(false);
-  [...document.querySelectorAll('[role=status] button')].find(b=>b.textContent==='撤销').click();
-  await vi.waitFor(()=>expect(calls.some(c=>c.data.known?.remove?.includes('sophisticated'))).toBe(true));
-  marks._words.sophisticated={s:'ignored'};marks._mark(document.querySelector('p').firstChild);expect(marks.pageWords().map(r=>r.word)).toEqual(['appreciate']);
- } finally{vi.unstubAllGlobals();await env.teardown(global);}
+    const calls = []; vi.stubGlobal('chrome', {runtime: {sendMessage: async (message) => { calls.push(message); return {ok: true, value: message.studyAction === 'knownWords' ? {known: [], ignored: []} : true}; }}});
+    const {WordMarks} = await import('../ext/js/study/word-marks.js'); const marks = new WordMarks(); marks._encounters = false;
+    marks._levels = {we: [1, 1], appreciate: [3, 2000], sophisticated: [6, 9000], architecture: [3, 4000]}; marks._glosses = {appreciate: '欣赏', sophisticated: '复杂的', architecture: '建筑'};
+    marks._words = {architecture: {s: 'learning'}}; marks._highlights = {possible: new Set(), learning: new Set()};
+    try {
+        marks._mark(document.querySelector('p').firstChild); expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate', 'sophisticated']);
+        await marks.openPageWords(); document.querySelector('#study-page-words input').checked = true;
+        const done = [...document.querySelectorAll('#study-page-words button')].find((n) => n.textContent === '完成'); done.click();
+        await vi.waitFor(() => expect(calls.some((c) => c.studyAction === 'knownWords' && c.data.known?.add?.includes('sophisticated'))).toBe(true));
+        expect(calls.some((c) => c.studyAction === 'pageWordsSave')).toBe(false);
+        [...document.querySelectorAll('[role=status] button')].find((b) => b.textContent === '撤销').click();
+        await vi.waitFor(() => expect(calls.some((c) => c.data.known?.remove?.includes('sophisticated'))).toBe(true));
+        marks._words.sophisticated = {s: 'ignored'}; marks._mark(document.querySelector('p').firstChild); expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate']);
+    } finally { vi.unstubAllGlobals(); await env.teardown(global); }
 });
 
 test('marked non-English blocks stay out of the page list and load no level table until English appears', async () => {

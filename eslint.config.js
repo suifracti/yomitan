@@ -70,7 +70,17 @@ async function getDependencies(scriptPaths) {
  */
 export default [
     {
-        ignores: ['ext/lib/', 'ext/js/study/vendor/', 'dev/lib/handlebars/', '**/node_modules/', '**/builds/', 'test-results/'],
+        // test-localization holds the fork's compact-style checks outside every TypeScript project;
+        // linting it would add ~12k style errors. test-study-journal.mjs below stays linted.
+        ignores: ['ext/lib/',
+            'ext/js/study/vendor/',
+            'dev/lib/handlebars/',
+            '**/node_modules/',
+            '**/builds/',
+            'test-results/',
+            'test-localization/**/*.js',
+            'test-localization/**/*.mjs',
+            '!test-localization/test-study-journal.mjs'],
     },
     ...compat.extends(
         'eslint:recommended',

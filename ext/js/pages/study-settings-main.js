@@ -180,7 +180,7 @@ async function initializeStudySettings(root) {
     chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local' || !changes[SETTINGS_KEY]) { return; }
         const config = studyConfig(changes[SETTINGS_KEY].newValue);
-        if (![...model.options].some((o) => o.value === config.model)) { option(model,config.model,config.model); }
+        if (![...model.options].some((o) => o.value === config.model)) { option(model, config.model, config.model); }
         model.value = config.model; refreshEffort(config.effort);
     });
     const loadSavedSettings = run(async () => {
