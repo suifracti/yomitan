@@ -1,0 +1,55 @@
+name: Study tests
+# The upstream CI (ci.yml) runs for `master`; this fork develops on `main`.
+# Runs the unit tests that guard the study features on every push to main and every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  vitest:
+    name: Vitest (unit and options)
+    if: github.repository == 'suifracti/yomitan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+      - name: Install exact lockfile without package lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Build third-party libraries
+        run: npm run build:libs
+      - name: Unit tests
+        run: npx vitest run
+      - name: Options tests
+        run: npx vitest run --config test/data/vitest.options.config.json
+  python:
+    name: Python (local bridge)
+    if: github.repository == 'suifracti/yomitan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pytest
+        run: python -m pip install pytest
+      - name: Local bridge tests
+        working-directory: local-bridge
+        run: python -m pytest -q
+      - name: Bridge contract tests (browser-free)
+        working-directory: test-localization
+        run: python -m pytest -q $(ls test_*.py | grep -v -e _browser -e card_render)
