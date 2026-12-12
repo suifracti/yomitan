@@ -2,6 +2,7 @@
 import {test, expect, vi} from 'vitest';
 import {YoutubeReader} from '../ext/js/study/youtube-reader.js';
 import {WebVideoSite} from '../ext/js/study/web-video-site.js';
+import {pageSourceKey} from '../ext/js/study/media-key.js';
 test('local imported captions remain usable when an old bridge lacks video actions', async () => {
     vi.stubGlobal('location', new URL('file:///tmp/fixture.html'));
     document.body.innerHTML = '<video src="file:///tmp/my%20movie.webm" style="opacity:1"></video>';
@@ -11,6 +12,8 @@ test('local imported captions remain usable when an old bridge lacks video actio
     const site = new WebVideoSite();
     const reader = new YoutubeReader({site, prefs: {merge: false}, call: async () => {throw new Error('unknown action');}});
     reader._mediaKey = site.mediaKey();
+    // _sync sets both keys together; without the page key the import looks like a page change.
+    reader._sourceKey = pageSourceKey(site.pageUrl());
     expect(reader._mediaKey).toBe('file:my movie.webm|62');
     await reader._mount(0);
     reader.importText('1\n00:00:00,000 --> 00:00:02,000\nWe learn from a real video.', 'fixture.srt');

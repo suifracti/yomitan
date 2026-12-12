@@ -18,6 +18,7 @@ class FakeAnki:
         if action=='addNote':
             ident=100+len(self.notes);self.notes[ident]=copy.deepcopy(params['note']);return ident
         if action=='notesInfo':return [{'noteId':i,'fields':{k:{'value':v} for k,v in self.notes[i]['fields'].items()}} for i in params['notes']]
+        if action=='deckNames':return ['外语::英语语境']  # the target deck exists; sync checks it before adding
         raise AssertionError(action)
 
 # Stub only existing external services; the actual parser, guarded I/O, save,
@@ -28,7 +29,9 @@ mem.exact_tag=lambda *a:'exact_test';mem.point_id=lambda *a:'point_test'
 mem.norm=lambda x:' '.join(str(x).split()).casefold()
 mem.invalidate_anki=lambda *a:None
 
-media=types.ModuleType('study_media');media.anki_fields=lambda *a:{'Audio':'','Image':''}
+media=types.ModuleType('study_media');media.anki_fields=lambda *a,**k:{'Audio':'','Image':''}
+# These records carry no audio, so the real helpers would leave them unchanged.
+media.with_audio_context=lambda row:row;media.has_current_audio=lambda row:False
 
 class ReadableNotesTests(unittest.TestCase):
     def setUp(self):
@@ -83,7 +86,10 @@ class ReadableNotesTests(unittest.TestCase):
     def test_pending_then_resend_same_id_no_duplicate(self):
         draft=self.draft(self.save());self.api.offline=True;pending=self.commit(draft)
         self.assertEqual(pending['ankiState'],'pending');ident=pending['cards'][0]['id'];text=self.body(pending)
-        self.assertEqual(self.lib.read(pending['id'])[1].count('ability to do 表示什么？'),1) # confirmed Q/A is not repeated in draft view
+        body=self.lib.read(pending['id'])[1]  # since b9445f7 the editable sync-fields block also lists each card
+        draft_view=body.split('<!-- study-review-draft:start -->',1)[1]
+        self.assertEqual(body.split('<!-- study-sync-fields:start -->',1)[0].count('ability to do 表示什么？'),1)
+        self.assertNotIn('ability to do 表示什么？',draft_view) # confirmed Q/A is not repeated in draft view
         self.assertIn('等待 Anki 确认',text)
         self.api.offline=False;synced=self.lib.handle({'action':'librarySync','ids':[pending['id']]})['items'][0]
         self.assertEqual(synced['cards'][0]['id'],ident);self.assertEqual(synced['ankiState'],'synced');self.assertEqual(len(self.api.notes),1)

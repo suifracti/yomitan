@@ -226,7 +226,8 @@ test('an imported subtitle stays active when the earlier website request finishe
     vi.stubGlobal('fetch', fetcher);
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const reader = new YoutubeReader({prefs: {merge: false, autoTranslate: false},
-        call: async () => [{baseUrl: url, languageCode: 'en', vssId: '.en'}]});
+        // Only the track list answers; other bridge actions (such as saved listening) have nothing to return.
+        call: async (action) => (action === 'youtubeCaptionTracks' ? [{baseUrl: url, languageCode: 'en', vssId: '.en'}] : null)});
     const load = vi.spyOn(reader, '_load');
     try {
         reader.rememberRequest(url);

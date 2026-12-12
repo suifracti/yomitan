@@ -13,8 +13,8 @@ import tempfile
 import threading
 import time
 
-from study_cards import AI_KINDS
-from study_protocol import LIBRARY_ACTIONS
+# study_cards and study_protocol are imported where they are used: a bare ping or
+# health frame must start with only this file installed (B4 content-free ping).
 
 ORIGIN = 'chrome-extension://fdibnlkfllnojcmhcghkmdlceeegmhpf/'
 ASB_ORIGIN = 'chrome-extension://bnbpbghlnjpkcjbabdmjllpcfbibjbap/'
@@ -50,11 +50,22 @@ PRACTICE_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': 
                                   'corrected': {'type': 'string'}, 'reason': {'type': 'string'}}}
 SEGMENT_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['groups'],
                   'properties': {'groups': {'type': 'array', 'items': {'type': 'array', 'items': {'type': 'string'}}}}}
-CARDS_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['items'],
- 'properties': {'items': {'type': 'array', 'items': {'type': 'object', 'additionalProperties': False,
-  'required': ['id', 'cards', 'reason'], 'properties': {'id': {'type': 'string'}, 'reason': {'type': 'string'},
-   'cards': {'type': 'array', 'items': {'type': 'object', 'additionalProperties': False,
-    'required': ['front', 'back', 'kind'], 'properties': {'front': {'type': 'string'}, 'back': {'type': 'string'}, 'kind': {'type': 'string', 'enum': list(AI_KINDS)}}}}}}}}}
+
+
+def library_actions():
+    from study_protocol import LIBRARY_ACTIONS
+    return LIBRARY_ACTIONS
+
+
+def cards_schema():
+    from study_cards import AI_KINDS
+    return {'type': 'object', 'additionalProperties': False, 'required': ['items'],
+     'properties': {'items': {'type': 'array', 'items': {'type': 'object', 'additionalProperties': False,
+      'required': ['id', 'cards', 'reason'], 'properties': {'id': {'type': 'string'}, 'reason': {'type': 'string'},
+       'cards': {'type': 'array', 'items': {'type': 'object', 'additionalProperties': False,
+        'required': ['front', 'back', 'kind'], 'properties': {'front': {'type': 'string'}, 'back': {'type': 'string'}, 'kind': {'type': 'string', 'enum': list(AI_KINDS)}}}}}}}}}
+
+
 SCHEMA = {'type': 'object', 'additionalProperties': False,
           'properties': {k: {'type': 'string'} for k in ('translation', 'meaning', 'notes')},
           'required': ['translation', 'meaning', 'notes']}
@@ -173,7 +184,7 @@ def _normalize_request(value):
     if str(value.get('action', '')).startswith('video'):
         from study_video import normalize_request as video_request
         return video_request(value)
-    if str(value.get('action', '')) in LIBRARY_ACTIONS:
+    if str(value.get('action', '')) in library_actions():
         from study_library import normalize_request as library_request
         return library_request(value)
     if value.get('action') == 'cards':
@@ -375,7 +386,8 @@ def turn_params(thread_id, payload):
     data = model_payload(payload)
     return {'threadId': thread_id, 'environments': [], 'effort': config['effort'],
             'input': [{'type': 'text', 'text': json.dumps(data, ensure_ascii=False)}],
-            'outputSchema': {'subtitles': DICTIONARY_SCHEMA, 'dictionary': DICTIONARY_SCHEMA, 'organize': ORGANIZE_SCHEMA, 'cards': CARDS_SCHEMA, 'segment': SEGMENT_SCHEMA, 'senseMatch': SENSE_SCHEMA, 'practiceCheck': PRACTICE_SCHEMA}.get(payload['action'], SCHEMA)}
+            'outputSchema': {'subtitles': DICTIONARY_SCHEMA, 'dictionary': DICTIONARY_SCHEMA, 'organize': ORGANIZE_SCHEMA, 'segment': SEGMENT_SCHEMA, 'senseMatch': SENSE_SCHEMA, 'practiceCheck': PRACTICE_SCHEMA}.get(payload['action'], SCHEMA)
+            if payload['action'] != 'cards' else cards_schema()}
 
 
 def parse_answer(text, payload=None):
@@ -387,6 +399,7 @@ def parse_answer(text, payload=None):
         from study_senses import validate_match
         return validate_match(result, payload['senses'])
     if payload and payload['action'] == 'cards':
+        from study_cards import AI_KINDS
         rows = result.get('items') if isinstance(result, dict) and set(result) == {'items'} else None
         if not isinstance(rows, list) or len(rows) != len(payload['items']):
             raise ValueError('制卡草稿遗漏记录，未保存。')
@@ -727,7 +740,7 @@ def main():
                 result = library.handle(payload)
             write_frame(sys.stdout.buffer, {'ok': True, 'result': result})
             return 0
-        if payload['action'] in LIBRARY_ACTIONS:
+        if payload['action'] in library_actions():
             from study_settings import YomitanLibrary
             result = YomitanLibrary(pathlib.Path(__file__).parent / 'bridge-config.json',
                                    cache_dir=pathlib.Path(__file__).parent / 'learning-cache').handle(payload)

@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {test, expect, vi} from 'vitest';
 vi.mock('../ext/js/display/study-workspace.js', () => ({prepareStudyWorkspace: () => ({dispose() {}})}));
-vi.mock('../ext/js/study/subtitle-prefs.js', async (original) => ({...await original(), readSubtitlePrefs: async () => ({engine: 'google'})}));
+vi.mock('../ext/js/study/subtitle-prefs.js', async (original) => ({...await original(), readSubtitlePrefs: async () => ({engine: 'google', autoTranslate: true})}));
 import {SubtitleTranslation} from '../ext/js/study/subtitle-translation.js';
 import {prepareStudyFocus} from '../ext/js/display/study-focus.js';
 
@@ -10,6 +10,8 @@ test('long sentences keep all meanings in the reading bar and show cached, free 
     document.documentElement.removeAttribute('data-study-focus-ready');
     document.body.innerHTML = readFileSync(`${import.meta.dirname}/fixtures/study-focus.html`, 'utf8').split('<script type="module">')[0];
     globalThis.ResizeObserver = class {observe() {} disconnect() {}};
+    // The reading bar reads word status from extension storage.
+    vi.stubGlobal('chrome', {storage: {local: {get: async () => ({})}, onChanged: {addListener() {}, removeListener() {}}}});
     const handlers = new Map();
     const source = document.querySelector('.study-source');
     source.querySelector('p').innerHTML = 'When people read a very long sentence with several different ideas, they sometimes lose the <mark>ability</mark> to follow every detail, but a short explanation below each part makes the whole sentence much easier to understand.';
@@ -36,7 +38,8 @@ test('long sentences keep all meanings in the reading bar and show cached, free 
     expect(document.querySelectorAll('.sf-sentence-segment').length).toBeGreaterThan(1);
     expect(document.querySelector('.sf-selected-segment mark').textContent).toBe('ability');
     expect([...document.querySelectorAll('.sf-sentence-segment')].every((row) => row.children[0].lang === 'en' && row.children[1].lang === 'zh-CN')).toBe(true);
-    expect(call.mock.calls.find(([action]) => action === 'subtitleTranslate')[1].freeOnly).toBe(true);
+    // Since 38e82e7 paragraph translation follows the shared engine and is marked automatic instead of free-only.
+    expect(call.mock.calls.find(([action]) => action === 'subtitleTranslate')[1].automatic).toBe(true);
     const translated = call.mock.calls.filter(([action]) => action === 'subtitleTranslate').length;
     document.querySelector('[data-study-translate-sentence]').click();
     await vi.waitFor(() => expect(document.querySelector('.sf-parallel-status').textContent).toBe(''));
@@ -47,7 +50,7 @@ test('long sentences keep all meanings in the reading bar and show cached, free 
     expect(document.querySelector('.sf-reading-gloss').textContent).toContain('能力，才干');
     expect(document.querySelector('.sf-reading-gloss').textContent).toContain('能够');
     const native = vi.fn();
-    const translator = new SubtitleTranslation({epoch: 0, read: async () => ({engine: 'model'}), native});
+    const translator = new SubtitleTranslation({epoch: 0, read: async () => ({engine: 'model'}), subtitlePrefs: async () => ({engine: 'model'}), native});
     await expect(translator.handle('subtitleTranslate', {requestId: 'free-test', freeOnly: true, items: [{id: 'one', text: original}]})).rejects.toThrow('免费翻译');
     expect(native).not.toHaveBeenCalled();
     handlers.get('contentClear')();

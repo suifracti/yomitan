@@ -12,7 +12,8 @@ test('popup shows the actual scan keys, enabled state and today count with the l
     controller._updateDisplayModifierKey();
     await controller._updateToday();
     expect(document.querySelector('.tooltip').textContent).toContain('Ctrl + Shift');
-    expect(document.querySelector('#action-today').textContent).toBe('今天 23 张');
+    // Since 18b4c71 the count sits beside the library link in parentheses.
+    expect(document.querySelector('#action-today').textContent).toBe('（今天 23 张）');
     expect(document.querySelector('.action-open-search')).toBeNull();
     expect(document.querySelector('#action-popup').firstElementChild.tagName).toBe('HEADER');
     controller._updateDictionariesEnabledWarnings = async () => {};

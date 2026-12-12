@@ -32,7 +32,7 @@ const STYLE = `
 .study-ui-switch button[aria-checked=true]:after{transform:translateX(13px)}
 #study-yt-panel .study-ui-select .su-options{background:transparent;color:inherit;border:0;border-top:1px solid #555}
 #study-yt-panel .study-ui-select .su-current{height:40px}
-#study-yt-panel:has(>.study-ui-select>.su-current[hidden])>.study-ui-select:not(:has(>.su-current[hidden])),#study-yt-panel:has(>.study-ui-select>.su-current[hidden])>.p-note{display:none}
+#study-yt-panel:has(>.su-open)>.study-ui-select:not(.su-open),#study-yt-panel:has(>.su-open)>.p-note{display:none}
 .r-menu .r-menu-group{display:block!important}.r-menu .r-menu-group>label,.r-menu .r-menu-group>.study-ui-switch{display:block;width:100%}
 .r-menu .r-engine:has(.study-ui-select){display:block!important}
 
@@ -77,6 +77,12 @@ export function menuSelect(select) {
     options.hidden = true;
     select.before(root);
     root.append(select, current, options);
+    const close = () => {
+        options.hidden = true;
+        current.hidden = false;
+        root.classList.remove('su-open');
+        current.setAttribute('aria-expanded', 'false');
+    };
     const paint = () => {
         value.textContent = (select.selectedOptions[0]?.textContent || select.value) + ' ›';
         current.disabled = select.disabled;
@@ -86,9 +92,7 @@ export function menuSelect(select) {
         back.className = 'su-back';
         back.textContent = '‹ 返回';
         back.onclick = () => {
-            options.hidden = true;
-            current.hidden = false;
-            current.setAttribute('aria-expanded', 'false');
+            close();
         };
         options.append(back);
         for (const item of select.options) {
@@ -103,9 +107,7 @@ export function menuSelect(select) {
             button.dataset.value = item.value;
             button.onclick = () => {
                 select.value = item.value;
-                options.hidden = true;
-                current.hidden = false;
-                current.setAttribute('aria-expanded', 'false');
+                close();
                 select.dispatchEvent(new Event('input', {bubbles: true}));
                 select.dispatchEvent(new Event('change', {bubbles: true}));
             };
@@ -117,13 +119,13 @@ export function menuSelect(select) {
         paint();
         options.hidden = false;
         current.hidden = true;
+        root.classList.add('su-open');
         current.setAttribute('aria-expanded', 'true');
     };
     root.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             event.stopPropagation();
-            options.hidden = true;
-            current.hidden = false;
+            close();
             current.focus();
         }
     });

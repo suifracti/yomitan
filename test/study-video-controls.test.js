@@ -35,11 +35,13 @@ test('keeps three video controls and three rare-setting groups, preserving old v
         overlay._button.getBoundingClientRect = () => ({left: 560, top: 320, right: 608, bottom: 356, width: 48, height: 36});
         overlay._togglePanel(true);
         const panel = overlay._panel;
-        expect(panel.querySelectorAll('.p-row').length).toBe(3);
-        expect(panel.querySelector('[data-subtitle-mode=blur]').getAttribute('aria-pressed')).toBe('true');
+        // Three menus in the player: subtitles, shadowing and offset.
+        expect(panel.querySelectorAll(':scope > .study-ui-select').length).toBe(3);
+        const subtitleMode = /** @type {HTMLSelectElement} */ (panel.querySelector('select[data-subtitle-mode]'));
+        expect(subtitleMode.value).toBe('blur');
         expect(panel.querySelector('[data-shadow-mode]').value).toBe('5');
         expect(panel.querySelectorAll('select[data-engine],input,[data-download],[data-action]').length).toBe(0);
-        panel.querySelector('[data-subtitle-mode=original]').click();
+        subtitleMode.value = 'original'; subtitleMode.dispatchEvent(new Event('change'));
         expect([reader.prefs.overlay, reader.prefs.bilingual, reader.prefs.blur]).toEqual([true, false, false]);
         const shadow = panel.querySelector('[data-shadow-mode]'); shadow.value = '3'; shadow.dispatchEvent(new Event('change'));
         expect(reader.prefs.shadowRepeats).toBe(3); expect(reader.prefs.shadow).toBe(true);
