@@ -41,6 +41,21 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/study-data.js",
+    "ext/js/study/subtitle-session.js",
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js"
+   ],
+   "symbols": [
     "*translationChunks*"
    ]
   },
@@ -60,7 +75,21 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "ext/js/study/web-video-site.js"
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
    ]
   },
   {
@@ -78,7 +107,30 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "local-bridge/study_video.py",
+    "local-bridge/test_study_video.py"
+   ]
   },
   {
    "id": "Y04",
@@ -96,6 +148,23 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "local-bridge/study_video.py",
+    "local-bridge/test_study_video.py",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ],
+   "symbols": [
     "*video_words(summary_vault=…)*",
     "*VideoLibrary.write_summary*"
    ]
@@ -116,7 +185,33 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "docs/youtube-study-wiring.md"
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "docs/youtube-study-wiring.md",
+    "docs/study-contracts.md",
+    "docs/data-contracts.md",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
    ]
   },
   {
@@ -134,7 +229,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y07",
@@ -152,6 +258,18 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ],
+   "symbols": [
     "*orphanAccount*",
     "*orphan_action*"
    ]
@@ -172,6 +290,23 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/card-catalog.js",
+    "ext/js/display/study-card-kinds.js",
+    "local-bridge/study_review_view.py",
+    "local-bridge/study_note_view.py",
+    "tools/apply-study-card-view.py"
+   ],
+   "symbols": [
     "*repair_link*"
    ]
   },
@@ -190,7 +325,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ]
   },
   {
    "id": "Y10",
@@ -207,7 +352,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js"
+   ]
   },
   {
    "id": "Y11",
@@ -225,7 +387,12 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "pages/study-library.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ],
+   "symbols": [
     "*loadPage*",
     "*refreshSavedWords*",
     "*recordResultScope*"
@@ -247,6 +414,11 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/card-catalog.js",
+    "ext/js/display/study-card-kinds.js",
+    "local-bridge/study_cards.py",
+    "local-bridge/study_review_view.py",
+    "local-bridge/study_note_view.py",
     "tools/apply-study-card-view.py"
    ]
   },
@@ -265,7 +437,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_stats.py",
+    "local-bridge/test_study_stats.py",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y14",
@@ -282,7 +465,14 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_stats.py",
+    "local-bridge/test_study_stats.py",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y15",
@@ -299,7 +489,27 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y16",
@@ -316,7 +526,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y17",
@@ -333,7 +559,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y18",
@@ -350,7 +592,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y19",
@@ -367,7 +625,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js"
+   ]
   },
   {
    "id": "Y20",
@@ -385,6 +659,23 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js"
+   ],
+   "symbols": [
     "*YoutubeOverlay._dockLauncher*",
     "*canOpenVideoDock*"
    ]
@@ -404,7 +695,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y22",
@@ -421,7 +725,16 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y23",
@@ -438,7 +751,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y24",
@@ -456,6 +785,27 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ],
+   "symbols": [
     "*WebVideoSite.watch*",
     "*_loadWeb*"
    ]
@@ -475,7 +825,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-formats.js",
+    "test/study-subtitle-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y26",
@@ -492,7 +853,22 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-formats.js",
+    "test/study-subtitle-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y27",
@@ -509,7 +885,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-formats.js",
+    "test/study-subtitle-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y28",
@@ -526,7 +913,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-formats.js",
+    "test/study-subtitle-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "test/study-*translation*.test.js"
+   ]
   },
   {
    "id": "Y29",
@@ -543,7 +944,16 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y30",
@@ -560,7 +970,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-data.js"
+   ]
   },
   {
    "id": "Y31",
@@ -577,7 +997,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-data.js"
+   ]
   },
   {
    "id": "Y32",
@@ -594,7 +1024,31 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ]
   },
   {
    "id": "Y33",
@@ -611,7 +1065,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y34",
@@ -629,6 +1100,25 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ],
+   "symbols": [
     "*libraryVideoWords(cue)*"
    ]
   },
@@ -647,7 +1137,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y36",
@@ -665,7 +1168,18 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "*/study-dictation.js"
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
    ]
   },
   {
@@ -684,6 +1198,20 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ],
+   "symbols": [
     "*captionShortcut*"
    ]
   },
@@ -702,7 +1230,31 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y39",
@@ -719,7 +1271,22 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y40",
@@ -736,7 +1303,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y41",
@@ -753,7 +1337,16 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y42",
@@ -771,7 +1364,18 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "display/study-library.js"
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
    ]
   },
   {
@@ -790,7 +1394,14 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "display/study-library.js"
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
    ]
   },
   {
@@ -808,7 +1419,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y45",
@@ -825,7 +1449,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/study/card-catalog.js",
+    "ext/js/display/study-card-kinds.js",
+    "local-bridge/study_review_view.py",
+    "local-bridge/study_note_view.py",
+    "tools/apply-study-card-view.py"
+   ]
   },
   {
    "id": "Y46",
@@ -842,7 +1482,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y47",
@@ -859,7 +1516,25 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ]
   },
   {
    "id": "Y48",
@@ -876,7 +1551,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y49",
@@ -894,6 +1582,24 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ],
+   "symbols": [
     "*_loadWords*"
    ]
   },
@@ -912,7 +1618,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y51",
@@ -929,7 +1648,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y52",
@@ -946,7 +1678,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y53",
@@ -963,7 +1708,27 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ]
   },
   {
    "id": "Y54",
@@ -980,7 +1745,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js"
+   ]
   },
   {
    "id": "Y55",
@@ -997,7 +1779,26 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "local-bridge/study_video.py",
+    "local-bridge/test_study_video.py",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y56",
@@ -1014,7 +1815,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y57",
@@ -1031,7 +1849,22 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js"
+   ]
   },
   {
    "id": "Y58",
@@ -1048,7 +1881,22 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js"
+   ]
   },
   {
    "id": "Y59",
@@ -1065,7 +1913,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y60",
@@ -1082,7 +1943,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/study/study-data.js"
+   ]
   },
   {
    "id": "Y61",
@@ -1099,7 +1974,29 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "local-bridge/study_video.py",
+    "local-bridge/test_study_video.py",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y62",
@@ -1116,7 +2013,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y63",
@@ -1133,7 +2047,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y64",
@@ -1150,7 +2077,25 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ]
   },
   {
    "id": "Y65",
@@ -1167,7 +2112,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y66",
@@ -1184,7 +2140,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/app/frontend.js",
+    "ext/js/display/display.js",
+    "ext/js/display/search-main.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y67",
@@ -1201,7 +2171,16 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/word-marks.js",
+    "ext/js/pages/word-mark-settings.js",
+    "test/study-page-words.test.js",
+    "test/study-word-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y68",
@@ -1218,7 +2197,16 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/word-marks.js",
+    "ext/js/pages/word-mark-settings.js",
+    "test/study-page-words.test.js",
+    "test/study-word-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y69",
@@ -1236,6 +2224,12 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/word-marks.js",
+    "ext/js/pages/word-mark-settings.js",
+    "test/study-page-words.test.js",
+    "test/study-word-*.test.js"
+   ],
+   "symbols": [
     "*WordMarks.openPageWords*"
    ]
   },
@@ -1254,7 +2248,12 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/word-marks.js",
+    "ext/js/pages/word-mark-settings.js",
+    "test/study-page-words.test.js",
+    "test/study-word-*.test.js"
+   ]
   },
   {
    "id": "Y71",
@@ -1272,6 +2271,13 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ],
+   "symbols": [
     "PageTranslate.showSelection/openSelection"
    ]
   },
@@ -1290,7 +2296,27 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/app/frontend.js",
+    "ext/js/display/display.js",
+    "ext/js/display/search-main.js"
+   ]
   },
   {
    "id": "Y73",
@@ -1307,7 +2333,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y74",
@@ -1325,6 +2368,30 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py",
+    "ext/js/app/frontend.js",
+    "ext/js/display/display.js",
+    "ext/js/display/search-main.js"
+   ],
+   "symbols": [
     "*libraryRead*",
     "*includeRelated*"
    ]
@@ -1345,6 +2412,17 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ],
+   "symbols": [
     "*YomitanLibrary.indexed*",
     "*RecordIndex*"
    ]
@@ -1364,7 +2442,25 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ]
   },
   {
    "id": "Y77",
@@ -1381,7 +2477,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y78",
@@ -1398,7 +2505,19 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "local-bridge/study_library_core.py",
+    "local-bridge/study_library.py",
+    "local-bridge/study_index.py",
+    "local-bridge/study_sources.py",
+    "local-bridge/test_study_index.py"
+   ]
   },
   {
    "id": "Y79",
@@ -1415,7 +2534,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js"
+   ]
   },
   {
    "id": "Y80",
@@ -1432,7 +2564,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y81",
@@ -1449,7 +2598,19 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py"
+   ]
   },
   {
    "id": "Y82",
@@ -1466,7 +2627,26 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/youtube-site.js",
+    "ext/js/study/web-video-site.js",
+    "ext/js/study/youtube-caption-capture.js",
+    "ext/js/study/media-key.js",
+    "ext/js/study/media-rules.js",
+    "ext/js/study/vendor/kiss/youtube-caption-source.*",
+    "test/study-web-*.test.js",
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "test/study-*translation*.test.js"
+   ]
   },
   {
    "id": "Y83",
@@ -1484,7 +2664,17 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "local-bridge/study_cards.py"
+    "ext/js/study/card-catalog.js",
+    "ext/js/display/study-card-kinds.js",
+    "local-bridge/study_cards.py",
+    "local-bridge/study_review_view.py",
+    "local-bridge/study_note_view.py",
+    "tools/apply-study-card-view.py",
+    "local-bridge/study_sync.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js"
    ]
   },
   {
@@ -1502,7 +2692,22 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py",
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ]
   },
   {
    "id": "Y85",
@@ -1519,7 +2724,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ]
   },
   {
    "id": "Y86",
@@ -1536,7 +2752,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y87",
@@ -1553,7 +2783,22 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js"
+   ]
   },
   {
    "id": "Y88",
@@ -1570,7 +2815,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ]
   },
   {
    "id": "Y89",
@@ -1587,7 +2849,20 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-data.js"
+   ]
   },
   {
    "id": "Y90",
@@ -1604,7 +2879,14 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js"
+   ]
   },
   {
    "id": "Y91",
@@ -1621,7 +2903,18 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ]
   },
   {
    "id": "Y92",
@@ -1638,7 +2931,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ]
   },
   {
    "id": "Y93",
@@ -1655,7 +2958,19 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y94",
@@ -1673,6 +2988,17 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ],
+   "symbols": [
     "*setPrefs*",
     "*subtitleTranslate*"
    ]
@@ -1693,6 +3019,21 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/subtitle-translation.js",
+    "ext/js/study/subtitle-prefs.js",
+    "ext/js/study/youtube-reader.js",
+    "test/study-*translation*.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ],
+   "symbols": [
     "*SubtitleTranslation.handle*"
    ]
   },
@@ -1711,7 +3052,15 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ]
   },
   {
    "id": "Y97",
@@ -1728,7 +3077,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/study-data.js",
+    "ext/js/study/subtitle-session.js",
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js"
+   ]
   },
   {
    "id": "Y98",
@@ -1746,6 +3105,17 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/study-data.js",
+    "ext/js/study/subtitle-session.js",
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js"
+   ],
+   "symbols": [
     "*studySentenceEnds*"
    ]
   },
@@ -1764,7 +3134,13 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ]
   },
   {
    "id": "Y100",
@@ -1781,7 +3157,15 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/study/study-data.js",
+    "ext/js/study/subtitle-session.js"
+   ]
   },
   {
    "id": "Y101",
@@ -1798,7 +3182,15 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/display/study-translation.js",
+    "test/study-translation-controls.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ]
   },
   {
    "id": "Y102",
@@ -1815,7 +3207,13 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ]
   },
   {
    "id": "Y103",
@@ -1832,7 +3230,13 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ]
   },
   {
    "id": "Y104",
@@ -1849,7 +3253,13 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ]
   },
   {
    "id": "Y105",
@@ -1866,7 +3276,13 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ]
   },
   {
    "id": "Y106",
@@ -1884,6 +3300,13 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js"
+   ],
+   "symbols": [
     "*PageTranslate.paint(target)*"
    ]
   },
@@ -1903,6 +3326,18 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
+    "ext/js/study/page-translate.js",
+    "ext/js/study/translation-ball.js",
+    "ext/js/study/translation-queue.js",
+    "ext/js/study/page-prefs.js",
+    "test/study-page-translate*.test.js",
+    "ext/js/study/translation-engines.js",
+    "ext/js/study/translation-confirm.js",
+    "ext/js/study/free-translators.js",
+    "ext/js/pages/subtitle-settings.js",
+    "local-bridge/study_translator.py"
+   ],
+   "symbols": [
     "*pageRunning*"
    ]
   },
@@ -1922,7 +3357,10 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "dev/sync-local.py"
+    "dev/sync-local.py",
+    "local-bridge/bridge_files.py",
+    "local-bridge/install_bridge.py",
+    "ext/js/study/bridge-manifest.json"
    ]
   },
   {
@@ -1940,7 +3378,12 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_health.py",
+    "local-bridge/study_settings.py",
+    "ext/js/pages/study-settings-main.js",
+    "ext/study-settings.html"
+   ]
   },
   {
    "id": "Y110",
@@ -1957,7 +3400,27 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/word-marks.js",
+    "ext/js/pages/word-mark-settings.js",
+    "test/study-page-words.test.js",
+    "test/study-word-*.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js"
+   ]
   },
   {
    "id": "Y111",
@@ -1974,7 +3437,24 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "ext/js/study/word-marks.js",
+    "ext/js/pages/word-mark-settings.js",
+    "test/study-page-words.test.js",
+    "test/study-word-*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js",
+    "ext/js/study/study-service.js",
+    "ext/js/study/native-routes.js",
+    "ext/js/study/study-client.js",
+    "local-bridge/study_protocol.py"
+   ]
   },
   {
    "id": "Y112",
@@ -1991,7 +3471,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y113",
@@ -2008,7 +3498,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y114",
@@ -2025,7 +3525,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y115",
@@ -2042,7 +3558,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py"
+   ]
   },
   {
    "id": "Y116",
@@ -2059,7 +3591,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/card-catalog.js",
+    "ext/js/display/study-card-kinds.js",
+    "local-bridge/study_cards.py",
+    "local-bridge/study_review_view.py",
+    "local-bridge/study_note_view.py",
+    "tools/apply-study-card-view.py"
+   ]
   },
   {
    "id": "Y117",
@@ -2077,7 +3625,15 @@
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
    "touches": [
-    "pages/study-library.js"
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
    ]
   },
   {
@@ -2095,7 +3651,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y119",
@@ -2112,7 +3678,23 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/display/study-card.js",
+    "ext/js/display/study-focus.js",
+    "ext/js/display/study-workspace.js",
+    "ext/js/display/study-word-*.js",
+    "ext/css/study-*.css",
+    "test-localization/test_study_*.py"
+   ]
   },
   {
    "id": "Y120",
@@ -2129,7 +3711,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y121",
@@ -2146,7 +3738,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y122",
@@ -2163,7 +3765,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y123",
@@ -2180,7 +3792,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y124",
@@ -2197,7 +3823,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y125",
@@ -2214,7 +3854,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y126",
@@ -2231,7 +3885,21 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js"
+   ]
   },
   {
    "id": "Y127",
@@ -2248,7 +3916,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y128",
@@ -2265,7 +3943,25 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/study/audio-capture.js",
+    "ext/js/study/study-dictation.js",
+    "local-bridge/study_media.py",
+    "test/study-*audio*.test.js",
+    "ext/js/study/youtube-reader.js",
+    "ext/js/study/youtube-overlay.js",
+    "ext/js/study/youtube-study-context.js",
+    "ext/js/study/caption-sidebar.js",
+    "ext/js/study/subtitle-session.js",
+    "test/study-youtube-*.test.js",
+    "test/study-video-*.test.js",
+    "test/study-caption-*.test.js"
+   ]
   },
   {
    "id": "Y129",
@@ -2282,7 +3978,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y130",
@@ -2299,7 +4005,17 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "ext/js/pages/study-library.js",
+    "ext/js/display/study-library.js",
+    "ext/study-library.html",
+    "test/study-library*.test.js"
+   ]
   },
   {
    "id": "Y131",
@@ -2316,7 +4032,26 @@
    ],
    "status": "fixed_untested",
    "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
-   "touches": []
+   "touches": [
+    "local-bridge/study_practice.py",
+    "local-bridge/study_senses.py",
+    "local-bridge/test_study_senses.py",
+    "local-bridge/test_study_practice*.py",
+    "ext/js/display/study-stuck.js",
+    "local-bridge/study_sync.py",
+    "local-bridge/study_cards.py",
+    "local-bridge/test_study_auto_sync.py",
+    "local-bridge/test_study_repair.py",
+    "ext/js/study/study-sync.js",
+    "ext/js/study/study-journal.js",
+    "local-bridge/study_stats.py",
+    "local-bridge/test_study_stats.py",
+    "ext/js/study/card-catalog.js",
+    "ext/js/display/study-card-kinds.js",
+    "local-bridge/study_review_view.py",
+    "local-bridge/study_note_view.py",
+    "tools/apply-study-card-view.py"
+   ]
   }
  ]
 }
