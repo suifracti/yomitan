@@ -778,7 +778,9 @@ test('the words tab writes a study summary only on a real click', async () => {
     expect(calls.some(([action]) => action === 'libraryVideoSummary')).toBe(false);
     await reader.writeSummary();
     expect(calls).toContainEqual(['libraryVideoSummary', {mediaKey: 'web:course.example.org/watch?id=7', title: document.title}]);
-    expect(document.querySelector('#study-yt-reader .r-summary [role=status]')?.textContent).toContain('已写入 1 个词');
+    // Since 2026-10-20 the status links the saved note instead of repeating the word count.
+    expect(document.querySelector('#study-yt-reader .r-summary [role=status]')?.textContent).toBe('已保存 · 打开笔记 ↗');
+    expect(document.querySelector('#study-yt-reader .r-summary [role=status] a')?.getAttribute('href')).toBe('obsidian://open?file=x');
 });
 
 

@@ -7,7 +7,7 @@ const entry = {word: 'run', sentence: 'I run every day.', translation: '我每�
 function setup(enabled, supported = true) {
     let config = {model: 'fixture', effort: 'low', cacheEnabled: true, practiceEnabled: enabled};
     const calls = [];
-    globalThis.chrome = {permissions: {contains: async () => false}, storage: {local: {get: async () => ({})}}, runtime: {sendMessage: async ({studyAction, data}) => {
+    globalThis.chrome = {permissions: {contains: async () => false}, storage: {local: {get: async () => ({})}, onChanged: {addListener() {}, removeListener() {}}}, runtime: {sendMessage: async ({studyAction, data}) => {
         calls.push({action: studyAction, data});
         if (studyAction === 'settings') return {ok: true, value: config};
         if (studyAction === 'saveSettings') {config = data; return {ok: true, value: data};}

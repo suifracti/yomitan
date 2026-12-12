@@ -39,7 +39,8 @@ test('real B2+B8 responses feed word/phrase info, senses and a context-miss clic
     await vi.waitFor(() => expect(root.querySelector('.study-stuck-senses').textContent).toContain('砖'));
     root.querySelector('[data-stuck=recall]').click();
     await vi.waitFor(() => expect(call).toHaveBeenCalledWith('libraryContextMiss', expect.objectContaining({kind: 'recall', senseKey: 'brick#1'})));
-    expect(await call.mock.results.at(-1).value).toEqual({ok: true});
+    // Newer bridges add fields such as recallRecordId; the contract only requires success.
+    expect(await call.mock.results.at(-1).value).toMatchObject({ok: true});
 });
 test('old bridge still allows a local learning choice without writing a context miss', async () => {
     const call = vi.fn(async () => {throw new Error('unknown action');});

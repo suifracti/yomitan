@@ -62,7 +62,7 @@ function makeStudySettingsRoot() {
         <p id="status"></p>
         <form id="settings-form">
             <select id="model"></select><select id="effort"></select>
-            <input id="autoDictionaryTranslate" type="checkbox"><input id="cacheEnabled" type="checkbox">
+            <input id="autoDictionaryTranslate" type="checkbox"><input id="cacheEnabled" type="checkbox"><input id="practiceEnabled" type="checkbox">
             <button id="load-models" type="button"></button><button id="clear-cache" type="button"></button>
         </form>
         <section id="library-settings">

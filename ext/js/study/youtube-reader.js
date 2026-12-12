@@ -910,6 +910,7 @@ export class YoutubeReader extends EventTarget {
         resume.hidden = true;
         resume.title = '回到上次学到的句子';
         const load = this._button('重新载入', () => { void this._load(generation); });
+        load.classList.add('r-load');
         const translate = this._button('翻译全文', () => { void this._translate(false, true); });
         translate.title = '先翻当前位置后面的句子，再翻前面的；可随时取消';
         const progress = document.createElement('small'); progress.className = 'r-progress';

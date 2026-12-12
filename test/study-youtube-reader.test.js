@@ -33,6 +33,14 @@ const timedText = JSON.stringify({events: [
     {tStartMs: 3000, dDurationMs: 2000, segs: [{utf8: 'Keep\ngoing'}]},
 ]});
 
+/**
+ * Full translation with the user's model first shows a token estimate; approve it like the learner would.
+ */
+async function approveFullTranslation() {
+    await vi.waitFor(() => expect(document.querySelector('.study-translation-confirm button')).not.toBe(null));
+    /** @type {HTMLButtonElement} */ (document.querySelector('.study-translation-confirm button')).click();
+}
+
 test('loads the player caption request read-only and keeps sentences per caption', async () => {
     /** @type {string[]} */
     const fetched = [];
@@ -46,7 +54,7 @@ test('loads the player caption request read-only and keeps sentences per caption
     reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en&kind=asr&tlang=zh-Hans&fmt=srv3&pot=x');
     reader.rememberRequest('https://www.youtube.com/api/timedtext?v=ZZZZZZZZZZZ&lang=en');
     await vi.waitFor(() => expect(document.querySelector('#study-yt-reader')).not.toBe(null));
-    const load = /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-head button:last-child'));
+    const load = /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-load'));
     load.click();
     await vi.waitFor(() => expect(document.querySelectorAll('#study-yt-reader .r-cue').length).toBe(3));
 
@@ -118,12 +126,15 @@ test('explicit batch translation stays on its original rows and reaches the ordi
         }});
     reader.start();
     reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en');
-    await vi.waitFor(() => expect(document.querySelector('#study-yt-reader .r-head button:last-child')).not.toBe(null));
-    document.querySelector('#study-yt-reader .r-head button:last-child').click();
+    await vi.waitFor(() => expect(document.querySelector('#study-yt-reader .r-load')).not.toBe(null));
+    document.querySelector('#study-yt-reader .r-load').click();
     await vi.waitFor(() => expect(document.querySelectorAll('#study-yt-reader .r-cue')).toHaveLength(3));
-    expect(calls).toEqual([]);
+    // Loading may read track lists and claim listening progress, but never asks for a translation.
+    const translationCalls = () => calls.filter((action) => action.startsWith('subtitle'));
+    expect(translationCalls()).toEqual([]);
     document.querySelector('video').currentTime = 0;
     document.querySelector('#study-yt-reader .r-translate').click();
+    await approveFullTranslation();
     await vi.waitFor(() => expect([...document.querySelectorAll('.r-translation')].filter((r) => r.textContent.startsWith('译文'))).toHaveLength(3));
     const {youtubeStudyContext} = await import('../ext/js/study/youtube-study-context.js');
     const node = document.querySelectorAll('#study-yt-reader .r-text')[1].firstChild;
@@ -135,7 +146,7 @@ test('explicit batch translation stays on its original rows and reaches the ordi
     expect(source.translation).toBe('译文 1');
     expect(source.url).toContain('t=1s');
     expect(source.sentence.text).toBe('The brain can change');
-    expect(calls).toEqual(['subtitleSettings', 'subtitleTranslate']);
+    expect(translationCalls()).toEqual(['subtitleSettings', 'subtitleTranslate']);
     expect(document.querySelector('[data-asb-study-cue]')).toBe(null);
     vi.unstubAllGlobals();
 });
@@ -157,20 +168,22 @@ for (const mode of ['language', 'clear']) {
         reader.start();
         /**
          * @param {string} language
+         * @param {boolean} [firstApproval] The token estimate is approved once per video and service.
          * @returns {Promise<string>}
          */
-        const translate = async (language) => {
+        const translate = async (language, firstApproval = false) => {
             reader.rememberRequest(`https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=${language}`);
-            const load = /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-head button:last-child'));
+            const load = /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-load'));
             load.click();
             await vi.waitFor(() => expect(load.disabled).toBe(false));
             const button = /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-translate'));
             button.click();
+            if (firstApproval) { await approveFullTranslation(); }
             await vi.waitFor(() => expect(button.disabled).toBe(false));
             return document.querySelector('.r-translation')?.textContent || '';
         };
         try {
-            expect(await translate(mode === 'language' ? 'fr' : 'en')).toBe(mode === 'language' ? '面包' : '疼痛');
+            expect(await translate(mode === 'language' ? 'fr' : 'en', true)).toBe(mode === 'language' ? '面包' : '疼痛');
             if (mode === 'clear') { await service.handle('clearCache', {}); }
             expect(await translate('en')).toBe('疼痛');
             expect(nativeCalls).toBe(2);
@@ -240,7 +253,7 @@ for (const stage of ['response', 'body', 'navigation']) {
         const reader = new YoutubeReader({prefs: {merge: false, engine: 'model'}});
         reader.start();
         reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en');
-        const load = /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-head button:last-child'));
+        const load = /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-load'));
         try {
             load.click();
             await vi.advanceTimersByTimeAsync(0);
@@ -253,7 +266,12 @@ for (const stage of ['response', 'body', 'navigation']) {
                 await vi.advanceTimersByTimeAsync(15000);
             }
             expect(signal?.aborted).toBe(true);
-            expect(load.disabled).toBe(false);
+            if (stage === 'navigation') {
+                // Navigation removes the old panel with its button; the next video mounts a fresh one.
+                expect(load.isConnected).toBe(false);
+            } else {
+                expect(load.disabled).toBe(false);
+            }
             if (stage !== 'navigation') {
                 expect(document.querySelector('#study-yt-reader .r-status')?.textContent).toContain('超时');
             }

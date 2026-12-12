@@ -4,11 +4,11 @@ import {readFileSync} from 'node:fs';
 vi.mock('../ext/js/display/study-workspace.js', () => ({prepareStudyWorkspace: () => ({dispose() {}})}));
 import {prepareStudyDictionary} from '../ext/js/display/study-dictionary.js';
 import {prepareStudyFocus} from '../ext/js/display/study-focus.js';
-test('dictionary orders definitions before collapsed references, shows one example and labels POS pages in Chinese', () => {
+test('dictionary orders definitions before open references, shows every example and labels POS pages in Chinese', () => {
     document.documentElement.removeAttribute('data-study-focus-ready');
     document.body.innerHTML = readFileSync(`${import.meta.dirname}/fixtures/study-focus.html`, 'utf8').split('<script type="module">')[0];
     globalThis.ResizeObserver = class {observe() {} disconnect() {}};
-    globalThis.chrome = {runtime: {sendMessage: async () => ({ok: true, value: {cached: false}})}};
+    globalThis.chrome = {runtime: {sendMessage: async () => ({ok: true, value: {cached: false}})}, storage: {local: {get: async () => ({})}, onChanged: {addListener() {}, removeListener() {}}}};
     const entry = document.querySelector('.study-entry');
     const senses = [...entry.querySelectorAll('[data-sc-content=glosses]>li')];
     senses.forEach((row, i) => row.insertAdjacentHTML('afterbegin', `<span data-sc-category="partOfSpeech">${i < 2 ? 'pron' : 'n'}</span> `));
@@ -24,15 +24,16 @@ test('dictionary orders definitions before collapsed references, shows one examp
     const definitions = scroll.querySelector('.study-dictionary-details');
     const forms = scroll.querySelector('.sf-dictionary-forms');
     expect(definitions.compareDocumentPosition(forms) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(forms.querySelector('details').open).toBe(false);
-    expect(forms.querySelector('.sf-reference-summary').textContent).toContain('abilities');
-    expect(scroll.querySelector('.sf-dictionary-info details').open).toBe(false);
+    // Since 2026-10-21 grammar references open in the reading view (a99c251).
+    expect(forms.querySelector('details').open).toBe(true);
+    expect(forms.textContent).toContain('abilities');
+    expect(scroll.querySelector('.sf-dictionary-info details').open).toBe(true);
     expect(document.querySelector('.study-sense-count').textContent).toBe('代词 · 1/2');
     expect(senses[0].textContent).toContain('口语不定代词');
     const extra = examples.querySelectorAll('[data-sc-content=extra-info]');
-    expect(extra[0].hidden).toBe(false); expect(extra[1].hidden).toBe(true);
-    expect(examples.querySelector('button').textContent).toBe('另 2 个例句');
-    examples.querySelector('button').click(); expect(extra[1].hidden).toBe(false);
+    // Since a99c251 every example stays visible without an extra-example fold (see test/study-dictionary-open.test.js).
+    expect([...extra].every((node) => !node.hidden)).toBe(true);
+    expect(examples.querySelector('.study-example-more')).toBeNull();
     document.querySelector('[data-study-dictionary-next]').click();
     expect(document.querySelector('.study-sense-count').textContent).toBe('名词 · 2/2');
     handlers.get('contentClear')(); disposeDictionary();
