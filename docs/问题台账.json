@@ -1,0 +1,2322 @@
+{
+ "about": "用户反馈过的每类问题一行，状态唯一来源，也是回归手册。2026-12-12 由 docs/PROJECT_MEMORY.md 场景索引初建；修好并经真实使用确认后补 fix（修法要点）与 good（确认好的版本）。工具：python .ai-guard/ai_guard.py ledger check|write|find。",
+ "statuses": {
+  "open": "未修或有残余",
+  "fixed_untested": "已改未实测",
+  "live_ok": "实测通过",
+  "recurred": "复发",
+  "deferred_user": "用户同意暂缓"
+ },
+ "gates": {
+  "unit": {
+   "kind": "auto",
+   "tool": "vitest related（提交前）；npm run test:unit / CI",
+   "what": "单元测试"
+  },
+  "lint": {
+   "kind": "auto",
+   "tool": ".husky pre-commit → lint-staged",
+   "what": "ESLint、类型与格式"
+  },
+  "live": {
+   "kind": "manual",
+   "tool": "日用浏览器扩展与学习链路",
+   "what": "用户在真实使用里确认"
+  }
+ },
+ "issues": [
+  {
+   "id": "Y01",
+   "title": "翻译长段落时把一个词拆开了",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*translationChunks*"
+   ]
+  },
+  {
+   "id": "Y02",
+   "title": "B站多P、第二P字幕错了；改选集/字幕来源/缓存",
+   "refs": [
+    "L-001"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-001",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "ext/js/study/web-video-site.js"
+   ]
+  },
+  {
+   "id": "Y03",
+   "title": "同一 B 站选集换网址后，字幕栏和学习库的已记词数不同",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y04",
+   "title": "生成视频小结后想直接看记过的词义和整句译文",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*video_words(summary_vault=…)*",
+    "*VideoLibrary.write_summary*"
+   ]
+  },
+  {
+   "id": "Y05",
+   "title": "记笔记、制卡、保存/同步；两张听写卡播放同一段、同词不同原声；只在Anki、重建、需处理",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "docs/youtube-study-wiring.md"
+   ]
+  },
+  {
+   "id": "Y06",
+   "title": "Anki 换了账户，一批已有的卡突然显示被删；读卡期间切了账户",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y07",
+   "title": "切了 Anki 账户后，旧列表的卡片编号在另一边也存在",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*orphanAccount*",
+    "*orphan_action*"
+   ]
+  },
+  {
+   "id": "Y08",
+   "title": "一张卡不见了，处理时别拆掉同一条笔记的正常卡",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*repair_link*"
+   ]
+  },
+  {
+   "id": "Y09",
+   "title": "只记得中文意思、视频标题或几个词，找不到以前那句",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y10",
+   "title": "手里有视频或课程链接，想用关键词找该素材里记过的原句",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y11",
+   "title": "切分类还在读上一个分类；收藏或刷新一条后，旧记录混进新搜索",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "pages/study-library.js",
+    "*loadPage*",
+    "*refreshSavedWords*",
+    "*recordResultScope*"
+   ]
+  },
+  {
+   "id": "Y12",
+   "title": "模板说兼容但题面还是旧的；怎么换回自己的卡面",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "tools/apply-study-card-view.py"
+   ]
+  },
+  {
+   "id": "Y13",
+   "title": "今天还有到期的卡，学习库和角标却是 0",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y14",
+   "title": "删除或改名复习牌组后，学习库却说今天已完成",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y15",
+   "title": "YouTube HTTP 200 但字幕空；截取有内容却没载入；capture / refetch",
+   "refs": [
+    "L-003"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-003",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y16",
+   "title": "明明手选了法语，字幕却还在英语或读的是另一条法语",
+   "refs": [
+    "L-003"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-003",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y17",
+   "title": "TED 自动选了库尔德语；英语轨消失；一批字幕预取",
+   "refs": [
+    "L-004"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-004",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y18",
+   "title": "TED 广告后没有字幕行或当前句；播放器换 video",
+   "refs": [
+    "L-005"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-005",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y19",
+   "title": "刷新后字幕语言丢了；找不到继续按钮；进度/偏移互相覆盖",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y20",
+   "title": "没字幕或关了画面字幕，普通网页打不开字幕栏",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*YoutubeOverlay._dockLauncher*",
+    "*canOpenVideoDock*"
+   ]
+  },
+  {
+   "id": "Y21",
+   "title": "字幕空档没记进度，回听旧句或录原声把下次继续位置拉回去",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y22",
+   "title": "跟读暂停后拖了进度条，旧倒计时却启动了播放",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y23",
+   "title": "网页明明有 en-GB／en-US，自动却先读别的字幕；首选读不了时无字幕",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y24",
+   "title": "普通网页播放器后来才加入字幕轨，初次没找到后一直空着",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*WebVideoSite.watch*",
+    "*_loadWeb*"
+   ]
+  },
+  {
+   "id": "Y25",
+   "title": "导入双语 ASS，显示两倍行数，英文点不动",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y26",
+   "title": "刚导入本地字幕，突然被晚到的网站字幕替换",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y27",
+   "title": "下载的字幕 JSON 导入时说没有时间，或者丢了原译文／偏移",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y28",
+   "title": "只翻了一部分再下载双语 VTT，导回后中文混进原文或轨道变成英语",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y29",
+   "title": "长视频只记得一个词或一句中文，想跳回那句字幕",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y30",
+   "title": "明明听见一个完整短语，字幕拆成几行就搜不到了",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y31",
+   "title": "键盘写 I'm 或连字符，找不到原文里的 I’m 或不同的连字符",
+   "refs": [
+    "L-006"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-006",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y32",
+   "title": "视频已记词补卡丢来源、时间跳回零、章节链接失效；重复台词或重开丢旧解释",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y33",
+   "title": "在原视频不看字幕，先听自己保存的句子；听完回哪一条笔记",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y34",
+   "title": "视频回听点看原句，笔记存过中文却只显示英文",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*libraryVideoWords(cue)*"
+   ]
+  },
+  {
+   "id": "Y35",
+   "title": "想只重听刚才没听清的句子",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y36",
+   "title": "回听完想直接听写，不先录音或制卡",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*/study-dictation.js"
+   ]
+  },
+  {
+   "id": "Y37",
+   "title": "字幕回听想慢一点，按 Shift+S 却退出听写",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*captionShortcut*"
+   ]
+  },
+  {
+   "id": "Y38",
+   "title": "从学习库或复习答案回原视频听这一句，不只是跳到秒数",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y39",
+   "title": "词已经记了，却没录当时的原声；补录时不想改自己的解释",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y40",
+   "title": "原网页打不开，想播放已附在笔记里的原声",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y41",
+   "title": "听写题开着时重录了原声，旧题却播成新版声音",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y42",
+   "title": "录音后说已保存却不能制卡，或点取消时附件其实已送出",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "display/study-library.js"
+   ]
+  },
+  {
+   "id": "Y43",
+   "title": "只用学习库听写，不启用 Anki 时怎样保存原声",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "display/study-library.js"
+   ]
+  },
+  {
+   "id": "Y44",
+   "title": "笔记已经改句，却还播放或用旧原声制卡",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y45",
+   "title": "同步改了一张已送达原声卡的字幕，或把该卡的手改变成整条笔记的原句",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y46",
+   "title": "同一视频记了很多句，想按时间一起回听",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y47",
+   "title": "视频记了很多长句后，已记词、推荐或整轮回听读不到",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y48",
+   "title": "字幕栏开着时记词或制卡，已记张数和推荐没有变化",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y49",
+   "title": "视频里的词已经制过卡，想直接打开当时的笔记",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*_loadWords*"
+   ]
+  },
+  {
+   "id": "Y50",
+   "title": "回听完一句却多播了下一句开头；Shift+S 后没有恢复原速",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y51",
+   "title": "视频暂停时点循环不播放，循环回到句首太晚",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y52",
+   "title": "搜到跨行短语，想一次听完，不想逐行点时间",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y53",
+   "title": "普通文章来源只开到顶部，找不到当时选的句子",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y54",
+   "title": "读回同一篇文章或同一视频选集，想找同来源的原句",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y55",
+   "title": "本地视频的已记词、小结和听写混入别处的同名文件",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y56",
+   "title": "普通本地文件被当成视频来源；合法本地视频存不进笔记",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y57",
+   "title": "想按看过的文章或视频找原句、原声，或只复习这份素材的卡点",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y58",
+   "title": "想直接在「按素材」挑一篇有译文的文章练理解",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y59",
+   "title": "字幕搜索没有结果，切去练已存原句却播不出",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y60",
+   "title": "合并或拆开字幕后，旧视频原句无法回听",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y61",
+   "title": "课程在同一播放器切章节，上一课字幕或词表还在／小结混课",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y62",
+   "title": "在视频里想直接打开已记的原句；倒着记的句子，复习想按视频顺序",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y63",
+   "title": "字幕播到这句，想找当时记的哪个词义，不想翻完整词表",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y64",
+   "title": "已经从字幕打开旧笔记，怎样不退回视频就开始同素材复习",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y65",
+   "title": "没装词典或查不到词，已存笔记却写「暂无中文释义」",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y66",
+   "title": "切换词典配置后，打开旧笔记，追问和保存却用另一种语言",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y67",
+   "title": "批量记词到一半报错，不知道存了几个；原地换文章后不该补到新页",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y68",
+   "title": "重复评论被删后词消失；链接或斜体里的词只带一个词；换了旁边原句却还能存旧句",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y69",
+   "title": "点完成后又拨了开关，同一词既标为认识又准备存笔记",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*WordMarks.openPageWords*"
+   ]
+  },
+  {
+   "id": "Y70",
+   "title": "法语进了本页生词；英语后来加载却没标",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y71",
+   "title": "换文章或原地换掉选中文字，旧「译」按钮或旧卡片还在",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "PageTranslate.showSelection/openSelection"
+   ]
+  },
+  {
+   "id": "Y72",
+   "title": "同词同句两个意思；打开后一条后，前一条的追问串到它",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y73",
+   "title": "换浏览器后旧问答只留在笔记，词卡学习历史看不到",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y74",
+   "title": "只打开已存笔记，却查询相关词或 Anki",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*libraryRead*",
+    "*includeRelated*"
+   ]
+  },
+  {
+   "id": "Y75",
+   "title": "学习库能找到笔记，点开时却逐份读单词文档",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*YomitanLibrary.indexed*",
+    "*RecordIndex*"
+   ]
+  },
+  {
+   "id": "Y76",
+   "title": "另一端已改释义，刷新词卡仍显示旧内容／「记住它」盖回去",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y77",
+   "title": "等待补交期间又改了同一条笔记；重连后旧改动不该覆盖",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y78",
+   "title": "自动同步还在读 Anki，Obsidian 里再改了一次，旧答案却送到了卡上",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y79",
+   "title": "问 AI 之后笔记原来的解释被换掉",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y80",
+   "title": "收起后同词同句只剩一个标签，或者切回时追问、手编卡题面丢了",
+   "refs": [
+    "L-002"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-002",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y81",
+   "title": "开了网页翻译后，「带上邻句」拿到的是中文译文",
+   "refs": [
+    "L-007"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-007",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y82",
+   "title": "换视频后出现上一段字幕；同一播放器换课仍翻译上一课",
+   "refs": [
+    "L-008"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-008",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y83",
+   "title": "改一种卡要改哪里；卡型显示“既有卡片”；补卡跑进了大牌组",
+   "refs": [
+    "L-009"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-009",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "local-bridge/study_cards.py"
+   ]
+  },
+  {
+   "id": "Y84",
+   "title": "切了翻译服务又变回去；改字幕外观影响翻译选择",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y85",
+   "title": "另一个标签拖动悬浮球后，显示方式或本站显隐变回去",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y86",
+   "title": "长句翻完后改字幕显示，结果又空了／刷新想继续读译文",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y87",
+   "title": "问过 AI 后手动点「记住它」，笔记的原句译文变了",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y88",
+   "title": "翻译中途切轨后「翻译全文」一直灰色；确认条留着不走",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y89",
+   "title": "字幕切到合并或逐条后，明明没改的句子也要再翻",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y90",
+   "title": "字幕正在翻，查词卡又把同一句翻了一遍",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y91",
+   "title": "整页翻译用免费的，中途切 AI 会不会扣费",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y92",
+   "title": "字幕全文翻译用免费的，另一处切成 AI 后下一批会不会扣费",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y93",
+   "title": "视频中间没字幕，自动预译等到开口才翻；翻全文又从头开始",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y94",
+   "title": "关掉自动翻译还在发下一批",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*setPrefs*",
+    "*subtitleTranslate*"
+   ]
+  },
+  {
+   "id": "Y95",
+   "title": "等缓存时换掉 AI 服务，怎么还发出旧请求",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*SubtitleTranslation.handle*"
+   ]
+  },
+  {
+   "id": "Y96",
+   "title": "词卡里一半还在翻，另一个入口换了翻译服务",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y97",
+   "title": "小数点后只翻了半句、千位逗号把原句拆开",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y98",
+   "title": "遇到 Dr. / U.S. 就只翻半句，右引号跑到下一句",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*studySentenceEnds*"
+   ]
+  },
+  {
+   "id": "Y99",
+   "title": "只看译文时想点原段里的链接或按钮",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y100",
+   "title": "同一页的法语按英语翻、俄语段落没排进翻译、同拼写串译文",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y101",
+   "title": "划词翻译失败，卡片切了服务却还提示重新选词",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y102",
+   "title": "网站换了语言，没换文字的段落还留着旧译文",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y103",
+   "title": "网页换了评论，旧译文还在原位置；挪段落后原文变空白",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y104",
+   "title": "点了显示原文还在发请求，重新翻译时旧请求干扰转圈",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y105",
+   "title": "快速滚动时，上一屏的待译段落还抢在当前屏之前翻",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y106",
+   "title": "长评论页新出译文，却反复改已译段落的显示属性",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*PageTranslate.paint(target)*"
+   ]
+  },
+  {
+   "id": "Y107",
+   "title": "停了整页翻译再换服务，还是卡在原来那批",
+   "refs": [
+    "L-010"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-010",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "*pageRunning*"
+   ]
+  },
+  {
+   "id": "Y108",
+   "title": "同一版再同步却被拒；新增桥模块要不要手工复制",
+   "refs": [
+    "L-011"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-011",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "dev/sync-local.py"
+   ]
+  },
+  {
+   "id": "Y109",
+   "title": "选了新笔记位置，「系统状态」却仍说旧 Vault 正常或不可用",
+   "refs": [
+    "L-011"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-011",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y110",
+   "title": "看 charges 只见一个意思；用另一个词形撤销「认识了」没用；熟悉单词不等于熟悉搭配",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y111",
+   "title": "学习词多了之后网页标色／字幕推荐不更新；没改也重新标色",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y112",
+   "title": "想用旧原句辨义，或对照同一个意思在两句话里的用法",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y113",
+   "title": "想看同一个词义在另一篇文章或别的视频里怎么用",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y114",
+   "title": "查词卡又没认出这个词，想练这句或找以前的原句",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y115",
+   "title": "想直接对照这个词在视频、文章里的旧原句，不想先做题",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y116",
+   "title": "想用自己的旧原句练填空，但不想制卡；首页没有可练的题",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y117",
+   "title": "填空没对上，想看自己的填写、只重练那几句",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": [
+    "pages/study-library.js"
+   ]
+  },
+  {
+   "id": "Y118",
+   "title": "网页记下一整句后想自己先猜意思；旧整句在首页练不到",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y119",
+   "title": "词卡里明明存了整句中文，却不能练整句理解或中译英",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y120",
+   "title": "同一句以前存了两种译法，或换了弯撇号、空格就被练两次",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y121",
+   "title": "想写下自己的中译再对照，或只重练刚才没想清的整句",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y122",
+   "title": "想用自己存的中文提示练英文表达，不想制卡或调用批改",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y123",
+   "title": "不开原网页，想先听自己存的录音再写整句",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y124",
+   "title": "学习库第一页没有录音，后面才有，听写入口找不到",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y125",
+   "title": "存了十几句原声，练完却总回到前五句",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y126",
+   "title": "听写知道没对，但看不出漏了什么；只想重听错的句子",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y127",
+   "title": "同来源原句第一页没有能练的句子，后面其实有",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y128",
+   "title": "同一句在视频里出现两次，「一时没认出」却落到另一条",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y129",
+   "title": "最近卡点想混合练，或一轮被同一个词义占满",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y130",
+   "title": "最近卡点练完总回到前五句，想继续下一组",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  },
+  {
+   "id": "Y131",
+   "title": "卡间隔已超过 21 天却一直在学；读题面拖慢自动同步",
+   "refs": [
+    "L-012"
+   ],
+   "since": "2026-12-12",
+   "cause": "见 L-012",
+   "gates": [
+    "unit",
+    "lint",
+    "live"
+   ],
+   "status": "fixed_untested",
+   "last_live": "未记录（2026-12-12 由项目记忆场景索引初建）",
+   "touches": []
+  }
+ ]
+}

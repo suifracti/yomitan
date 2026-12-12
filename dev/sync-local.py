@@ -198,6 +198,11 @@ def main():
     parser.add_argument('--manifest-only', action='store_true', help='只更新源码中的桥清单和前端共用定义，不写安装目录')
     parser.add_argument('--dry-run', action='store_true', help='只检查并列出拟同步文件')
     args = parser.parse_args()
+    if not (args.manifest_only or args.dry_run):
+        # Real-verification cap (Vault AGENTS 3.1, ai-guard ship): enforced here so every AI on every computer is stopped.
+        guard = pathlib.Path(__file__).resolve().parent.parent / '.ai-guard' / 'ai_guard.py'
+        if guard.is_file() and subprocess.run([sys.executable, str(guard), 'ship'], cwd=guard.parent.parent).returncode:
+            raise ValueError('ai-guard ship 拒绝部署：先请用户在日用扩展里确认（live ok），或记下免测原话（live waive）')
     if args.manifest_only:
         generate_manifest()
         print('桥清单和前端共用定义已更新；请随代码提交。')
