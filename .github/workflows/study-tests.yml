@@ -36,6 +36,8 @@ jobs:
         run: npm run test:ts:main
       - name: TypeScript (dev tools)
         run: npm run test:ts:dev
+      - name: JSON format
+        run: npm run test:json:format
       - name: JSON type tests
         run: npm run test:json:types
   vitest:

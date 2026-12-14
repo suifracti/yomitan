@@ -13,6 +13,7 @@
         {"path": "dev/jsconfig.json", "ignore": true},
         {"path": "ext/manifest.json", "ignore": true},
         {"path": ".ai-guard.json", "ignore": true},
+        {"path": ".ai-guard/live_gate.json", "ignore": true},
         {"path": "docs/问题台账.json", "ignore": true},
         {"path": "dev/yt-caption-probe/manifest.json", "ignore": true},
         {"path": "ext/data/zh-cn-ui.json", "ignore": true},
