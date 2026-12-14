@@ -6,7 +6,10 @@ import {prepareStudyFocus} from '/source/ext/js/display/study-focus.js';
 window.dictionaryCalls=[]; window.dictionaryFail=false;
 window.dictionaryCall=async(action,data)=>{window.dictionaryCalls.push([action,data]);if(action==='dictionaryPeek')return {result:window.dictionaryCached?{items:data.items.map(i=>({id:i.id,translation:'缓存中文'}))}:null,busy:false};if(action==='dictionaryCancel')return {};if(action==='dictionaryGenerate'){if(window.dictionaryHold)return new Promise(resolve=>{window.releaseDictionary=()=>resolve({cached:false,result:{items:data.items.map(i=>({id:i.id,translation:'取消后的迟到结果'}))}});});if(window.dictionaryFail)throw new Error('测试连接失败');return {cached:false,result:{items:data.items.map(i=>({id:i.id,translation:'测试释义译文'}))}};}throw new Error(action);};
 window.calls=[]; window.memoryVersion=1; window.models=0; window.saveClicks=0;
-window.chrome={permissions:{contains:async()=>true,request:async()=>true}};
+window.chrome={
+ storage:{local:{get:async()=>({studyTranslationPrefs:{engine:"google"}}),set:async()=>{}},onChanged:{addListener(){},removeListener(){}}},
+ runtime:{getURL:path=>new URL(path,location.href).href},
+ permissions:{contains:async()=>true,request:async()=>true}};
 const handlers=new Map();
 window.display={query:'ability',getOptions:()=>({general:{language:'en'}}),history:{state:{sentence:{text:"I don't know if people can relate to this, but once I start doing something purposefully, I end up losing ability to fall asleep."},url:'https://example.org/reading',documentTitle:'学习材料示例'}},application:{api:{viewNotes:async(...x)=>window.calls.push(['viewNotes',x])}},on:(name,fn)=>{if(!handlers.has(name))handlers.set(name,[]);handlers.get(name).push(fn)}};
 window.fire=(name)=>handlers.get(name)?.forEach(fn=>fn());
@@ -29,6 +32,8 @@ const id='a'.repeat(32);
 window.mockCall=async(action,data)=>{
  if (window.mockOverride) { return window.mockOverride(action, data); }
  window.calls.push([action,data]);
+ if(action==='libraryList')return {total:1,focusComplete:true,focusIds:[id],focusTotal:1,ankiNoteIds:[42],
+  items:[{id,vaultSaved:true,entry:{word:'ability',sentence:'ability to fall asleep',meaning:'能力'},cards:[{noteId:42,front:'ability to do something 是什么意思？'}],openUrl:'obsidian://open?vault=demo&file=ability'}]};
  if(action==='libraryMemory')return {total:1,coverage:{status:'complete'},items:[{id,word:'ability',text:'## 语境\n\n> 我自己的理解 v'+window.memoryVersion}],anki:{status:'complete',total:1,items:[{noteId:42,fields:{Word:'ability to do something 是什么意思？',Sentence:'ability to fall asleep',Definition:'表示做某事的能力；这里是入睡的能力。v'+window.memoryVersion},reviewStatus:'reported',reviews:[{reps:3}]}]}};
  if(action==='libraryRead')return {items:[{id,text:'## 我自己的理解\n\n> 我在 Obsidian 修改的解释 v'+window.memoryVersion,record:{id,entry:{word:'ability'},openUrl:'obsidian://open?vault=demo&file=ability'}}]};
  throw new Error('Unexpected '+action);
