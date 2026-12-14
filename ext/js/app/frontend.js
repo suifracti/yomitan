@@ -151,6 +151,12 @@ export class SubtitleTextScanner extends TextScanner {
         await super._search(textSource, searchTerms, searchKanji, inputInfo, showEmpty, disallowExpandStartOffset);
     }
 
+    /** @override */
+    suppressStudyScan() {
+        super.suppressStudyScan();
+        this.cancelStudySearch();
+    }
+
     /** Explicit close invalidates pending article and subtitle lookup alike. */
     cancelStudySearch() {
         ++this.studyQuery;
@@ -637,6 +643,7 @@ export class Frontend {
         if (closeMini.defaultPrevented) {
             event.preventDefault();
             event.stopImmediatePropagation();
+            this._textScanner.suppressStudyScan();
             this._textScanner.clearSelection();
             return true;
         }
@@ -827,7 +834,7 @@ export class Frontend {
     _clearSelection(passive, force = false, closeOwner = false) {
         this._stopClearSelectionDelayed();
         if (force) { this._studyCueCurrent = null; }
-        if (force && this._textScanner instanceof SubtitleTextScanner) { this._textScanner.cancelStudySearch(); }
+        if (force) { this._textScanner.suppressStudyScan(); }
         if (this._popup !== null) {
             void this._popup.clearAutoPlayTimer();
             const ownsPopup = this._pageType !== 'popup' || this._popup.id !== this._parentPopupId;
@@ -838,10 +845,6 @@ export class Frontend {
         }
         this._textScanner.clearSelection();
         if (force) {
-            const scanner = /** @type {{suppressStudyScan?: () => void}} */ (/** @type {unknown} */ (this._textScanner));
-            if (typeof scanner.suppressStudyScan === 'function') {
-                scanner.suppressStudyScan();
-            }
             // selectText=false leaves the user's native subtitle range behind. Chrome
             // can then treat the next drag as manipulation of that old selection.
             // Only an explicit close releases it; mousedown/passive clears and article

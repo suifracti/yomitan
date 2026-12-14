@@ -353,7 +353,7 @@ test('simple card keeps ask/save primary, full dictionary and immediate cards re
  const answer=document.createElement('textarea');answer.value='My unfinished question';inner.append(answer);
  display.displayGenerator={createTermEntry:entry=>{const el=document.createElement('section');el.innerHTML='<div data-sc-study-role="meaning"><div></div><div></div></div>';const rows=el.querySelectorAll('[data-sc-study-role=meaning]>div');rows[0].textContent='n. '+entry.headwords[0].term+' 中文词义';rows[1].textContent='vi. 发生变化';return el;}};
  prepareStudyCard(display);
- let rootShows=0,rootCloses=0;const scanner={clearSelection(){}};
+ let rootShows=0,rootCloses=0;const scanner={clearSelection(){},suppressStudyScan(){}};
  const owner={_application:{tabId:1,frameId:2},_pageType:'popup',_textScanner:scanner,_showPopupContent(){rootShows++;},_clearSelection(){rootCloses++;}};
  const lookup=word=>Frontend.prototype._showContent.call(owner,{text:()=>word,getRects:()=>[{left:25,top:260,right:70,bottom:280}]},false,[{type:'term',headwords:[{term:word}]}],'terms',{text:word,offset:0},'Original',{url:'https://example.org'},'light');
  lookup('brain');const mini=document.querySelector('.study-mini');assert.ok(mini,'nested word should have its own compact panel');

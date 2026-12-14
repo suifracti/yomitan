@@ -22,7 +22,7 @@ import {EventListenerCollection} from '../core/event-listener-collection.js';
 import {log} from '../core/log.js';
 import {safePerformance} from '../core/safe-performance.js';
 import {clone} from '../core/utilities.js';
-import {anyNodeMatchesSelector, everyNodeMatchesSelector, getActiveModifiers, getActiveModifiersAndButtons, isPointInSelection} from '../dom/document-util.js';
+import {anyNodeMatchesSelector, everyNodeMatchesSelector, getActiveModifiers, getActiveModifiersAndButtons, isInputElementFocused, isPointInSelection} from '../dom/document-util.js';
 import {TextSourceElement} from '../dom/text-source-element.js';
 import {TextSourceRange} from '../dom/text-source-range.js';
 
@@ -98,6 +98,9 @@ export class TextScanner extends EventDispatcher {
         this._textSourceCurrentSelected = false;
         /** @type {boolean} */
         this._pendingLookup = false;
+        // An explicit dismissal cancels work already in flight, never the next gesture.
+        /** @type {number} */
+        this._scanGeneration = 0;
         /** @type {?import('text-scanner').SelectionRestoreInfo} */
         this._selectionRestoreInfo = null;
 
@@ -401,6 +404,14 @@ export class TextScanner extends EventDispatcher {
         }
     }
 
+    /** Cancel pending scans when a study layer is explicitly dismissed. */
+    suppressStudyScan() {
+        ++this._scanGeneration;
+        this._scanTimerClear();
+        this._pendingLookup = false;
+        this.clearMousePosition();
+    }
+
     /** */
     clearMousePosition() {
         this._lastMouseMove = null;
@@ -518,6 +529,7 @@ export class TextScanner extends EventDispatcher {
      * @param {boolean} disallowExpandStartOffset disallows expanding the start offset of the range
      */
     async _search(textSource, searchTerms, searchKanji, inputInfo, showEmpty = false, disallowExpandStartOffset = false) {
+        const generation = this._scanGeneration;
         try {
             safePerformance.mark('scanner:_search:start');
             const isAltText = textSource instanceof TextSourceElement;
@@ -553,6 +565,7 @@ export class TextScanner extends EventDispatcher {
 
             const getSearchContextPromise = this._getSearchContext();
             const getSearchContextResult = getSearchContextPromise instanceof Promise ? await getSearchContextPromise : getSearchContextPromise;
+            if (generation !== this._scanGeneration) { return; }
             const {detail} = getSearchContextResult;
             const optionsContext = this._createOptionsContextForInput(getSearchContextResult.optionsContext, inputInfo);
 
@@ -563,9 +576,11 @@ export class TextScanner extends EventDispatcher {
             /** @type {'terms'|'kanji'} */
             let type = 'terms';
             const result = await this._findDictionaryEntries(textSource, searchTerms, searchKanji, optionsContext);
+            if (generation !== this._scanGeneration) { return; }
             if (result !== null) {
                 ({dictionaryEntries, sentence, type} = result);
             } else if (showEmpty || (textSource !== null && isAltText && await this._isTextLookupWorthy(textSource.content))) {
+                if (generation !== this._scanGeneration) { return; }
                 // Shows a "No results found" message
                 dictionaryEntries = [];
                 sentence = {text: '', offset: 0};
@@ -596,6 +611,7 @@ export class TextScanner extends EventDispatcher {
             safePerformance.mark('scanner:_search:end');
             safePerformance.measure('scanner:_search', 'scanner:_search:start', 'scanner:_search:end');
         } catch (error) {
+            if (generation !== this._scanGeneration) { return; }
             this.trigger('searchError', {
                 error: error instanceof Error ? error : new Error(`A search error occurred: ${error}`),
                 textSource,
@@ -662,7 +678,7 @@ export class TextScanner extends EventDispatcher {
     _onKeyDown(e) {
         // Escape closes the study mini panel or the lookup popup (Frontend decides which).
         // Typing in a field keeps Escape for that field; key repeat only acts once.
-        if (e.key === 'Escape' && this._onLookupKey !== null && !e.repeat && !this._inputtingText()) {
+        if (e.key === 'Escape' && this._onLookupKey !== null && !e.repeat && !e.isComposing && !isInputElementFocused()) {
             void this._onLookupKey(e);
             return;
         }
@@ -1176,8 +1192,7 @@ export class TextScanner extends EventDispatcher {
 
     /** */
     _scanTimerClear() {
-        if (this._scanTimerPromiseResolve === null) { return; }
-        this._scanTimerPromiseResolve(false);
+        this._scanTimerPromiseResolve?.(false);
         this._scanTimerPromiseResolve = null;
         this._scanTimerPromise = null;
     }
@@ -1385,6 +1400,7 @@ export class TextScanner extends EventDispatcher {
     async _searchAt(x, y, inputInfo) {
         if (this._pendingLookup) { return; }
 
+        const generation = this._scanGeneration;
         try {
             safePerformance.mark('scanner:_searchAt:start');
             const sourceInput = inputInfo.input;
@@ -1402,6 +1418,7 @@ export class TextScanner extends EventDispatcher {
                 return;
             }
 
+            if (generation !== this._scanGeneration) { return; }
             const textSource = this._textSourceGenerator.getRangeFromPoint(x, y, {
                 deepContentScan: this._deepContentScan,
                 normalizeCssZoom: this._normalizeCssZoom,
@@ -1424,7 +1441,7 @@ export class TextScanner extends EventDispatcher {
         } catch (e) {
             log.error(e);
         } finally {
-            this._pendingLookup = false;
+            if (generation === this._scanGeneration) { this._pendingLookup = false; }
         }
     }
 
@@ -1436,7 +1453,8 @@ export class TextScanner extends EventDispatcher {
     async _searchAtFromMouseMove(x, y, inputInfo) {
         if (this._pendingLookup) { return; }
 
-        if (inputInfo.passive && !await this._scanTimerWait()) {
+        const generation = this._scanGeneration;
+        if (inputInfo.passive && (!await this._scanTimerWait() || generation !== this._scanGeneration)) {
             // Aborted
             return;
         }

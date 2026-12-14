@@ -178,7 +178,7 @@ export class HotkeyHandler extends EventDispatcher {
         }
         if (typeof hotkeyInfo !== 'undefined') {
             const eventModifiers = getActiveModifiers(event);
-            if (this._invokeHandlers(eventModifiers, hotkeyInfo, event.key)) {
+            if (this._invokeHandlers(eventModifiers, hotkeyInfo, event.key, event.repeat || event.isComposing)) {
                 event.preventDefault();
                 return;
             }
@@ -190,12 +190,15 @@ export class HotkeyHandler extends EventDispatcher {
      * @param {import('input').ModifierKey[]} modifiers
      * @param {import('hotkey-handler').HotkeyHandlers} hotkeyInfo
      * @param {string} key
+     * @param {boolean} [repeatOrComposing]
      * @returns {boolean}
      */
-    _invokeHandlers(modifiers, hotkeyInfo, key) {
+    _invokeHandlers(modifiers, hotkeyInfo, key, repeatOrComposing = false) {
         for (const {modifiers: handlerModifiers, action, argument} of hotkeyInfo.handlers) {
             if (!this._areSame(handlerModifiers, modifiers) || !this._isHotkeyPermitted(modifiers, key)) { continue; }
 
+            // The scanner leaves these events to the editor or the held key.
+            if (action === 'close' && key === 'Escape' && (repeatOrComposing || isInputElementFocused())) { continue; }
             const actionHandler = this._actions.get(action);
             if (typeof actionHandler !== 'undefined') {
                 const result = actionHandler(argument);
