@@ -21,14 +21,15 @@
  * and nothing pretends to be the protected ASB cue (no data-asb-study-cue).
  * Explicit translation uses the existing Native path; row metadata feeds the original word card.
  */
-import {SETTINGS_KEY, studyConfig, WORD_STATUS_KEY} from './study-data.js';
+import {readResponseJson} from '../core/json.js';
+import {SETTINGS_KEY, studyConfig, WORD_MARKS_KEY, WORD_STATUS_KEY} from './study-data.js';
 import {SubtitleSession, cuesFromTimedText, groupForReading, groupsFromIds, timeLabel} from './subtitle-session.js';
 import {ENGINE_LABELS, chromeTranslate} from './free-translators.js';
 import {DEFAULT_SUBTITLE_PREFS, normalizeSubtitlePrefs, onSubtitlePrefsChanged, readSubtitlePrefs, readVideoState, writeSubtitlePrefs, writeVideoState} from './subtitle-prefs.js';
 import {TranslationQueue} from './translation-queue.js';
 import {studyCall} from './study-client.js';
 import {differingWords, markDictation} from './study-dictation.js';
-import {wordForms} from './word-marks.js';
+import {previewWords, wordForms} from './word-marks.js';
 import {YoutubeOverlay, translationEngineSelect, shadowContinueSelect, syncControls} from './youtube-overlay.js';
 import {CaptionList, learningCaptions, ROOT_ID, SIDEBAR_STYLE as STYLE} from './caption-sidebar.js';
 import {youtubeStudyContext} from './youtube-study-context.js';
@@ -1529,6 +1530,8 @@ export class YoutubeReader extends EventTarget {
         this._shadowPause = null;
         if (this._session?.source.trackKey !== session.source.trackKey) { view.search.value = ''; }
         this._session = session;
+        view.root.querySelector('[data-word-preview]')?.remove();
+        if (/^en(?:-|$)/i.test(session.source.language)) { view.searchBar.before(this._previewPanel(session)); }
         view.searchBar.hidden = view.list.hidden;
         this._rowInfo.clear();
         const source = this._sourceKey;
@@ -2053,6 +2056,43 @@ export class YoutubeReader extends EventTarget {
         for (const [id, row] of this._rows) { /** @type {HTMLElement} */ (row.querySelector('.r-star')).hidden = !this._recommended.has(id); }
         const old = this._view.words.querySelector('.r-recommend');
         if (old) { old.replaceWith(this._recommendations()); }
+    }
+
+    /**
+     * @param {SubtitleSession} session
+     * @returns {HTMLElement}
+     */
+    _previewPanel(session) {
+        const panel = document.createElement('details');
+        panel.className = 'scan-disable';
+        panel.dataset.wordPreview = '';
+        const heading = document.createElement('summary');
+        heading.textContent = '先看生词';
+        const body = document.createElement('div');
+        panel.append(heading, body);
+        panel.addEventListener('toggle', () => {
+            if (!panel.open) { return; }
+            body.textContent = '正在读取本地词表…';
+            void (async () => {
+                /** @type {Record<string, [number, number]>} */
+                const levels = await readResponseJson(await fetch(chrome.runtime.getURL('data/study/word-levels.json')));
+                const stored = await chrome.storage.local.get(WORD_MARKS_KEY);
+                if (!panel.isConnected || !panel.open || this._session !== session) { return; }
+                const marks = /** @type {{level?: string}|undefined} */ (stored[WORD_MARKS_KEY]);
+                const items = previewWords(session.cues, this._learningWords, levels, marks?.level, this._recommended);
+                body.textContent = items.length > 0 ? '按标色水平估计，最多 20 个。点词回听。' : '按当前水平，没有找到待预习的生词。';
+                for (const {word, cue} of items) {
+                    const button = this._button(word, () => {
+                        if (this._rowInfo.get(cue.id)?.isCurrent()) { this._playCaptionRange(session, cue.id, cue.id); }
+                    });
+                    const row = document.createElement('p');
+                    row.className = 'r-recommend-text';
+                    row.append(button, ' ', cue.text);
+                    body.append(row);
+                }
+            })().catch(() => { body.textContent = '本地词表读取失败，收起后可再试。'; });
+        });
+        return panel;
     }
 
     /** @returns {HTMLElement} */
