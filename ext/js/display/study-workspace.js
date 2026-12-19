@@ -101,6 +101,7 @@ export function prepareStudyWorkspace(display, {shell, dictionary, tabs, word}) 
     });
     cleanup.push(wordTabs.dispose);
     let state = preferences.get(wordTabs.key);
+    let readHostWidth = !state && !initialSizes.has(display);
     if (!state) {
         const size = {...(initialSizes.get(display) ?? {width: window.innerWidth, height: Math.max(250, window.innerHeight)}), collapsed: false};
         state = {main: {...size}, dictionary: {...size}, open: false, opened: false, view: 'main', queue: Promise.resolve()};
@@ -146,6 +147,13 @@ export function prepareStudyWorkspace(display, {shell, dictionary, tabs, word}) 
                     try {
                         const before = await display.invokeParentFrame('popupFactoryGetFrameSize', {id});
                         if (!active || !before.valid) { return; }
+                        // A newly injected iframe can still report zero inner width.
+                        // Use the outer width once, preserving subsequent user resizing.
+                        if (readHostWidth && !sizes.main.manual && !sizes.open) {
+                            readHostWidth = false;
+                            sizes.main.width = before.width || display.getOptions?.()?.general.popupWidth || sizes.main.width;
+                            sizes.dictionary.width = sizes.main.width;
+                        }
                         const mainWidth = sizes.main.collapsed ? 0 : sizes.main.width;
                         const sideWidth = sizes.open && !sizes.dictionary.collapsed ? sizes.dictionary.width : 0;
                         const width = Math.max(300, mainWidth + sideWidth + (mainWidth && sideWidth ? 12 : (sizes.open && !sideWidth ? 36 : 0)));

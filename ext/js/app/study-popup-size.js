@@ -22,15 +22,16 @@
  * @param {number} requestedHeight
  * @param {{left: number, top: number, right: number, bottom: number}} viewport
  * @param {boolean} below
+ * @param {number} [zoom] Effective CSS zoom of the frame in the host document.
  * @returns {{left: number, top: number, width: number, height: number}}
  */
-export function fitStudyPopup(rect, requestedWidth, requestedHeight, viewport, below) {
-    const width = Math.min(Math.max(0, requestedWidth), Math.max(0, viewport.right - viewport.left));
-    const height = Math.min(Math.max(0, requestedHeight), Math.max(0, viewport.bottom - viewport.top));
-    const anchorTop = below ? rect.top : rect.top + rect.height - height;
+export function fitStudyPopup(rect, requestedWidth, requestedHeight, viewport, below, zoom = 1) {
+    const width = Math.min(Math.max(0, requestedWidth), Math.max(0, (viewport.right - viewport.left) / zoom));
+    const height = Math.min(Math.max(0, requestedHeight), Math.max(0, (viewport.bottom - viewport.top) / zoom));
+    const anchorTop = below ? rect.top : rect.top + rect.height - height * zoom;
     return {
-        left: Math.max(viewport.left, Math.min(rect.left, viewport.right - width)),
-        top: Math.max(viewport.top, Math.min(anchorTop, viewport.bottom - height)),
+        left: Math.max(viewport.left, Math.min(rect.left, viewport.right - width * zoom)) / zoom,
+        top: Math.max(viewport.top, Math.min(anchorTop, viewport.bottom - height * zoom)) / zoom,
         width,
         height,
     };
