@@ -1727,6 +1727,10 @@ listedQuery :
             list.replaceChildren();
             const query = search.value.trim();
             const waiting = (canSearch || ['sources', 'recent-recall'].includes(category)) && (query !== listedQuery || category !== listedCategory);
+            const pending = document.querySelector('[data-library-category=pending]');
+            if (pending) {
+                pending.textContent = !loaded || listError ? '需处理 未知' : `需处理 ${Math.max(needsAttention, [...records.values()].filter((row) => matchesCategory(row, 'pending')).length)}`;
+            }
             if (category === 'sources') {
                 for (const button of [practiceButton, ...sentenceButtons, listenSource]) { button.hidden = true; }
                 if (activePractice) { closePractice(); }
@@ -1734,10 +1738,11 @@ listedQuery :
                 more.disabled = loading;
                 if (loading) { return; }
                 if (!listError && !waiting) { setStatus(`已显示 ${sourceShelf.length} / ${total} 个素材。`); }
-                if (waiting || listError || sourceShelf.length === 0) {
+                if (listError && (waiting || sourceShelf.length === 0)) { return; }
+                if (waiting || sourceShelf.length === 0) {
                     const empty = document.createElement('p');
                     empty.className = 'study-library-empty';
-                    empty.textContent = listError || (waiting ? '正在找素材…' : (query ? '没找到匹配的素材。可以换个词或标题试试。' : '还没有带来源的学习笔记。'));
+                    empty.textContent = waiting ? '正在找素材…' : (query ? '没找到匹配的素材。可以换个词或标题试试。' : '还没有带来源的学习笔记。');
                     list.append(empty);
                 } else {
                     list.append(...sourceShelf.map(renderSourceShelfItem));
@@ -1770,10 +1775,10 @@ listedQuery :
             if (rows.length + localRows.length === 0) {
                 const empty = document.createElement('p');
                 empty.className = 'study-library-empty';
-                if (category === 'favorites' && savedReadError) {
+                if (category === 'favorites' && savedReadError && savedReadError !== listError) {
                     empty.textContent = `本地收藏读取失败，不能确认是否为空：${savedReadError}`;
                 } else if (listError) {
-                    empty.textContent = `学习库未能核对，不能确认此分类为空：${listError}`;
+                    empty.textContent = '可到设置检查连接，然后刷新列表。';
                 } else if (waiting) {
                     empty.textContent = '正在学习库里找…';
                 } else if (loaded && category === 'source' && !query) {
@@ -1792,8 +1797,6 @@ listedQuery :
                 for (const record of rows) { list.append(makeCard(record)); }
                 for (const saved of localRows) { list.append(makeLocalFavoriteCard(saved)); }
             }
-            const pending = document.querySelector('[data-library-category=pending]');
-            if (pending) { pending.textContent = `需处理 ${Math.max(needsAttention, [...records.values()].filter((row) => matchesCategory(row, 'pending')).length)}`; }
             more.hidden = !practice.hidden || loading || waiting || offset >= total;
             more.disabled = loading;
             if (query && !listError) {

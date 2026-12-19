@@ -90,6 +90,40 @@ function makePageDom() {
 }
 
 describe('study library page', () => {
+    test('distinguishes an unavailable library from zero and preserves cached records and local favorites', async () => {
+        vi.resetModules();
+        makePageDom();
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}, storage: {local: {get: async () => ({})}}});
+        mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
+        const record = {id: 'a'.repeat(32), entry: {word: 'study', sentence: 'We study.'}, vaultSaved: true};
+        let error = '请重新加载扩展';
+        mocks.studyCall.mockImplementation(async (action) => {
+            if (action === 'saved') { return [{id: 'local', word: 'learn', sentence: 'We learn.', created: 1}]; }
+            if (action === 'libraryList') {
+                if (error) { throw new Error(error); }
+                return {items: [record], total: 1, needsAttention: 0};
+            }
+            if (action === 'libraryReconcile') { return record; }
+            return [];
+        });
+        await import('../ext/js/pages/study-library.js');
+        const pending = document.querySelector('[data-library-category=pending]');
+        const refresh = document.getElementById('study-library-refresh');
+        await vi.waitFor(() => expect(document.getElementById('study-library-status')?.textContent).toContain(error));
+        expect(document.body.textContent?.split(error)).toHaveLength(2);
+        expect(pending?.textContent).toBe('需处理 未知');
+        error = '';
+        refresh?.click();
+        await vi.waitFor(() => expect(pending?.textContent).toBe('需处理 0'));
+        error = '服务不可达';
+        refresh?.click();
+        await vi.waitFor(() => expect(document.getElementById('study-library-status')?.textContent).toContain(error));
+        expect(pending?.textContent).toBe('需处理 未知');
+        expect(document.getElementById('study-library-list')?.textContent).toContain('study');
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category=favorites]')).click();
+        await vi.waitFor(() => expect(document.getElementById('study-library-list')?.textContent).toContain('learn'));
+    });
+
     test('distinguishes missing Anki decks from a completed review', async () => {
         makePageDom();
         const {refreshToday} = await import('../ext/js/pages/study-library.js');
