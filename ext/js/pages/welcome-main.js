@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import {prepareStudySetup} from './common/study-setup.js';
 import {prepareBundledDictionary} from './common/bundled-dictionary.js';
 import {Application} from '../application.js';
 import {DocumentFocusController} from '../dom/document-focus-controller.js';
@@ -118,4 +119,5 @@ await Application.main(true, async (application) => {
 
     document.documentElement.dataset.loaded = 'true';
     void prepareBundledDictionary(settingsController);
+    prepareStudySetup(document.querySelector('.content-center > h1'));
 });

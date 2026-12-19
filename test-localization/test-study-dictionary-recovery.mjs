@@ -44,3 +44,12 @@ test('configuration or dictionary state changing during package I/O stops destru
   const f=await fixture(options);f.button.click();await flush();assert.equal(f.events.some(x=>x[0]==='delete'||x[0]==='import'),false);
  }
 });
+
+test('settings only imports the large dictionary after explicit selection', async () => {
+    const f = await fixture({summary: null});
+    assert.deepEqual(f.events, []);
+    assert.doesNotMatch(f.panel.textContent, /请勿关闭/);
+    f.button.click();
+    await flush();
+    assert.equal(f.events.filter(([action]) => action === 'import').length, 1);
+});

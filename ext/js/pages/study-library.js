@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import {prepareStudySetup} from './common/study-setup.js';
 import {enhanceStudyUi} from '../study/study-ui.js';
 import {Application} from '../application.js';
 import {Frontend} from '../app/frontend.js';
@@ -856,6 +857,7 @@ async function initializePage() {
             }
         } catch { /* Keep the browser-preferred fallback if profile options are unavailable. */ }
         const status = byId('study-library-status');
+        prepareStudySetup(document.querySelector('main > header'));
         const oldUpdates = document.getElementById('study-library-old-updates');
         const oldText = oldUpdates?.querySelector('textarea');
         const list = byId('study-library-list');
