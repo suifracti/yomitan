@@ -3,6 +3,7 @@ import {defineConfig} from '@playwright/test';
 
 export default defineConfig({
     testDir: '.',
+    testMatch: '**/*.pw.mjs',
     outputDir: '../../test-results/study',
     workers: 1,
     forbidOnly: true,
