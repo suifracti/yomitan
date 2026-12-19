@@ -29,6 +29,7 @@ import {TranslationQueue} from './translation-queue.js';
 import {studyCall} from './study-client.js';
 import {differingWords, markDictation} from './study-dictation.js';
 import {wordForms} from './word-marks.js';
+import {attachShadowRecording} from './shadow-recording.js';
 import {YoutubeOverlay, translationEngineSelect, shadowContinueSelect, syncControls} from './youtube-overlay.js';
 import {CaptionList, learningCaptions, ROOT_ID, SIDEBAR_STYLE as STYLE} from './caption-sidebar.js';
 import {youtubeStudyContext} from './youtube-study-context.js';
@@ -108,6 +109,8 @@ export class YoutubeReader extends EventTarget {
         this._shadowDone = '';
         /** @type {{id: string, plays: number, position: number, video: HTMLVideoElement}|null} */
         this._shadowPause = null;
+        /** @type {(() => void)|undefined} */
+        this._discardTake = void 0;
         /** @type {(()=>void)|null} */
         this._restoreReplay = null;
         /** @type {{panel: HTMLElement, listHidden: boolean, wordsHidden: boolean, replay: (slow: boolean) => void, cancel?: () => void}|null} */
@@ -328,6 +331,7 @@ export class YoutubeReader extends EventTarget {
             this._present(this._rawSession, true);
         }
         if (this._prefs.aiSegment && !previous.aiSegment) { void this._runSegmentation(); }
+        if (!this._prefs.shadow || this._prefs.shadowContinueSeconds) { this._discardTake?.(); }
         this._armShadow();
         if (!this._prefs.aiSegment) { ++this._segmentRun; }
         this._syncMenu();
@@ -558,6 +562,12 @@ export class YoutubeReader extends EventTarget {
         const plays = (this._shadowPause?.id === id ? this._shadowPause.plays : 0) + row.plays;
         this._shadowPause = {id, plays, position: video.currentTime, video};
         this._status('已暂停跟读，按空格继续，或按 R 再听一遍。', 'shadow');
+        this._discardTake?.();
+        const host = this._rows.get(id);
+        if (host && !this._prefs.shadowContinueSeconds) {
+            const current = () => this._session === session && this.shadowPausedId === id;
+            this._discardTake = attachShadowRecording(host, video, current, () => this._playCaptionRange(session, id, id));
+        }
         this._emit('shadow', {id, plays});
     }
 
@@ -802,6 +812,7 @@ export class YoutubeReader extends EventTarget {
         if (!this._session) { return; }
         const video = this._site.video();
         if (!video || video === this._video) { return; }
+        this._discardTake?.();
         this._endListening();
         this._stopLoop('');
         this._restoreReplay?.();
@@ -815,6 +826,7 @@ export class YoutubeReader extends EventTarget {
 
     /** */
     _reset() {
+        this._discardTake?.();
         this._endListening();
         this._libraryListening = null;
         this._restoreReplay?.();
@@ -1513,6 +1525,7 @@ export class YoutubeReader extends EventTarget {
      * @param {SubtitleSession} session
      */
     _render(session) {
+        this._discardTake?.();
         this._endListening();
         this._restoreReplay?.();
         this._stopLoop('');
