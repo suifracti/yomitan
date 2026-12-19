@@ -790,11 +790,12 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             const anki = /** @type {HTMLElement|null} */ (saveBar.querySelector('.study-anki-status'));
             const failed = anki?.getAttribute('data-delivery') === 'pending' || /失败|未完成|待|错误|异常|拒绝|重试|未确认/.test(note?.textContent || '');
             summary.dataset.state = failed ? 'pending' : 'normal';
-            const text = [note?.textContent, !anki?.hidden ? anki?.querySelector('span')?.textContent : ''].filter(Boolean).join(' · ');
+            const actionable = Boolean(note?.querySelector('a'));
+            const text = [actionable ? '' : note?.textContent, !anki?.hidden ? anki?.querySelector('span')?.textContent : ''].filter(Boolean).join(' · ');
             summary.textContent = text;
             summary.hidden = !text;
             // Keep actionable retries, open-note links and error messages visible.
-            if (note) { note.classList.add('sf-visually-covered'); }
+            if (note) { note.classList.toggle('sf-visually-covered', !actionable); }
         };
         for (const node of [saveBar.querySelector('.study-library-status'), saveBar.querySelector('.study-anki-status')]) {
             if (!node) { continue; }

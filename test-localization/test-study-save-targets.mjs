@@ -77,3 +77,10 @@ test('Anki enabled: remember still saves only a note and binds later additions w
  await h.service.sync.learned(entry,{meaning:'later meaning',translation:'later translation',notes:''});
  assert.equal((await h.service.sync.pending()).some(task=>task.id===id),true);
 });
+
+test('only a durable save intent reports queued delivery', async () => {
+    const h = setup();
+    h.setFail(true);
+    await assert.rejects(h.service.handle('rememberEntry', {entry}), /已排队.*补交/);
+    assert.equal(h.db.studyRememberSaveIntents.length, 1);
+});

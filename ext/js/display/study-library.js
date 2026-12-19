@@ -604,12 +604,34 @@ export function mountStudyLibrary(container, getEntry, isCurrent, media = {}) {
         retry.disabled = true;
         retryCurrent.disabled = true;
         submitCards.disabled = true;
-        void chrome.permissions.request({permissions: ['nativeMessaging']}).then(async (allowed) => {
-            if (!allowed) { throw new Error('尚未允许本机保存；普通查词仍可用。'); }
+        // A browser prompt may stay open indefinitely. Only race the permission,
+        // never a write. A late permission grant must not submit an abandoned save.
+        let granted = false;
+        const request = async () => {
+            /** @type {ReturnType<typeof setTimeout> | undefined} */
+            let timer;
+            try {
+                /** @type {Promise<boolean>} */
+                const expired = new Promise((resolve) => { timer = setTimeout(() => resolve(false), 3500); });
+                granted = await Promise.race([
+                    chrome.permissions.request({permissions: ['nativeMessaging']}),
+                    expired,
+                ]);
+            } finally { clearTimeout(timer); }
+            if (!granted) { throw new Error('尚未允许本机通信，请授权后重试。'); }
             await operation();
-        }).catch((error) => {
-            if (isCurrent()) {
-                status.textContent = error instanceof Error ? error.message : '暂未完成；可重试当前操作。';
+        };
+        void request().catch((error) => {
+            if (!isCurrent()) { return; }
+            const message = error instanceof Error ? error.message : '暂未完成；可重试当前操作。';
+            status.textContent = granted ? message : '尚未允许本机通信，请授权后重试。';
+            if (!granted || /本机|连接|保存目标|已排队/.test(message)) {
+                const link = d.createElement('a');
+                link.href = granted ? '/settings.html#advanced' : '/permissions.html';
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.textContent = granted ? '检查系统状态 ↗' : '管理权限 ↗';
+                status.append(' ', link);
             }
         })
             .finally(() => {
