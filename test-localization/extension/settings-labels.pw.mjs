@@ -3,6 +3,11 @@ import {expect, test} from './extension.mjs';
 
 test('mark tiers keep one caption and dictionary links are distinct', async ({installation}) => {
     const page = await installation.context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error' && message.text().includes('HierarchyRequestError')) { errors.push(message.text()); }
+    });
     await page.goto(installation.origin + 'settings.html#lookup');
     const tiers = page.locator('.word-mark-tiers label');
     await expect(tiers.getByRole('switch')).toHaveCount(4);
@@ -34,4 +39,5 @@ test('mark tiers keep one caption and dictionary links are distinct', async ({in
             })).toBe(true);
         }
     }
+    expect(errors).toEqual([]);
 });

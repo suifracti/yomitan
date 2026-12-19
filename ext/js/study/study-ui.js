@@ -155,7 +155,7 @@ export function switchRow(input) {
     const parent = input.closest('label');
     const text = document.createElement('span');
     text.textContent = input.dataset.label || input.getAttribute('aria-label') || '';
-    if (parent && !parent.classList.contains('toggle')) {
+    if (parent && input.parentElement === parent && !parent.classList.contains('toggle')) {
         // Move the original caption and its samples together. Removing nodes
         // while iterating the live child list would skip every other sibling.
         text.replaceChildren(...[...parent.childNodes].filter((node) => node !== input));
