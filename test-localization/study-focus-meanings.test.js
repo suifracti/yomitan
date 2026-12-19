@@ -55,3 +55,28 @@ test('long sentences keep all meanings in the reading bar and show cached, free 
     expect(native).not.toHaveBeenCalled();
     handlers.get('contentClear')();
 });
+
+test.each([[[]], [[{enabled: false}]], [[{enabled: true}]]])('empty lookup preserves saved text for %j', (dictionaries) => {
+    document.documentElement.removeAttribute('data-study-focus-ready');
+    document.body.innerHTML = readFileSync(`${import.meta.dirname}/fixtures/study-focus.html`, 'utf8').split('<script type="module">')[0];
+    document.querySelector('.study-reading-meaning').replaceChildren();
+    globalThis.ResizeObserver = class {observe() {} disconnect() {}};
+    vi.stubGlobal('chrome', {storage: {local: {get: async () => ({})}, onChanged: {addListener() {}, removeListener() {}}}});
+    const handlers = new Map();
+    const original = document.querySelector('.study-source p').textContent;
+    const state = {
+        sentence: {text: original}, savedRecordId: 'a'.repeat(32),
+        savedRecordEntry: {word: 'ability', meaning: '已存释义', notes: '我的笔记'},
+    };
+    prepareStudyFocus({
+        query: 'ability', dictionaryEntries: [], getOptions: () => ({dictionaries}),
+        history: {state}, on: (name, fn) => handlers.set(name, fn),
+    }, {call: async () => ({items: []})});
+    handlers.get('contentUpdateComplete')();
+    expect(document.querySelector('.sf-meaning').textContent).toBe('已存释义');
+    expect(document.querySelector('.sf-notes').textContent).toBe('我的笔记');
+    expect(document.querySelector('.study-source p').textContent).toBe(original);
+    expect(document.querySelectorAll('.sf-gloss-unavailable')).toHaveLength(1);
+    expect(document.querySelector('.sf-gloss-unavailable').textContent).toContain(dictionaries.some((d) => d.enabled) ? '词典没找到' : '没有启用');
+    handlers.get('contentClear')();
+});
