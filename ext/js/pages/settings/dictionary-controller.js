@@ -900,6 +900,12 @@ export class DictionaryController {
         this._dictionaries = null;
         const dictionaries = await this._settingsController.getDictionaryInfo();
         if (this._databaseStateToken !== token) { return; }
+        // Imports save enabled options before announcing the database change.
+        // Only reconcile against a fresh list, never the cache used for optionsChanged.
+        const full = await this._settingsController.getOptionsFull();
+        if (this._databaseStateToken !== token) { return; }
+        await DictionaryController.ensureDictionarySettings(this._settingsController, dictionaries, full, true, false);
+        if (this._databaseStateToken !== token) { return; }
         this._dictionaries = dictionaries;
 
         await this._updateEntries();
@@ -940,8 +946,6 @@ export class DictionaryController {
         for (const node of /** @type {NodeListOf<HTMLElement>} */ (this._noDictionariesInstalledWarnings)) {
             node.hidden = hasDictionary;
         }
-
-        await DictionaryController.ensureDictionarySettings(this._settingsController, dictionaries, void 0, true, false);
 
         const options = await this._settingsController.getOptions();
         this._updateDictionariesEnabledWarnings(options);
