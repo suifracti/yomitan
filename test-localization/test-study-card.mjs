@@ -246,7 +246,17 @@ test('root card survives automatic hide but explicit close works; nested legacy 
  const child=new Popup({},'nested',1,1,true);child._visible.defaultValue=true;child.hide(false);assert.equal(child.isVisibleSync(),false);
 });
 
-test('looking up inside the card reuses the original popup and labels dictionary context honestly',async()=>{
+test('looking up inside the card reuses the original popup and labels dictionary context honestly',async t=>{
+ const dom=new JSDOM('<body></body>');
+ t.after(()=>dom.window.close());
+ for(const key of ['document','Element','CustomEvent']){
+  const previous=Object.getOwnPropertyDescriptor(globalThis,key);
+  globalThis[key]=dom.window[key];
+  t.after(()=>{
+   if(previous)Object.defineProperty(globalThis,key,previous);
+   else delete globalThis[key];
+  });
+ }
  const {Frontend}=await import('../ext/js/app/frontend.js');
  const card={id:'original'};let created=0;
  const owner={_parentFrameId:1,_depth:1,_parentPopupId:'original',_childrenSupported:true,_pageType:'popup',_popupFactory:{getOrCreatePopup:async p=>{if(p.id==='original')return card;created++;return {};}}};
