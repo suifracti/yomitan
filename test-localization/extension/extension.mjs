@@ -81,8 +81,10 @@ export const test = base.extend({
             await expect(status).toContainText('已安装', {timeout: realPackage ? 600_000 : 45_000});
             const wiktionary = welcome.locator('.study-dictionary-status p').nth(1);
             await expect(wiktionary).toBeVisible();
+            let richStatus;
             if (realPackage && (await status.innerText()).includes('已启用')) {
-                await expect(wiktionary).toContainText('已启用', {timeout: 600_000});
+                await expect(wiktionary).toContainText(/已启用|本次错误/, {timeout: 600_000});
+                richStatus = await wiktionary.innerText();
             }
             if (native) {
                 const pong = await welcome.evaluate(() => chrome.runtime.sendNativeMessage(
@@ -91,7 +93,7 @@ export const test = base.extend({
                 expect(pong).toEqual({ok: true, pong: true});
                 expect(existsSync(join(root, 'bridge/started'))).toBe(true);
             }
-            await use({...first, root, welcome, restart: start});
+            await use({...first, root, welcome, richStatus, restart: start});
         } finally {
             await context?.close();
             rmSync(root, {recursive: true, force: true, maxRetries: 3});

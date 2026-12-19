@@ -13,6 +13,9 @@ for (const realPackage of [false, true]) {
                 expect(result.gloss).toContain(result.enabled ? '学习' : '暂无中文释义');
             }
             expect(second.enabled).toBe(first.enabled);
+            if (realPackage && first.enabled) {
+                expect(installation.richStatus).toContain('已启用');
+            }
             expect([first.enabled, second.enabled]).toEqual([true, true]);
         });
     });
