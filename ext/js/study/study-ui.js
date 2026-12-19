@@ -155,14 +155,10 @@ export function switchRow(input) {
     const parent = input.closest('label');
     const text = document.createElement('span');
     text.textContent = input.dataset.label || input.getAttribute('aria-label') || '';
-    if (parent && !parent.classList.contains('toggle')) {
-        text.textContent = [...parent.childNodes].filter((n) => n !== input).map((n) => n.textContent).join('')
-            .trim();
-        for (const n of parent.childNodes) {
-            if (n !== input) {
-                n.remove();
-            }
-        }
+    if (parent && input.parentElement === parent && !parent.classList.contains('toggle')) {
+        // Move the original caption and its samples together. Removing nodes
+        // while iterating the live child list would skip every other sibling.
+        text.replaceChildren(...[...parent.childNodes].filter((node) => node !== input));
     }
     input.before(row);
     const button = document.createElement('button');
