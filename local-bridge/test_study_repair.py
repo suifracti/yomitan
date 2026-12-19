@@ -6,6 +6,25 @@ import test_study_auto_sync as fixture
 
 
 class RepairTests(unittest.TestCase):
+    def test_restore_grouped_inflection_keeps_the_surface_and_record_id(self):
+        h = fixture.AutoSyncTests(); h.setUp()
+        self.addCleanup(h.tearDown)
+        entry = {'word': 'remembered', 'lemma': 'remember', 'groupByLemma': True,
+                 'sentence': 'I remembered him.', 'meaning': '记得', 'url': 'https://reading.test/'}
+        saved = h.library.handle({'action': 'librarySave', 'entry': entry, 'makeCard': False,
+                                  'targetId': h.library.active_id})
+        card = {'kind': 'context', 'front': '这里的 remembered 是什么意思？', 'back': '记得'}
+        result = h.library.handle({'action': 'libraryCardsAdd', 'id': saved['id'], 'cards': [card]})
+        self.assertEqual(result['ankiState'], 'synced')
+        lib = h.library.locate(saved['id'])
+        path = lib.path(saved['id'])
+        path.unlink()
+        h.library.handle({'action': 'libraryAutoSync'})
+        h.library.handle({'action': 'libraryOrphan', 'noteId': result['cards'][0]['noteId'], 'choice': 'restore'})
+        restored = lib.read(saved['id'])[0]
+        self.assertEqual((restored['entry']['word'], restored['entry']['lemma']), ('remembered', 'remember'))
+        self.assertEqual(lib.path(saved['id']), path)
+
     def test_recover_the_two_saved_senses_of_the_same_word_in_one_sentence(self):
         h = fixture.AutoSyncTests(); h.setUp()
         self.addCleanup(h.tearDown)

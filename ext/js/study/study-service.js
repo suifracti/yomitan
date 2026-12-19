@@ -791,6 +791,7 @@ export class StudyService {
                 const update = {...entry};
                 delete update.recordId;
                 delete update.language;
+                delete update.groupByLemma; // Routing applies only when creating a new record.
                 if (baseEntry?.recordId === existingId) {
                     for (const key of /** @type {(keyof import('study').LibraryEntry)[]} */ (Object.keys(update))) {
                         const before = baseEntry[key] ?? '';

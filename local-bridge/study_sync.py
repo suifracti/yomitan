@@ -216,6 +216,8 @@ def source_field(lib, record, values, previous=None):
         markers = {'word': entry['word'], 'target': lib.target_id, 'record': record['id']}
         if entry.get('sense'):
             markers.update(sense=entry['sense']['key'], gloss=entry['sense']['gloss'], lemma=entry.get('lemma'))
+        elif entry.get('groupByLemma'):
+            markers['lemma'] = entry['lemma']
         for key, value in markers.items():
             if value and (previous is None or previous.get(key)):
                 attrs += f' data-study-{key}="{html.escape(value, quote=True)}"'
@@ -700,11 +702,15 @@ def orphan_record(library, note, supplied_word=''):
     origin = note_origin(raw)
     if origin.get('sense') and origin['sense'] != 'new':
         entry['sense'] = {'key': origin['sense'], 'gloss': origin.get('gloss', '')}
-        if origin.get('lemma'): entry['lemma'] = origin['lemma']
+    if origin.get('lemma'): entry['lemma'] = origin['lemma']
     group = re.fullmatch(r'(.+)--w([a-f0-9]{32})\.md', pathlib.PurePosixPath(origin.get('file', '')).name)
     tags = note.get('tags', [])
     marked_word = origin.get('word', '')
-    if marked_word and (not group or word_group_id('en', marked_word) == group[2]):
+    grouped_lemma = (group and entry.get('lemma') and word_group_id('en', entry['lemma']) == group[2]
+                     and origin.get('record') == entry_id({**entry, 'word': marked_word}))
+    if grouped_lemma and marked_word and word_group_id('en', marked_word) != group[2]:
+        entry['groupByLemma'] = True
+    if marked_word and (not group or word_group_id('en', marked_word) == group[2] or grouped_lemma):
         entry['word'] = marked_word
     else:
         # A question or an answer alone isn't a word. Only trust a match to this note's identity.

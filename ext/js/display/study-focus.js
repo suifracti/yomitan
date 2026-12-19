@@ -20,7 +20,7 @@ import {timedUrl} from '../study/media-key.js';
 import {studyCall} from '../study/study-client.js';
 import {prepareStudyWorkspace} from './study-workspace.js';
 import {updateStudySourcePreview, prepareParallelSentence} from './study-translation.js';
-import {explainWordForm, findFormExample} from './study-word-forms.js';
+import {dictionaryFormLemma, explainWordForm, findFormExample} from './study-word-forms.js';
 import {chromeTranslate} from '../study/free-translators.js';
 import {readSubtitlePrefs} from '../study/subtitle-prefs.js';
 import {WORD_STATUS_KEY, createResumeUrl, createSourceLibraryUrl, createWordLibraryUrl, librarySource, savedStudyLanguage, savedStudyRecordId} from '../study/study-data.js';
@@ -102,7 +102,8 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
         const dictionarySource = sentenceState?.sourceKind === 'dictionary' || sourceLabel.includes('来自词典解释') || sourceLabel.includes('暂无完整原句');
         const hasSentence = !dictionarySource && original.trim().toLowerCase() !== word.trim().toLowerCase();
         const dictionaryEntry = display.dictionaryEntries?.[0];
-        const lemma = savedEntry?.lemma || (dictionaryEntry?.type === 'term' ? cleanText(dictionaryEntry.headwords?.[0]?.term) : '');
+        const term = dictionaryEntry?.type === 'term' ? cleanText(dictionaryEntry.headwords?.[0]?.term) : '';
+        const lemma = savedEntry?.lemma || (language === 'en' ? dictionaryFormLemma(entry, word, term) : term);
         const owner = {word, language, sentence: original, ...(lemma ? {lemma} : {})};
         if (validId(savedRecordId)) { context.dataset.studyRecordId = savedRecordId; }
         const current = () => token === revision && shell.isConnected;
