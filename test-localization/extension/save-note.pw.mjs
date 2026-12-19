@@ -50,16 +50,22 @@ test.describe('S3 article to notes and cards', () => {
         const library = await context.newPage();
         await library.goto(origin + 'study-library.html');
         await expect(library.locator('#study-library-list')).toContainText('Every morning I study a new language.');
-        await card.page().bringToFront();
-        await card.locator('[data-study-add-card]').click();
-        await expect(card.locator('[data-study-add-card]')).toHaveText('收起制卡');
-        await card.locator('[data-study-card-choice=meaning]').click();
-        await card.locator('[data-study-cards-submit]').click();
+        // The transient article popup may be dismissed when the library tab takes focus.
+        // Continue from the saved record, including its original sentence and record ID.
+        const opened = context.waitForEvent('page');
+        await library.locator('#study-library-list .study-library-primary-action').click();
+        const saved = await opened;
+        await expect(saved.locator('.study-source p').first()).toContainText('Every morning I study a new language.');
+        expect(anki.notes).toHaveLength(0);
+        await saved.locator('[data-study-add-card]').click();
+        await expect(saved.locator('[data-study-add-card]')).toHaveText('收起制卡');
+        await saved.locator('[data-study-card-choice=meaning]').click();
+        await saved.locator('[data-study-cards-submit]').click();
         await expect.poll(() => anki.notes.length, {timeout: 5000}).toBe(1);
         expect(anki.notes[0]).toMatchObject({deckName: 'Study::Meaning', modelName: 'Study'});
         expect(anki.notes[0].tags).toContain('study_kind::meaning');
         expect(anki.notes[0].fields.Definition).toContain('学习');
-        await expect(card.locator('.study-card-add')).toBeHidden();
+        await expect(saved.locator('.study-card-add')).toBeHidden();
         expect(readdirSync(notes, {recursive: true}).filter((name) => name.endsWith('.md'))).toEqual(markdown);
     });
 });
