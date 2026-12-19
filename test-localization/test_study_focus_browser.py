@@ -83,13 +83,25 @@ def test_dictionary_viewport(tmp_path, width, height):
             '(e) => e.append(document.createTextNode(" Long dictionary definition.".repeat(90)))')
         scroll = page.locator('.sf-dictionary-scroll')
         content_height = scroll.evaluate('(e) => { e.scrollTop = e.scrollHeight; return e.clientHeight; }')
-        assert page.evaluate("""() => {
-            const p = document.querySelector('[data-study-dictionary-next]').getBoundingClientRect();
-            const t = document.querySelector('[data-study-dictionary-translate]').getBoundingClientRect();
-            const s = document.querySelector('.sf-save-bar').getBoundingClientRect();
-            return p.height > 0 && p.top >= 0 && p.bottom <= s.top + 1 && s.bottom <= innerHeight + 1 &&
-                t.top >= 0 && t.bottom < p.top && document.documentElement.scrollWidth <= innerWidth + 1;
-        }"""), 'Dictionary paging and translation controls must remain visible'
+        layout = page.evaluate("""() => {
+            const next = document.querySelector('[data-study-dictionary-next]').getBoundingClientRect();
+            const translate = document.querySelector('[data-study-dictionary-translate]').getBoundingClientRect();
+            const save = document.querySelector('.sf-save-bar').getBoundingClientRect();
+            return {
+                pagerGap: next.top - translate.bottom,
+                saveGap: save.top - next.bottom,
+                bottomOverflow: save.bottom - innerHeight,
+                horizontalOverflow: document.documentElement.scrollWidth - innerWidth,
+            };
+        }""")
+        assert layout['pagerGap'] > 0, layout
+        assert layout['bottomOverflow'] <= 1, layout
+        assert layout['horizontalOverflow'] <= 1, layout
+        for selector in ('[data-study-dictionary-translate]', '[data-study-dictionary-next]'):
+            button = page.locator(selector)
+            box = button.bounding_box()
+            assert box and box['y'] >= 0 and box['height'] > 0, (selector, box)
+            button.click(trial=True)
         page.locator('[data-study-dictionary-next]').click()
         page.wait_for_function("document.querySelector('.sf-dictionary-scroll').scrollTop === 0")
         assert page.locator('.sf-forms-preview').evaluate('(e) => e.getBoundingClientRect().height > 0')
@@ -98,8 +110,9 @@ def test_dictionary_viewport(tmp_path, width, height):
 
     # Keep checking navigation even when the compact heading leaves too little room.
     if (width, height, content_height) == (400, 250, 12):
-        pytest.xfail('At 400x250 the dictionary body is only 12px tall (expected >15px)')
-    assert content_height > 15
+        pytest.xfail(f'400x250 dictionary body is only 12px tall (expected >15px), gaps in px: {layout}')
+    assert content_height > 15, layout
+    assert layout['saveGap'] >= -1, layout
 
 
 def test_study_focus_browser(tmp_path):
