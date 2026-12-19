@@ -17,7 +17,7 @@
  */
 
 import {CARD_CATALOG} from '../study/card-catalog.js';
-import {readResponseJson} from '../core/json.js';
+import {readStudyHealth} from './common/study-setup.js';
 import {studyCall} from '../study/study-client.js';
 import {DEFAULTS, SETTINGS_KEY, studyConfig} from '../study/study-data.js';
 
@@ -497,12 +497,7 @@ export function prepareSystemStatus(root) {
         const allowed = /** @type {boolean} */ (await new Promise((resolve) => { chrome.extension.isAllowedFileSchemeAccess(resolve); }));
         show('file', allowed === true);
         try {
-            const [health, expected] = await Promise.all([
-                studyCall('bridgeHealth'),
-                fetch(chrome.runtime.getURL('js/study/bridge-manifest.json')).then(readResponseJson),
-            ]);
-            const value = /** @type {{files: Record<string, string>, anki: {ok: boolean}, vault: {ok: boolean, message?: string}, appleTranslate: boolean, errors: {action: string, message: string}[]}} */ (health);
-            const same = Object.entries(/** @type {Record<string, string>} */ (expected)).every(([name, hash]) => value.files[name] === hash);
+            const {value, same} = await readStudyHealth();
             show('bridge', same);
             show('anki', value.anki.ok);
             show('vault', value.vault.ok, value.vault.message);

@@ -43,7 +43,7 @@ export async function prepareStudyRichDictionary(controller) {
         const savedError = (await chrome.storage.local.get(errorKey))[errorKey];
         const incomplete = installed?.importSuccess === false;
         button.textContent = incomplete ? '修复并重新导入 Wiktionary' : '启用 Wiktionary 英英详解与例句';
-        status.textContent = installed ? (incomplete ? 'Wiktionary 上次导入未完成。点击修复，确认后只重建这份不完整的词典。' : `Wiktionary 英英详解已安装，${enabled ? '已启用' : '未启用'}。速览保留中文；完整释义与例句在“词典”页。`) : '随包 Wiktionary 压缩包 103 MiB，内容约 1 GiB，索引还需额外空间。首次导入可能数分钟，请勿关闭或刷新本页。';
+        status.textContent = installed ? (incomplete ? 'Wiktionary 上次导入未完成。点击修复，确认后只重建这份不完整的词典。' : `Wiktionary 英英详解已安装，${enabled ? '已启用' : '未启用'}。速览保留中文；完整释义与例句在“词典”页。`) : '随包 Wiktionary 压缩包 103 MiB，内容约 1 GiB，索引还需额外空间。导入需要几分钟，普通查词无需此包。';
         if (incomplete && typeof savedError === 'string' && savedError) { status.textContent += ` 上次错误：${savedError}`; }
         button.hidden = Boolean(installed && !incomplete && enabled);
         return installed;
@@ -71,7 +71,10 @@ export async function prepareStudyRichDictionary(controller) {
         const prevention = controller.preventPageExit();
         try {
             await navigator.locks.request('study-wiktionary-import', {ifAvailable: true}, async (lock) => {
-                if (!lock) { throw new Error('另一个页面正在导入，请等待。'); }
+                if (!lock) {
+                    status.textContent = '另一页正在导入 Wiktionary，完成后请刷新状态。';
+                    return;
+                }
                 let summary = await refresh();
                 const repair = summary?.importSuccess === false;
                 if (summary && repair) {
@@ -129,5 +132,5 @@ export async function prepareStudyRichDictionary(controller) {
     const marked = (await chrome.storage.local.get(marker))[marker];
     // Single owned profile only, one time. Existing disabled/deleted user choices are not re-enabled.
     const ownsProfile = full.profiles.length === 1 && name === '英语学习' && full.profiles[index].options.dictionaries.some((d) => d.name === 'ECDICT 英语学习词典' && d.enabled);
-    if (!marked && !installed && ownsProfile) { await run(); }
+    if (document.location?.pathname === '/welcome.html' && !marked && !installed && ownsProfile) { await run(); }
 }
