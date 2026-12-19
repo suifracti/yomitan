@@ -859,6 +859,7 @@ async function initializePage() {
         const oldUpdates = document.getElementById('study-library-old-updates');
         const oldText = oldUpdates?.querySelector('textarea');
         const list = byId('study-library-list');
+        const resumePanel = document.getElementById('study-library-resume');
         const search = /** @type {HTMLInputElement} */ (document.getElementById('study-library-search'));
         const searchLabel = search.labels?.[0];
         const more = /** @type {HTMLButtonElement} */ (document.getElementById('study-library-more'));
@@ -1725,6 +1726,10 @@ listedQuery :
         function render() {
             clearSavedAudio();
             list.replaceChildren();
+            if (resumePanel) {
+                resumePanel.hidden = true;
+                resumePanel.replaceChildren();
+            }
             const query = search.value.trim();
             const waiting = (canSearch || ['sources', 'recent-recall'].includes(category)) && (query !== listedQuery || category !== listedCategory);
             if (category === 'sources') {
@@ -1747,6 +1752,29 @@ listedQuery :
             practiceButton.hidden = waiting || Boolean(listError) || !['all', 'word'].includes(category) || practicePair.length !== 2;
             if (activePractice !== practiceButton) { practiceButton.textContent = practiceLabel(); }
             const rows = waiting ? [] : [...records.values()].filter((record) => matchesCategory(record, category) && (canSearch || matchesSearch(record, query)));
+            // The unfiltered library is ordered by creation time. Never infer
+            // activity from a sync timestamp or retain another copy of a URL.
+            if (resumePanel && category === 'all' && !query && !listError && !loading && !waiting) {
+                const last = rows.find((record) => matchesCategory(record, 'saved') && record.entry?.sentence);
+                if (last) {
+                    const {entry} = last;
+                    const source = createSourceLine(entry, entry.title || '', last.articleHref);
+                    const card = document.createElement('a');
+                    card.textContent = '打开原句词卡 ↗';
+                    card.href = createResumeUrl(last, chrome.runtime.getURL('/search.html'));
+                    card.target = '_blank';
+                    card.rel = 'noopener noreferrer';
+                    const heading = document.createElement('strong');
+                    heading.textContent = '继续上次 · 最近保存的原句';
+                    const sentence = document.createElement('p');
+                    sentence.textContent = entry.sentence.length > 150 ? `${entry.sentence.slice(0, 150)}…` : entry.sentence;
+                    sentence.style.overflowWrap = 'anywhere';
+                    resumePanel.append(heading);
+                    if (source) { resumePanel.append(source); }
+                    resumePanel.append(sentence, card);
+                    resumePanel.hidden = false;
+                }
+            }
             sourceVideoId = category === 'source' && !loading && !listError ?
                 rows.find((row) => matchesCategory(row, 'saved') && videoListenUrl(row.entry))?.id ?? '' :
                 '';
