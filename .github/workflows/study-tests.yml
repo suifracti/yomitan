@@ -71,11 +71,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Install pytest
-        run: python -m pip install pytest
+      - name: Install test dependencies
+        run: |
+          python -m pip install pytest playwright==1.66.0
+          python -m playwright install --with-deps --only-shell chromium
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
       - name: Local bridge tests
         working-directory: local-bridge
         run: python -m pytest -q
-      - name: Bridge contract tests (browser-free)
+      - name: Bridge contracts and Chromium integration
         working-directory: test-localization
-        run: python -m pytest -q --ignore-glob='*_browser*' --ignore-glob='*card_render*'
+        run: python -m pytest -q

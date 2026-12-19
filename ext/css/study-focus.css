@@ -868,6 +868,15 @@
 
 .study-focus-active .sf-heading .sf-forms-preview { display: flex; flex-wrap: wrap; white-space: normal; overflow: visible; max-height: none; }
 
+@media (max-height: 350px) {
+    /* Keep short senses side by side so the dictionary still has room for a line. */
+    .study-focus-active .study-focus-shell[data-panel='1'] .sf-heading .sf-gloss-preview {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 12px;
+    }
+}
+
 .study-focus-active .sf-reading-gloss { position: sticky; top: 0; z-index: 8; padding: 7px 12px; border-bottom: 1px solid var(--sf-line); background: var(--sf-paper); font-size: 11px; line-height: 17px; }
 .sf-reading-gloss[hidden] { display: none !important; }
 .study-focus-active .sf-reading-gloss:not([hidden]) { display: flex; align-items: center; gap: 8px; }
