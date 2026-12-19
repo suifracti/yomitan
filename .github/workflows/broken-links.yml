@@ -9,6 +9,7 @@ on:
     paths:
       - "**.md"
       - "**.html"
+      - ".github/workflows/broken-links.yml"
   schedule:
     - cron: "0 9 * * 1"
 
@@ -25,4 +26,6 @@ jobs:
         with:
           fail: true
           jobSummary: false
-          args: --exclude-path 'node_modules' --root-dir '${{ github.workspace }}/ext' --verbose --no-progress './**/*.md' './**/*.html' './**/*.rst'
+          # This upstream CGI endpoint repeatedly times out on hosted runners.
+          # Keep checking the EDRDG home page, licence and other documentation.
+          args: --exclude '^http://www[.]edrdg[.]org/jmdictdb/cgi-bin/edhelp[.]py[?]' --exclude-path 'node_modules' --root-dir '${{ github.workspace }}/ext' --verbose --no-progress './**/*.md' './**/*.html' './**/*.rst'
