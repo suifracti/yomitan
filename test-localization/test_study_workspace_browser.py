@@ -1,14 +1,15 @@
 """Real workspace modules + local DOM/services; no profile, model or learning writes."""
-import asyncio, functools, http.server, json, os, pathlib, threading
+import asyncio, json, os, pathlib, tempfile
 from playwright.async_api import async_playwright
+
+from browser_server import extension_server
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = pathlib.Path(os.environ.get('WORKSPACE_UI_OUTPUT', '/tmp/yomitan-sidecar'))
-OUT.mkdir(parents=True, exist_ok=True)
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *_args): pass
-async def main(port):
+
+
+async def main(port, OUT):
     async with async_playwright() as p:
-        browser = await p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE', '/usr/bin/chromium'), headless=True)
+        browser = await p.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'), headless=True)
         page = await browser.new_page(viewport={'width':400,'height':250})
         errors=[]; page.on('pageerror', lambda error: errors.append(str(error)))
         limits={'width':1200,'height':900}
@@ -60,11 +61,11 @@ prepareStudyFocus(window.display,{call:window.mockCall});""")
         await page.wait_for_timeout(100)
         await check('default 250px popup can grow to its content before manual resizing', '()=>innerHeight>300')
         await check('short first page adapts height rather than keeping an empty bottom region', '()=>{const m=document.querySelector(".sf-main-card");return m.getBoundingClientRect().height<=600&&m.getBoundingClientRect().height>240;}')
-        await page.evaluate('window.oldSentence=document.querySelector(".sf-source-pane p").textContent;document.querySelector(".sf-source-pane p").textContent="A short source.";document.querySelector(".sf-answer").hidden=true')
+        await page.evaluate('window.oldSentence=document.querySelector(".sf-source-pane p").textContent;document.querySelector(".sf-source-pane p").textContent="A short source.";document.querySelector(".sf-answer").hidden=true;document.querySelector(".study-source-translation-row").hidden=true;document.querySelector(".study-more-actions").open=false')
         await page.wait_for_timeout(150)
         await check('short content shrinks the main surface automatically', '()=>document.querySelector(".sf-main-card").getBoundingClientRect().height<550')
         await page.screenshot(path=str(OUT/'compact-main.png'))
-        await page.evaluate('document.querySelector(".sf-source-pane p").textContent=window.oldSentence;document.querySelector(".sf-answer").hidden=false')
+        await page.evaluate('document.querySelector(".sf-source-pane p").textContent=window.oldSentence;document.querySelector(".sf-answer").hidden=false;document.querySelector(".study-source-translation-row").hidden=false')
         await page.locator('.study-followup').fill('Keep this unsent draft')
         if await page.locator('.sf-form-piece').count():
             await page.locator('.sf-form-piece').first.click()
@@ -83,9 +84,16 @@ prepareStudyFocus(window.display,{call:window.mockCall});""")
         await page.screenshot(path=str(OUT/'two-cards-dark.png'))
         await page.evaluate('delete document.documentElement.dataset.theme')
         await page.wait_for_timeout(300)
+        # Records include the original sentence and the card prompt. Check the
+        # measured content bounds rather than assuming a fixed font height.
         await page.get_by_role('tab',name='我的记录',exact=False).click()
         await page.wait_for_timeout(100)
-        await check('records contain only Obsidian and Anki presence destinations and shrink to content', '()=>{const m=document.querySelector(".sf-main-card"),r=document.querySelector(".sf-records");return m.getBoundingClientRect().height<500&&r.querySelectorAll(".sf-record-destination").length===2&&!r.querySelector(".sf-note-prose");}')
+        await check('records fit without unused space below the destinations', '''()=>{
+            const r=document.querySelector(".sf-records"), last=r.querySelector(".sf-record-destinations") || r.lastElementChild;
+            return r.clientHeight>0 && r.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom < 36 &&
+                document.querySelector(".sf-main-card").offsetHeight<=innerHeight;
+        }''')
+        await check('record summaries link to notes and Anki without exposing full prose', '()=>{const r=document.querySelector(".sf-records");return r.querySelector(".sf-record-note-sentence").textContent==="ability to fall asleep"&&r.querySelector(".sf-record-jump").textContent.includes("Anki")&&r.querySelectorAll(".sf-record-destination").length===2&&!r.querySelector(".sf-note-prose");}')
         await page.screenshot(path=str(OUT/'records-compact.png'))
         await page.get_by_role('tab',name='词义与原句',exact=True).click()
         await page.get_by_role('button',name='收起词典卡',exact=True).click()
@@ -167,7 +175,15 @@ prepareStudyFocus(window.display,{call:window.mockCall});""")
         (OUT/'results.json').write_text(json.dumps({'checks':checks,'requests':requests,'errors':errors},ensure_ascii=False,indent=2))
         print(json.dumps({'passed':len(checks),'errors':errors}),flush=True)
         await page.unroute_all(behavior='ignoreErrors');await page.close();await browser.close()
-with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT/'ext'))) as server:
-    threading.Thread(target=server.serve_forever,daemon=True).start()
-    asyncio.run(main(server.server_port))
-    server.shutdown()
+
+
+def test_study_workspace_browser(tmp_path):
+    OUT = pathlib.Path(os.getenv('WORKSPACE_UI_OUTPUT') or tmp_path)
+    OUT.mkdir(parents=True, exist_ok=True)
+    with extension_server() as port:
+        asyncio.run(main(port, OUT))
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        test_study_workspace_browser(pathlib.Path(tmp))
