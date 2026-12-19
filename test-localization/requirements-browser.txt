@@ -1,0 +1,9 @@
+# Run from test-localization in a virtual environment:
+#   python -m pip install -r requirements-browser.txt
+#   python -m playwright install --with-deps --only-shell chromium
+#   python -m pytest -v -rx test_*browser*.py test_*card_render*.py
+# Also install FFmpeg (ffmpeg with libvpx/libopus and ffprobe) and CJK fonts.
+# Playwright provides the driver. Tests load source files directly, without npm,
+# a packaged extension, a running Anki instance or a browser profile.
+pytest>=8
+playwright==1.66.0
