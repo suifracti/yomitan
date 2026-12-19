@@ -133,7 +133,7 @@ test('old unverified note updates stay readable and cannot merge into a confirme
     });
     await service.handle('libraryRead', {ids: [id], language: 'en'});
     await service.handle('generate', {...source, recordId: id, mode: 'translate', sentenceTranslation: '他们向他收费。'});
-    const pending = await service.handle('syncPending');
+    const pending = await /** @type {(action: 'syncPending') => Promise<unknown>} */ (service.handle)('syncPending');
     const updates = sent.filter((p) => /** @type {{action: string}} */ (p).action === 'libraryUpdate');
     expect(updates).toHaveLength(1);
     expect(updates[0]).toMatchObject({id,

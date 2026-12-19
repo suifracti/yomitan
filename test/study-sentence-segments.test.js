@@ -33,7 +33,7 @@ test('keeps a manually translated long sentence when subtitle preferences change
     vi.stubGlobal('chrome', {
         storage: {local: {get: async () => prefs},
             onChanged: {
-                addListener: (listener) => changes.addEventListener('prefs', () => listener({studySubtitlePrefs: {}}, 'local')),
+                addListener: (/** @type {(changes: object, area: string) => void} */ listener) => changes.addEventListener('prefs', () => listener({studySubtitlePrefs: {}}, 'local')),
                 removeListener: () => {},
             }},
     });
@@ -69,7 +69,7 @@ test('keeps a manually translated long sentence when subtitle preferences change
 test('does not send remaining lookup segments to the newly selected service', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {}});
     const prefs = {studyTranslationPrefs: {engine: 'google', autoTranslate: false}};
-    const local = {get: async () => ({...prefs}), set: async (value) => Object.assign(prefs, value)};
+    const local = {get: async () => ({...prefs}), set: async (/** @type {object} */ value) => /** @type {(target: object, source: object) => void} */ (Object.assign)(prefs, value)};
     const native = vi.fn(() => ({promise: Promise.resolve({ok: false}), cancel() {}}));
     const service = new StudyService(local, native);
     vi.stubGlobal('chrome', {storage: {local, onChanged: {addListener() {}, removeListener() {}}}});

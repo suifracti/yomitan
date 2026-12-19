@@ -46,13 +46,13 @@ test('merges restoring the ball with concurrent changes from another tab', async
     vi.stubGlobal('chrome', {
         runtime: {
             id: 'test',
-            getURL: (path) => `chrome-extension://test/${path}`,
+            getURL: (/** @type {string} */ path) => `chrome-extension://test/${path}`,
             sendMessage: send,
             onMessage: {addListener: (/** @type {Receive} */ listener) => { receive = listener; }},
         },
         storage: {
             local: {
-                get: async (keys) => {
+                get: async (/** @type {string|string[]} */ keys) => {
                     /** @type {string[]} */
                     const names = [];
                     if (typeof keys === 'string') { names.push(keys); }
@@ -68,7 +68,7 @@ test('merges restoring the ball with concurrent changes from another tab', async
                     }
                     return picked;
                 },
-                set: async (value) => {
+                set: async (/** @type {object} */ value) => {
                     if (first && 'studyPageTranslation' in value) {
                         first = false;
                         started.resolve();
@@ -84,7 +84,7 @@ test('merges restoring the ball with concurrent changes from another tab', async
         prepareStudyService();
         const {preparePageControls} = await import('../ext/js/study/page-translate.js');
         const link = /** @type {HTMLAnchorElement} */ (document.querySelector('#page-ball-restore'));
-        await preparePageControls(document, {url: 'https://example.test/article'});
+        await preparePageControls(document, /** @type {NonNullable<Parameters<typeof import('../ext/js/study/page-translate.js').preparePageControls>[1]>} */ ({url: 'https://example.test/article'}));
         expect(link.hidden).toBe(false);
         expect(link.textContent).toBe('恢复本站悬浮球');
         link.click();

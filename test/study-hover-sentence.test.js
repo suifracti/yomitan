@@ -31,17 +31,17 @@ test('Alt and the study card keep titles, initials, numbers, and closing quotes 
     const translate = vi.fn(async () => '我们一起学习！');
     const page = new PageTranslate({translate});
     try {
-        const source = document.querySelector('p');
+        const source = /** @type {HTMLParagraphElement} */ (document.querySelector('p'));
         document.caretRangeFromPoint = () => {
             const range = document.createRange();
-            range.setStart(source.firstChild, first.indexOf('units') + 1);
+            range.setStart(/** @type {Text} */ (source.firstChild), first.indexOf('units') + 1);
             return range;
         };
         page.bindSelection();
         source.dispatchEvent(new MouseEvent('pointermove', {bubbles: true, clientX: 50, clientY: 50}));
         for (const type of ['keydown', 'keyup']) { document.dispatchEvent(new KeyboardEvent(type, {key: 'Alt'})); }
         await vi.waitFor(() => expect(translate).toHaveBeenCalledWith(first, expect.any(Object)));
-        await vi.waitFor(() => expect(source.nextElementSibling.textContent).toContain('我们一起学习'));
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (source.nextElementSibling).textContent).toContain('我们一起学习'));
         for (const type of ['keydown', 'keyup']) { document.dispatchEvent(new KeyboardEvent(type, {key: 'Alt'})); }
         expect(source.nextElementSibling).toBeNull();
         expect(source.textContent).toBe(original);

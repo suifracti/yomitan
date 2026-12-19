@@ -22,7 +22,7 @@ test('dictionary reading opens all details and examples without extra-example fo
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<article><div class="entry-body"><section class="entry-body-section" data-section-type="definitions"><div class="definition-item"><details><summary>Grammar</summary>mortar (plural mortars)</details><ol data-sc-content="glosses"><li>A mixture.<details data-sc-content="details-entry-examples"><summary>Examples</summary><div data-sc-content="extra-info">First example.</div><div data-sc-content="extra-info" hidden>Second example.</div></details></li></ol><details><summary>Etymology</summary>From Latin.</details></div></section></div></article>'}});
     try {
         const {prepareStudyDictionary} = await import('../ext/js/display/study-dictionary.js');
-        const entry = document.querySelector('article');
+        const entry = /** @type {HTMLElement} */ (document.querySelector('article'));
         const dispose = prepareStudyDictionary(entry, 'mortar');
         expect([...entry.querySelectorAll('details')].every((node) => node.open)).toBe(true);
         expect(entry.querySelector('[data-sc-content=extra-info][hidden]')).toBeNull();

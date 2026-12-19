@@ -56,7 +56,7 @@ print(json.dumps(result))`], {encoding: 'utf8', maxBuffer: 5_000_000}));
     await db.prepare();
     try {
         const imported = await new DictionaryImporter(new DictionaryImporterMediaLoader(), () => {}).importDictionary(db, archive, {prefixWildcardsSupported: false, yomitanVersion: '26.10.8.0'});
-        expect(imported.errors).toEqual([]); expect(imported.result.title).toBe('wty-en-en');
+        expect(imported.errors).toEqual([]); expect(/** @type {import('dictionary-importer').Summary} */ (imported.result).title).toBe('wty-en-en');
         const words = await db.findTermsBulk(['tired', 'repeatedly'], new Set(['wty-en-en']), 'exact'); expect(words.length).toBeGreaterThan(1);
     } finally { await db.close(); }
 }, 60000);

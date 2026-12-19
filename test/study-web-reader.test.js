@@ -138,7 +138,8 @@ test('a track added during ordinary web startup loads without replacing an exist
         if (element === video) { return /** @type {CSSStyleDeclaration} */ ({visibility: 'visible', display: 'block', opacity: '1'}); }
         return style(element);
     });
-    const timer = vi.spyOn(window, 'setInterval').mockReturnValue(0);
+    const timer = vi.spyOn(/** @type {Window} */ (window), 'setInterval').mockReturnValue(0);
+    /** @type {import('core').DeferredPromiseDetails<void>} */
     const first = deferPromise();
     const site = new WebVideoSite();
     const load = vi.spyOn(site, 'load').mockImplementationOnce(async () => {
@@ -232,7 +233,12 @@ test('finds a caption by its saved translation and jumps using the same row', as
     document.querySelector('#study-yt-reader')?.remove();
     installReaderStorage({get: async () => ({}), set: async () => {}});
     const site = fakeSite(null);
-    const calls = vi.fn(async (/** @type {string} */ _action) => null);
+    const calls = vi.fn(
+        /**
+         * @param {string} _action
+         * @returns {Promise<null>}
+         */ async (_action) => null,
+    );
     const reader = new YoutubeReader({prefs: {merge: false, resume: false}, site: /** @type {never} */ (site), call: calls});
     try {
         reader.start();
@@ -283,7 +289,12 @@ test('finds a caption by its saved translation and jumps using the same row', as
 test('finds and replays a phrase split across connected captions without crossing speech pauses', async () => {
     document.querySelector('#study-yt-reader')?.remove();
     installReaderStorage({get: async () => ({}), set: async () => {}});
-    const calls = vi.fn(async (/** @type {string} */ _action) => null);
+    const calls = vi.fn(
+        /**
+         * @param {string} _action
+         * @returns {Promise<null>}
+         */ async (_action) => null,
+    );
     const reader = new YoutubeReader({prefs: {merge: false, resume: false}, site: /** @type {never} */ (fakeSite(null)), call: calls});
     try {
         reader.start();
@@ -342,14 +353,20 @@ test('regrouping retains finished translations only for exact rows of the same l
         ['The brain can change.', '大脑是可以改变的。'],
         ['Keep going.', '继续。'],
     ]);
-    const request = vi.fn(async (/** @type {string} */ action, /** @type {unknown} */ data) => {
-        if (action === 'subtitleSettings') { return {model: 'fixture', effort: 'low'}; }
-        if (action === 'subtitleTranslate') {
-            const {items} = /** @type {{items: {id: string, text: string}[]}} */ (data);
-            return {items: items.map(({id, text}) => ({id, translation: translated.get(text)}))};
-        }
-        return {items: []};
-    });
+    const request = vi.fn(
+        /**
+         * @param {string} action
+         * @param {unknown} [data]
+         * @returns {Promise<object>}
+         */ async (action, data) => {
+            if (action === 'subtitleSettings') { return {model: 'fixture', effort: 'low'}; }
+            if (action === 'subtitleTranslate') {
+                const {items} = /** @type {{items: {id: string, text: string}[]}} */ (data);
+                return {items: items.map(({id, text}) => ({id, translation: translated.get(text)}))};
+            }
+            return {items: []};
+        },
+    );
     const reader = new YoutubeReader({prefs: {merge: false, autoTranslate: false, engine: 'google', resume: false}, site: /** @type {never} */ (site), call: request});
     try {
         reader.start();
@@ -409,7 +426,7 @@ test('a free subtitle run keeps finished rows but cannot send its next batch to 
         expect(document.querySelector('#study-yt-reader .r-cue:last-child .r-translation')?.textContent).toContain('翻译服务刚换了');
 
         prefs.engine = 'google';
-        const retry = [...document.querySelectorAll('#study-yt-reader button')].find((button) => button.textContent === '重试失败');
+        const retry = /** @type {HTMLButtonElement} */ ([...document.querySelectorAll('#study-yt-reader button')].find((button) => button.textContent === '重试失败'));
         retry?.click();
         await vi.waitFor(() => expect(reader.session?.progress().translated).toBe(9));
         expect(free).toHaveBeenCalledTimes(2);

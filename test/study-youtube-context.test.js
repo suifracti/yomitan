@@ -17,6 +17,8 @@
 import {afterAll, expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 
+/** @typedef {NonNullable<ReturnType<import('../ext/js/study/youtube-study-context.js').YoutubeStudyContext['read']>>} CueContext */
+
 const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<p id="cue">We improve daily.\n</p><p id="fake">We improve daily.</p><video></video>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
 afterAll(() => env.teardown(global));
 const {YoutubeStudyContext} = await import('../ext/js/study/youtube-study-context.js');
@@ -24,29 +26,29 @@ const {YoutubeStudyContext} = await import('../ext/js/study/youtube-study-contex
 function setup() {
     const capture = vi.fn(async () => ({assets: [{kind: 'audio', mime: 'audio/webm', data: 'actual'}], warnings: []}));
     const context = new YoutubeStudyContext(capture);
-    const p = document.querySelector('#cue');
+    const p = /** @type {HTMLElement} */ (document.querySelector('#cue'));
     context.register(p, {text: 'We improve daily.', context: 'Neighbor.', start: 1.25, end: 3.5, url: location.href, translation: () => '我们每天进步。', video: () => document.querySelector('video'), isCurrent: () => true});
     const range = document.createRange();
-    range.setStart(p.firstChild, 3);
-    range.setEnd(p.firstChild, 10);
+    range.setStart(/** @type {Text} */ (p.firstChild), 3);
+    range.setEnd(/** @type {Text} */ (p.firstChild), 10);
     return {context, capture, range};
 }
 test('real private row supplies exact original sentence, time and translation without ASB authority', () => {
     const {context, range} = setup();
-    const result = context.read(range);
+    const result = /** @type {CueContext} */ (context.read(range));
     expect(result.sentence).toEqual({text: 'We improve daily.', offset: 3, adjacent: 'Neighbor.'});
     expect(result.videoTime).toBe(1.25);
     expect(result.mediaRange).toEqual({start: 1.25, end: 3.5});
     expect(result.translation).toBe('我们每天进步。');
     expect(result).not.toHaveProperty('studySubtitle');
-    range.selectNodeContents(document.querySelector('#fake'));
+    range.selectNodeContents(/** @type {HTMLElement} */ (document.querySelector('#fake')));
     expect(context.read(range)).toBe(null);
 });
 
 test('replay pauses on the media clock even before the next coarse timeupdate', () => {
     const {context, range} = setup();
     const video = /** @type {HTMLVideoElement} */ (document.querySelector('video'));
-    const source = context.read(range);
+    const source = /** @type {CueContext} */ (context.read(range));
     vi.useFakeTimers();
     const paused = vi.spyOn(video, 'paused', 'get').mockReturnValue(false);
     const play = vi.spyOn(video, 'play').mockResolvedValue();
@@ -75,7 +77,7 @@ test('replay pauses on the media clock even before the next coarse timeupdate', 
 });
 test('capture only uses the selected row range and reset invalidates old word-card tokens', async () => {
     const {context, capture, range} = setup();
-    const result = context.read(range);
+    const result = /** @type {CueContext} */ (context.read(range));
     await context.capture(result.token, 1.25, 2.25);
     expect(capture).toHaveBeenCalledTimes(1);
     await expect(context.capture(result.token, 2, 2)).rejects.toThrow();
@@ -89,13 +91,13 @@ test('existing Frontend popup path receives cue time and translation, not the AS
     const {TextSourceRange} = await import('../ext/js/dom/text-source-range.js');
     const {youtubeStudyContext} = await import('../ext/js/study/youtube-study-context.js');
     const {range} = setup();
-    const p = document.querySelector('#cue');
+    const p = /** @type {HTMLElement} */ (document.querySelector('#cue'));
     youtubeStudyContext.register(p, {text: 'We improve daily.', context: 'Neighbor.', start: 1.25, end: 3.5, url: location.href, translation: () => '我们每天进步。', video: () => document.querySelector('video'), isCurrent: () => true});
     const show = vi.fn();
     const view = {_pageType: 'web', _application: {tabId: 1, frameId: 0}, _textScanner: {}, _studyCardSources: new WeakMap(), _showPopupContent: show};
     // eslint-disable-next-line no-underscore-dangle
-    Frontend.prototype._showContent.call(view, TextSourceRange.create(range), false, [], 'terms', {text: 'old scanner text', offset: 0}, 'Fixture', {url: location.href}, 'light');
-    const state = /** @type {{state: import('display').HistoryState}} */ (show.mock.calls[0][2]).state;
+    Frontend.prototype._showContent.call(view, TextSourceRange.create(range), false, [], 'terms', {text: 'old scanner text', offset: 0}, 'Fixture', /** @type {import('settings').OptionsContext} */ ({url: location.href}), 'light');
+    const state = /** @type {{state: import('display').HistoryState & {sentence: import('display').HistoryStateSentence}}} */ (show.mock.calls[0][2]).state;
     expect(state.sentence.text).toBe('We improve daily.');
     expect(state.sentence.offset).toBe(3);
     expect(state.sentence).not.toHaveProperty('studySubtitle');
@@ -108,7 +110,7 @@ test('a selection cannot capture a different media source later loaded in the sa
     const {context, capture, range} = setup();
     const video = /** @type {HTMLVideoElement} */ (document.querySelector('video'));
     video.src = 'https://example.test/original.webm';
-    const source = context.read(range);
+    const source = /** @type {CueContext} */ (context.read(range));
     video.src = 'https://example.test/different.webm';
     try {
         await expect(context.capture(source.token, 1.25, 2.25)).rejects.toThrow(/视频.*改变/);
@@ -119,7 +121,7 @@ test('a selection cannot capture a different media source later loaded in the sa
 test('a selection cannot transfer capture to a replacement video element', async () => {
     const {context, capture, range} = setup();
     const video = /** @type {HTMLVideoElement} */ (document.querySelector('video'));
-    const source = context.read(range);
+    const source = /** @type {CueContext} */ (context.read(range));
     const replacement = document.createElement('video');
     video.replaceWith(replacement);
     try {

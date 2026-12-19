@@ -41,7 +41,7 @@ test('a failed term transaction never leaves an importSuccess=true descriptor', 
     try {
         const imported = await new DictionaryImporter(new DictionaryImporterMediaLoader()).importDictionary(db, await zip.generateAsync({type: 'arraybuffer'}), {prefixWildcardsSupported: false, yomitanVersion: '26.10.8.1'});
         expect(imported.errors[0].message).toContain('QuotaExceededError');
-        expect(imported.result.importSuccess).toBe(false);
+        expect(/** @type {import('dictionary-importer').Summary} */ (imported.result).importSuccess).toBe(false);
         expect((await db.getDictionaryInfo())[0].importSuccess).toBe(false);
     } finally {
         await db.close();

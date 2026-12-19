@@ -19,6 +19,8 @@ import {expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 import {installReaderStorage} from './mocks/study-reader-storage.js';
 
+/** @typedef {import('../ext/js/study/subtitle-session.js').SubtitleSession} SubtitleSession */
+
 test('lists all tracks, defaults to English, remembers another language and skips Chinese translation', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<div id="secondary-inner"></div>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
     /** @type {URL[]} */
@@ -46,15 +48,15 @@ test('lists all tracks, defaults to English, remembers another language and skip
         await reader._mount(0);
         await vi.waitFor(() => expect(reader.session?.source.language).toBe('en'));
         // eslint-disable-next-line no-underscore-dangle
-        expect(reader.session.source.language).toBe('en'); expect(reader._sources.length).toBe(3);
+        expect(/** @type {SubtitleSession} */ (reader.session).source.language).toBe('en'); expect(reader._sources.length).toBe(3);
         // eslint-disable-next-line no-underscore-dangle
-        await reader._load(0, reader._sources[0].id); expect(reader.session.source.language).toBe('fr');
+        await reader._load(0, reader._sources[0].id); expect(/** @type {SubtitleSession} */ (reader.session).source.language).toBe('fr');
         expect(requests[0].searchParams.get('pot')).toBe('player-proof');
         expect(requests[1].searchParams.get('pot')).toBe('player-proof');
         expect(requests[1].searchParams.get('signature')).toBe('player-signature');
-        expect(document.querySelector('.r-text').classList.contains('scan-disable')).toBe(true);
+        expect(/** @type {HTMLElement} */ (document.querySelector('.r-text')).classList.contains('scan-disable')).toBe(true);
         // eslint-disable-next-line no-underscore-dangle
-        await reader._load(0); expect(reader.session.source.language).toBe('fr');
+        await reader._load(0); expect(/** @type {SubtitleSession} */ (reader.session).source.language).toBe('fr');
         // eslint-disable-next-line no-underscore-dangle
         await reader._load(0, reader._sources[1].id);
         const translations = () => call.mock.calls.filter(([action]) => String(action).startsWith('subtitle')).length;
@@ -63,7 +65,7 @@ test('lists all tracks, defaults to English, remembers another language and skip
         await reader._translate(false, true);
         expect(translations()).toBe(before);
         // eslint-disable-next-line no-underscore-dangle
-        expect(reader._view.translate.hidden).toBe(true);
+        expect(/** @type {import('../ext/js/study/youtube-reader.js').ReaderView} */ (reader._view).translate.hidden).toBe(true);
     } finally {
         // eslint-disable-next-line no-underscore-dangle
         reader._reset();

@@ -26,7 +26,7 @@ setupStubs();
 test('the entire bundled WTY validates and formats without missing resources', async () => {
     const data = Buffer.concat(['part1', 'part2'].map((part) => readFileSync(new URL(`../ext/data/study/wty-en-en.${part}`, import.meta.url))));
     let written = 0,
-        descriptor;
+        /** @type {{importSuccess: boolean}|undefined} */ descriptor;
     const sink = {
         isPrepared: () => true,
         dictionaryExists: async () => false,
@@ -41,14 +41,14 @@ test('the entire bundled WTY validates and formats without missing resources', a
                 written += count;
             }
         },
-        bulkUpdate: async (/** @type {string} */ _store, /** @type {{data: unknown}[]} */ updates) => {
+        bulkUpdate: async (/** @type {string} */ _store, /** @type {{data: {importSuccess: boolean}}[]} */ updates) => {
             descriptor = updates[0].data;
         },
     };
     const importer = new DictionaryImporter(new DictionaryImporterMediaLoader());
-    const result = await importer.importDictionary(sink, data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), {prefixWildcardsSupported: false, yomitanVersion: '26.10.8.1'});
+    const result = await importer.importDictionary(/** @type {Parameters<DictionaryImporter['importDictionary']>[0]} */ (/** @type {unknown} */ (sink)), data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), {prefixWildcardsSupported: false, yomitanVersion: '26.10.8.1'});
     expect(result.errors).toEqual([]);
-    expect(result.result.importSuccess).toBe(true);
+    expect(/** @type {import('dictionary-importer').Summary} */ (result.result).importSuccess).toBe(true);
     expect(written).toBe(1649109);
-    expect(descriptor.importSuccess).toBe(true);
+    expect(/** @type {{importSuccess: boolean}} */ (descriptor).importSuccess).toBe(true);
 }, 300000);

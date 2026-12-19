@@ -27,9 +27,14 @@ test('selection translation saves a sentence only on click, while Alt toggles th
     history.replaceState(null, '', '/different#/reading');
     const currentUrl = location.href;
     let tabUrl = `${currentUrl}:~:text=sentences`;
-    const send = vi.fn((/** @type {{studyAction: string, data?: object}} */ message) => new Promise((resolve) => {
-        receive(message, {id: 'test', url: originalUrl, frameId: 0, tab: {url: tabUrl, title: 'Article two'}}, resolve);
-    }));
+    const send = vi.fn(
+        /**
+         * @param {{studyAction: string, data?: object}} message
+         * @returns {Promise<unknown>}
+         */ (message) => new Promise((resolve) => {
+            receive(message, {id: 'test', url: originalUrl, frameId: 0, tab: {url: tabUrl, title: 'Article two'}}, resolve);
+        }),
+    );
     vi.stubGlobal('chrome', {
         runtime: {id: 'test', sendMessage: send, onMessage: {addListener: (/** @type {Receive} */ listener) => { receive = listener; }}},
         storage: {local: {get: async () => ({studyTranslationPrefs: {engine: 'chrome'}}), set: async () => {}}},
@@ -43,25 +48,25 @@ test('selection translation saves a sentence only on click, while Alt toggles th
     const controller = new PageTranslate({translate});
     try {
         prepareStudyService();
-        Range.prototype.getBoundingClientRect = () => ({left: 10, right: 200, bottom: 20});
-        Range.prototype.getClientRects = () => [];
-        const original = document.querySelector('#source');
+        Range.prototype.getBoundingClientRect = () => /** @type {DOMRect} */ ({left: 10, right: 200, bottom: 20});
+        Range.prototype.getClientRects = () => /** @type {DOMRectList} */ (/** @type {ArrayLike<DOMRect>} */ ([]));
+        const original = /** @type {HTMLElement} */ (document.querySelector('#source'));
         const range = document.createRange();
         range.selectNodeContents(original);
-        window.getSelection().addRange(range);
+        /** @type {Selection} */ (window.getSelection()).addRange(range);
         controller.showSelection();
-        expect(controller.selectionUi.textContent).toBe('译');
-        const picked = original.firstChild;
+        expect(/** @type {HTMLElement} */ (controller.selectionUi).textContent).toBe('译');
+        const picked = /** @type {Text} */ (original.firstChild);
         picked.data = 'A new comment replaced the selection.';
-        controller.selectionUi.querySelector('button').click();
+        /** @type {HTMLButtonElement} */ (/** @type {HTMLElement} */ (controller.selectionUi).querySelector('button')).click();
         expect(original.nextElementSibling).toBeNull();
         expect(translate).not.toHaveBeenCalled();
         picked.data = 'We learn from real sentences.';
         controller.showSelection();
-        controller.selectionUi.querySelector('button').click();
+        /** @type {HTMLButtonElement} */ (/** @type {HTMLElement} */ (controller.selectionUi).querySelector('button')).click();
         await vi.waitFor(() => expect(original.nextElementSibling?.classList.contains('study-selection-translation')).toBe(true));
         expect(send.mock.calls.some(([m]) => m.studyAction === 'pageSentenceSave')).toBe(false);
-        const save = original.nextElementSibling.querySelector('button[title=记住这句]');
+        const save = /** @type {HTMLButtonElement} */ (/** @type {HTMLElement} */ (original.nextElementSibling).querySelector('button[title=记住这句]'));
         save.click();
         await vi.waitFor(() => expect(save.textContent).toBe('★'));
         expect(save.title).toContain('笔记已保存；扩展未更新本地记录');
@@ -72,8 +77,8 @@ test('selection translation saves a sentence only on click, while Alt toggles th
         expect(original.textContent).toBe('We learn from real sentences.');
         await controller.openSelection('learn from', document.createElement('div'), original);
         expect(document.querySelectorAll('.study-selection-translation')).toHaveLength(1);
-        expect(original.nextElementSibling.dataset.original).toBe('learn from');
-        const oldSave = original.nextElementSibling.querySelector('button[title=记住这句]');
+        expect(/** @type {HTMLElement} */ (original.nextElementSibling).dataset.original).toBe('learn from');
+        const oldSave = /** @type {HTMLButtonElement} */ (/** @type {HTMLElement} */ (original.nextElementSibling).querySelector('button[title=记住这句]'));
         history.replaceState(null, '', '/different#/later');
         tabUrl = location.href;
         const saveCalls = () => handle.mock.calls.filter(([action]) => action === 'librarySave').length;
@@ -84,7 +89,7 @@ test('selection translation saves a sentence only on click, while Alt toggles th
         await expect(send({studyAction: 'pageSentenceSave', data: {sentence: 'learn from', translation: '学习', source: currentUrl}})).resolves.toMatchObject({ok: false});
         expect(saveCalls()).toBe(1);
         controller.restore(original);
-        window.getSelection().removeAllRanges();
+        /** @type {Selection} */ (window.getSelection()).removeAllRanges();
         controller.showSelection();
         controller.bindSelection();
         document.caretRangeFromPoint = () => range;

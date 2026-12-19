@@ -38,7 +38,7 @@ describe('action popup navigation', () => {
         expect(page.querySelector('.enable-search')).not.toBeNull();
         expect(page.querySelector('#page-marks')).not.toBeNull();
         expect(page.querySelector('#page-video')).not.toBeNull();
-        expect([...page.querySelectorAll('footer a')].map((link) => [link.textContent.trim(), link.getAttribute('href')])).toEqual([
+        expect([...page.querySelectorAll('footer a')].map((link) => [(/** @type {string} */ (link.textContent)).trim(), link.getAttribute('href')])).toEqual([
             ['学习库', '/study-library.html'],
             ['设置', '/settings.html'],
             ['帮助', '/info.html'],

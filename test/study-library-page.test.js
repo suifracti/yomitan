@@ -26,12 +26,14 @@ import {mountStudyLibrary} from '../ext/js/display/study-library.js';
 import {mountStuckHint} from '../ext/js/display/study-stuck.js';
 import {WORD_STATUS_KEY} from '../ext/js/study/study-data.js';
 
+/** @typedef {(changes: Record<string, unknown>, area: string) => void} StorageListener */
+
 const mocks = vi.hoisted(() => ({
     studyCall: vi.fn(),
     applicationMain: vi.fn(),
     HotkeyHandler: vi.fn(() => ({prepare: vi.fn()})),
     PopupFactory: vi.fn(() => ({prepare: vi.fn()})),
-    Frontend: vi.fn(() => ({prepare: vi.fn()})),
+    Frontend: vi.fn(/** @type {(options: {hotkeyHandler: object}) => {prepare: ReturnType<typeof vi.fn>}} */ (() => ({prepare: vi.fn()}))),
     ThemeController: vi.fn(() => ({prepare: vi.fn(), updateTheme: vi.fn()})),
 }));
 
@@ -48,7 +50,7 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
-/** @returns {object} */
+/** @returns {{api: object, crossFrame: object}} */
 function makeApplication() {
     return {api: {viewNotes: vi.fn(), getEnvironmentInfo: vi.fn().mockResolvedValue({browser: 'chrome'}), optionsGetFull: vi.fn().mockResolvedValue({profiles: [{options: {general: {popupTheme: 'dark'}}}], profileCurrent: 0})}, crossFrame: {}};
 }
@@ -118,7 +120,7 @@ describe('study library page', () => {
         const savedWord = example('a', 'The stairs were steep.', '楼梯很陡。');
         const first = {...savedWord, entry: {...savedWord.entry, kind: void 0, word: 'steep'}, media: {audio: {name: 'stairs.webm'}}};
         const others = Array.from({length: 5}, (_, i) => example(String(i + 1), `Saved sentence ${i + 1}.`, `当时译文 ${i + 1}。`));
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}, storage: {local: {get: async () => ({})}}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}, storage: {local: {get: async () => ({})}}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         let oldBridge = false;
         mocks.studyCall.mockImplementation(async (action, payload) => {
@@ -147,8 +149,8 @@ describe('study library page', () => {
         expect(panel.textContent).toContain('你的理解这段楼梯坡度很大。');
         expect(panel.textContent).toContain('保存的译文楼梯很陡。');
         expect(panel.textContent).toContain('另一份译文 · 另一次阅读这段阶梯坡度很大。');
-        expect(panel.querySelector('[href*="studyRecordId"]')?.href).toContain(first.id);
-        expect(panel.querySelector('[href*=":~:text"]')?.href).toBe(first.articleHref);
+        expect(/** @type {HTMLAnchorElement|null} */ (panel.querySelector('[href*="studyRecordId"]'))?.href).toContain(first.id);
+        expect(/** @type {HTMLAnchorElement|null} */ (panel.querySelector('[href*=":~:text"]'))?.href).toBe(first.articleHref);
         press('这句再练一次');
         expect(panel.querySelector('button[aria-pressed=true]')?.textContent).toBe('取消重练这句');
         press('下一句');
@@ -196,7 +198,7 @@ describe('study library page', () => {
         expect(panel.textContent).toContain('保存的原句The stairs were steep.');
         expect(panel.textContent).toContain('这段阶梯坡度很大。');
         expect(panel.textContent).not.toContain('和原句用词不同');
-        expect(panel.querySelector('[href*="studyRecordId"]')?.href).toContain(first.id);
+        expect(/** @type {HTMLAnchorElement|null} */ (panel.querySelector('[href*="studyRecordId"]'))?.href).toContain(first.id);
         expect(panel.textContent).toContain('播放已存原声');
         expect(lists().at(-1)).toEqual(['libraryList', {...request, practice: 'translation'}]);
         expect(mocks.studyCall.mock.calls.every(([action]) => !['librarySave', 'libraryAudioRead', 'practiceCheck'].includes(String(action)))).toBe(true);
@@ -205,13 +207,13 @@ describe('study library page', () => {
     test('the lookup practice link opens an old sentence for the same word, not a search hit for a different word', async () => {
         vi.resetModules();
         vi.stubGlobal('chrome', {
-            runtime: {getURL: (name) => `chrome-extension://test${name}`},
+            runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`},
             storage: {local: {get: async () => ({[WORD_STATUS_KEY]: {version: 2, words: {charges: {s: 'learning', lemma: 'charge', senses: 1}}}})}},
         });
         const call = vi.fn();
         const popup = mountStuckHint({
             doc: document,
-            getEntry: () => ({word: 'charges', sentence: 'Private current sentence with charges.', url: 'https://private.example'}),
+            getEntry: () => /** @type {import('study').LibraryEntry} */ ({word: 'charges', sentence: 'Private current sentence with charges.', url: 'https://private.example'}),
             call,
             isCurrent: () => true,
             onChoice: vi.fn(),
@@ -278,7 +280,7 @@ describe('study library page', () => {
     test('compares two saved uses of one sense in the existing practice panel', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const previousUrl = location.href;
         const items = ['We run at sunrise.', 'She runs by the river.'].map((sentence, index) => ({
@@ -312,7 +314,7 @@ describe('study library page', () => {
             expect(panel.textContent).toContain('River journal');
             expect(panel.textContent).toContain('跑步');
             expect([...panel.querySelectorAll('.study-library-context')].map((line) => line.textContent)).toEqual(['她沿河跑步。']);
-            const links = [...panel.querySelectorAll('a')].filter((link) => link.textContent.includes('继续学习'));
+            const links = [...panel.querySelectorAll('a')].filter((link) => /** @type {string} */ (link.textContent).includes('继续学习'));
             expect(links.map((link) => new URL(link.href).searchParams.get('studyRecordId'))).toEqual(items.map(({id}) => id));
             start.click();
             expect(panel.hidden).toBe(true);
@@ -323,7 +325,7 @@ describe('study library page', () => {
     test('cloze reads saved audio only on demand and discards it after the learner moves on', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         const audio = deferPromise();
         const close = vi.fn().mockResolvedValue(void 0);
         const decodeAudioData = vi.fn();
@@ -368,7 +370,7 @@ describe('study library page', () => {
     test('recent recall mixes original audio, a blank, and a meaning review without losing the exact note', async () => {
         vi.resetModules();
         vi.stubGlobal('chrome', {
-            runtime: {getURL: (name) => `chrome-extension://test${name}`},
+            runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`},
             storage: {local: {get: async () => ({[WORD_STATUS_KEY]: {version: 2, words: {charge: {s: 'shaky', senses: 1}}}})}},
         });
         vi.stubGlobal('Blob', Blob);
@@ -405,7 +407,7 @@ describe('study library page', () => {
         const primary = Object.assign(document.createElement('div'), {className: 'study-translation-actions'});
         card.append(primary);
         document.body.replaceChildren(card);
-        const disposeCard = mountStudyLibrary(card, () => first, () => card.isConnected);
+        const disposeCard = mountStudyLibrary(card, () => /** @type {import('study').LibraryEntry} */ (first), () => card.isConnected);
         await vi.waitFor(() => expect(card.textContent).toContain('学过的意思'));
         const recall = /** @type {HTMLButtonElement} */ (card.querySelector('[data-stuck="recall"]'));
         recall.click();
@@ -496,7 +498,7 @@ describe('study library page', () => {
     test('dictates only matching recordings, then reveals the complete sentence and returns to its record', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         vi.stubGlobal('crypto', webcrypto);
         const startAudio = vi.fn();
         const decodeAudioData = vi.fn().mockResolvedValue({});
@@ -578,7 +580,7 @@ describe('study library page', () => {
     test('continues dictation beyond the first five recordings without prefetching or autoplay', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         const items = Array.from({length: 11}, (_, i) => ({
             id: (i + 1).toString(16).padStart(32, '0'),
             vaultSaved: true,
@@ -624,7 +626,7 @@ describe('study library page', () => {
     test('uses saved sentences for a short cloze and retries only answers that did not match', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const entries = [
             {word: 'built', lemma: 'build', sentence: 'We built a shelter.', sense: {gloss: '搭建（built）'}},
@@ -689,7 +691,7 @@ describe('study library page', () => {
     test('indexed cloze finds old sentences across pages and continues without moving the library list', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}, storage: {local: {get: async () => ({})}}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}, storage: {local: {get: async () => ({})}}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const row = (/** @type {number} */ id, /** @type {string} */ word, /** @type {string} */ sentence) => ({
             id: String(id).padStart(32, '0'), entry: {word, sentence, language: 'en'}, vaultSaved: true,
@@ -733,7 +735,7 @@ describe('study library page', () => {
         const url = 'https://reading.example/story?id=41#chapter';
         const previousUrl = location.href;
         history.replaceState(null, '', `?source=${encodeURIComponent(url)}`);
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const unfit = Array.from({length: 10}, (_, i) => ({
             id: String(i).padStart(32, '0'),
@@ -772,13 +774,13 @@ describe('study library page', () => {
         const previousUrl = location.href;
         const url = 'https://reading.example/story?id=31#chapter';
         history.replaceState(null, '', `?source=${encodeURIComponent(url)}`);
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         mocks.studyCall.mockResolvedValue({items: [], total: 0, canSearch: true});
         try {
             await import('../ext/js/pages/study-library.js');
-            await vi.waitFor(() => expect(document.querySelector('#study-library-list').textContent).toContain('还没有在这页记过的原句'));
-            expect(document.querySelector('[data-library-category="source"]').getAttribute('aria-pressed')).toBe('true');
+            await vi.waitFor(() => expect(/** @type {HTMLElement} */ (document.querySelector('#study-library-list')).textContent).toContain('还没有在这页记过的原句'));
+            expect(/** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="source"]')).getAttribute('aria-pressed')).toBe('true');
             expect(mocks.studyCall.mock.calls).toEqual([['libraryList', {language: 'en', url, title: '', scope: 'source', offset: 0}]]);
         } finally {
             history.replaceState(null, '', previousUrl);
@@ -791,7 +793,7 @@ describe('study library page', () => {
         const previousUrl = location.href;
         const url = 'file:///examples/folder-a/lesson%20one.mp4#study-duration=120';
         history.replaceState(null, '', `?source=${encodeURIComponent(url)}&practice=dictation`);
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const row = {id: 'a'.repeat(32), vaultSaved: true, entry: {word: 'shelter', sentence: 'We built a shelter.', translation: '我们搭了个庇护所。', url, videoTime: 12}, media: {audio: {name: 'own-clip.webm'}}};
         mocks.studyCall.mockImplementation(async (_action, value) => (value?.scope === 'sources' ?
@@ -805,14 +807,14 @@ describe('study library page', () => {
             const anchors = [...(source?.querySelectorAll('a') ?? [])];
             expect(anchors.map((a) => a.textContent)).toEqual(['同来源原句 ↗']);
             expect(new URL(anchors[0].href).searchParams.get('source')).toBe(url);
-            await vi.waitFor(() => expect(document.querySelector('#study-library-practice').textContent).toContain('练原声听写 · 1 / 1'));
-            expect(document.querySelector('[data-library-category="source"]').getAttribute('aria-pressed')).toBe('true');
+            await vi.waitFor(() => expect(/** @type {HTMLElement} */ (document.querySelector('#study-library-practice')).textContent).toContain('练原声听写 · 1 / 1'));
+            expect(/** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="source"]')).getAttribute('aria-pressed')).toBe('true');
             expect(/** @type {HTMLButtonElement} */ (document.querySelector('#study-library-listen-source')).hidden).toBe(true);
             const params = {language: 'en', url, title: '', scope: 'source'};
             expect(mocks.studyCall.mock.calls).toEqual([
                 ['libraryList', {...params, offset: 0}], ['libraryList', {...params, practice: 'dictation'}],
             ]);
-            document.querySelector('[data-library-category="sources"]').click();
+            /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="sources"]')).click();
             await vi.waitFor(() => expect(document.querySelector('#study-library-list [data-material] h2')?.textContent).toBe('lesson one.mp4'));
             const shelf = document.querySelector('#study-library-list [data-material]');
             expect(shelf?.textContent).toContain('/examples/folder-a/lesson one.mp4 · 1 条记录 · 1 条有原声 · 1 条卡点 · 1 句有译文');
@@ -862,7 +864,7 @@ describe('study library page', () => {
         const previousUrl = location.href;
         const url = 'https://reading.example/article?chapter=2';
         history.replaceState(null, '', `?source=${encodeURIComponent(url)}&practice=recall`);
-        vi.stubGlobal('chrome', {runtime: {getURL: (name) => `chrome-extension://test${name}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const items = Array.from({length: 7}, (_, i) => ({
             id: String(i).padStart(32, '0'),
@@ -905,7 +907,7 @@ describe('study library page', () => {
     test('drops outdated list work but keeps the pending filter selected during loading', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const pending = {id: 'a'.repeat(32),
             entry: {word: 'brick', sentence: 'A brick wall.', url: '', title: ''},
@@ -929,22 +931,22 @@ describe('study library page', () => {
         });
         await import('../ext/js/pages/study-library.js');
         await vi.waitFor(() => expect(mocks.studyCall).toHaveBeenCalledWith('libraryList', expect.objectContaining({scope: 'all'})));
-        document.querySelector('[data-library-category="favorites"]').click();
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="favorites"]')).click();
         release();
         await vi.waitFor(() => expect(syncs).toBe(2));
-        document.querySelector('[data-library-category="pending"]').click();
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="pending"]')).click();
         releaseSync();
         await vi.waitFor(() => expect(mocks.studyCall).toHaveBeenCalledWith('libraryList', expect.objectContaining({scope: 'pending'})));
         await vi.waitFor(() => expect(document.querySelector('[data-record-id] h2')?.textContent).toBe('brick'));
         expect(mocks.studyCall.mock.calls.filter(([action]) => action === 'libraryList')).toHaveLength(2);
-        expect(document.querySelector('[data-library-category="pending"]').getAttribute('aria-pressed')).toBe('true');
-        expect(document.querySelector('[data-library-category="pending"]').textContent).toBe('需处理 1');
+        expect(/** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="pending"]')).getAttribute('aria-pressed')).toBe('true');
+        expect(/** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="pending"]')).textContent).toBe('需处理 1');
     });
 
     test('late row actions do not inject the old record into newer indexed search results', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const first = {
             id: 'a'.repeat(32),
@@ -998,11 +1000,13 @@ describe('study library page', () => {
     test('an open favorites view follows local stars without calling a model or reloading all records', async () => {
         vi.resetModules();
         makePageDom();
+        /** @type {StorageListener|undefined} */
         let changed;
+        /** @type {{id: string, word: string, sentence: string, url: string, title: string}[]} */
         let rows = [];
         /** @type {Promise<unknown>|null} */
         let delayed = null;
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}, storage: {onChanged: {addListener: /** @param {(changes: Record<string, unknown>, area: string) => void} listener */ (listener) => { changed = listener; }}}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}, storage: {onChanged: {addListener: /** @param {StorageListener} listener */ (listener) => { changed = listener; }}}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         mocks.studyCall.mockImplementation(async (action) => {
             if (action === 'saved') {
@@ -1017,20 +1021,20 @@ describe('study library page', () => {
         });
         await import('../ext/js/pages/study-library.js');
         await vi.waitFor(() => expect(document.querySelector('.study-library-empty')?.textContent).toContain('没有已读取'));
-        document.querySelector('[data-library-category="favorites"]').click();
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="favorites"]')).click();
         await vi.waitFor(() => expect(document.querySelector('#study-library-status')?.textContent).toContain('本页 0 条已逐条核对'));
         expect(changed).toBeTypeOf('function');
         mocks.studyCall.mockClear();
         rows = [{id: 'new-star', word: 'absolutely', sentence: 'A public fixture.', url: '', title: ''}];
-        changed({studySavedWordsV1: {}}, 'local');
+        /** @type {StorageListener} */ (changed)({studySavedWordsV1: {}}, 'local');
         await vi.waitFor(() => expect(document.querySelector('[data-record-id="new-star"] h2')?.textContent).toBe('absolutely'));
         const snapshot = rows;
         /** @type {() => void} */
         let finishOld = () => {};
         delayed = new Promise((resolve) => { finishOld = () => resolve(snapshot); });
-        changed({studySavedWordsV1: {}}, 'local');
+        /** @type {StorageListener} */ (changed)({studySavedWordsV1: {}}, 'local');
         rows = [];
-        changed({studySavedWordsV1: {}}, 'local');
+        /** @type {StorageListener} */ (changed)({studySavedWordsV1: {}}, 'local');
         await vi.waitFor(() => expect(document.querySelector('[data-record-id="new-star"]')).toBeNull());
         finishOld();
         await new Promise((resolve) => { setTimeout(resolve, 0); });
@@ -1057,13 +1061,13 @@ describe('study library page', () => {
         document.body.append(panel);
         const dispose = mountStudyLibrary(panel, () => entry, () => true);
         panel.dispatchEvent(new CustomEvent('study-record-current', {detail: record}));
-        panel.querySelector('[data-study-add-card]').click();
-        const hint = panel.querySelector('.study-card-upgrade');
+        /** @type {HTMLElement} */ (panel.querySelector('[data-study-add-card]')).click();
+        const hint = /** @type {HTMLElement} */ (panel.querySelector('.study-card-upgrade'));
         await vi.waitFor(() => expect(hint.hidden).toBe(false));
-        hint.querySelector('button').click();
-        expect([...panel.querySelectorAll('[data-study-card-kind]')].map((option) => option.value)).toEqual(['produce', 'cloze']);
+        /** @type {HTMLButtonElement} */ (hint.querySelector('button')).click();
+        expect(/** @type {HTMLSelectElement[]} */ ([...panel.querySelectorAll('[data-study-card-kind]')]).map((option) => option.value)).toEqual(['produce', 'cloze']);
         expect(panel.querySelector('[data-study-mastery][aria-checked=true]')).toBeNull();
-        expect([...panel.querySelectorAll('[data-study-card-back]')].every((box) => box.value.includes(entry.sentence))).toBe(true);
+        expect(/** @type {HTMLTextAreaElement[]} */ ([...panel.querySelectorAll('[data-study-card-back]')]).every((box) => box.value.includes(entry.sentence))).toBe(true);
         expect(mocks.studyCall.mock.calls.some(([action]) => action === 'libraryCardsAdd' || action === 'librarySave')).toBe(false);
         dispose();
     });
@@ -1071,7 +1075,7 @@ describe('study library page', () => {
     test('wires the standard web selection scanner so Control can look up selected card text', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         const application = makeApplication();
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(application));
         mocks.studyCall.mockImplementation(async (actionValue) => {
@@ -1116,7 +1120,7 @@ describe('study library page', () => {
     test('keeps library loading when the lookup frontend cannot start', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         const application = makeApplication();
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(application));
         mocks.Frontend.mockImplementationOnce(() => ({prepare: vi.fn().mockRejectedValue(new Error('lookup init failed'))}));
@@ -1165,8 +1169,9 @@ describe('study library page', () => {
     test('loads local favorites, flushes pending work, reconciles listed records, and submits field choices', async () => {
         vi.resetModules();
         makePageDom();
+        /** @type {StorageListener|undefined} */
         let changed;
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}, storage: {onChanged: {addListener: /** @param {Function} f */ (f) => { changed = f; }}}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}, storage: {onChanged: {addListener: /** @param {StorageListener} f */ (f) => { changed = f; }}}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const nativeRecord = {
             id: 'native-record-id',
@@ -1188,6 +1193,7 @@ describe('study library page', () => {
             favorite: false,
             conflicts: [{key: 'meaning', local: 'local meaning', remote: 'remote meaning'}],
         };
+        /** @type {import('study').SavedWord} */
         let savedLocal = {
             id: 'real-local-id',
             word: 'linger',
@@ -1229,27 +1235,27 @@ describe('study library page', () => {
         expect(initialCalls[3].payload).toMatchObject({id: 'native-record-id', language: 'en'});
         expect(document.querySelector('.study-library-conflicts')).not.toBeNull();
 
-        document.querySelector('[data-library-category="favorites"]').click();
-        const localCard = await vi.waitFor(() => {
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="favorites"]')).click();
+        const localCard = /** @type {HTMLElement} */ (await vi.waitFor(() => {
             const node = document.querySelector('[data-local-favorite-sync="real-local-id"]');
             expect(node).not.toBeNull();
             return node;
-        });
-        expect(localCard.closest('article').dataset.recordId).toBe('real-local-id');
+        }));
+        expect(/** @type {HTMLElement} */ (localCard.closest('article')).dataset.recordId).toBe('real-local-id');
         localCard.click();
         await vi.waitFor(() => expect(calls.some((call) => call.action === 'saveWord')).toBe(true));
-        expect(calls.find((call) => call.action === 'saveWord').payload).toMatchObject({word: 'linger', sentence: 'We linger by the gate.', url: 'https://example.com/lesson'});
+        expect(/** @type {{action: string, payload: Record<string, unknown>}} */ (calls.find((call) => call.action === 'saveWord')).payload).toMatchObject({word: 'linger', sentence: 'We linger by the gate.', url: 'https://example.com/lesson'});
         await vi.waitFor(() => expect(calls.filter((call) => call.action === 'libraryReconcile').length).toBeGreaterThan(1));
         expect(calls.filter((call) => call.action === 'libraryReconcile').every((call) => call.payload.id === 'native-record-id')).toBe(true);
 
-        document.querySelector('[data-library-category="all"]').click();
-        const localChoice = document.querySelector('.study-library-conflicts input[value="local"]');
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="all"]')).click();
+        const localChoice = /** @type {HTMLInputElement} */ (document.querySelector('.study-library-conflicts input[value="local"]'));
         localChoice.checked = true;
         localChoice.focus();
-        changed({studyWordStatus: {newValue: {words: {linger: {s: 'known', manualKnown: true}}}}}, 'local');
+        /** @type {StorageListener} */ (changed)({studyWordStatus: {newValue: {words: {linger: {s: 'known', manualKnown: true}}}}}, 'local');
         expect(document.activeElement).toBe(localChoice);
         expect(document.querySelector('.study-library-conflicts input:checked')).toBe(localChoice);
-        document.querySelector('.study-library-conflicts button').click();
+        /** @type {HTMLButtonElement} */ (document.querySelector('.study-library-conflicts button')).click();
         await vi.waitFor(() => expect(calls.some((call) => call.action === 'libraryReconcile' && Boolean(call.payload.resolutions))).toBe(true));
         const submission = calls.find((call) => call.action === 'libraryReconcile' && call.payload.resolutions);
         expect(submission?.payload.resolutions).toEqual({meaning: 'local'});
@@ -1258,7 +1264,7 @@ describe('study library page', () => {
     test('keeps the list snapshot visible but labels it unverified when reconciliation fails', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const record = {
             id: 'stale-native-id',
@@ -1293,7 +1299,7 @@ describe('study library page', () => {
     test('shows continue learning and human source before hiding technical details', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const record = {
             id: 'readable-record',
@@ -1326,17 +1332,17 @@ describe('study library page', () => {
         });
 
         await import('../ext/js/pages/study-library.js');
-        const card = await vi.waitFor(() => {
+        const card = /** @type {HTMLElement} */ (await vi.waitFor(() => {
             const node = document.querySelector('[data-record-id="readable-record"]');
             expect(node).not.toBeNull();
             return node;
-        });
+        }));
 
         expect(card.querySelector('.study-library-primary-action')?.textContent).toBe('继续学习 ↗');
         expect(card.querySelector('.study-library-source')?.textContent).toContain('A Morning at the Station');
         expect(card.querySelector('.study-library-state')?.textContent).toContain('笔记已保存');
         expect(card.querySelector('.study-library-context')?.textContent).toBe('The train is early today.');
-        const details = card.querySelector('details.study-library-technical-details');
+        const details = /** @type {HTMLDetailsElement} */ (card.querySelector('details.study-library-technical-details'));
         expect(details).not.toBeNull();
         expect(details.open).toBe(false);
         expect(details.querySelector('.study-library-path')?.textContent).toContain('English/arrive.md');
@@ -1356,7 +1362,7 @@ describe('study library page', () => {
     test('hides the known legacy article locator JSON from context and keeps its title as the source', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
         const legacyContext = '{"kind":"article","locator":"chapter-3#paragraph-8","position":"paragraph 8","title":"A Chapter About Trains"}';
         const record = {
@@ -1375,14 +1381,14 @@ describe('study library page', () => {
         });
 
         await import('../ext/js/pages/study-library.js');
-        const card = await vi.waitFor(() => {
+        const card = /** @type {HTMLElement} */ (await vi.waitFor(() => {
             const node = document.querySelector('[data-record-id="legacy-article-record"]');
             expect(node).not.toBeNull();
             return node;
-        });
+        }));
         expect(card.querySelector('.study-library-context')).toBeNull();
         expect(card.querySelector('.study-library-source')?.textContent).toContain('A Chapter About Trains');
-        const details = card.querySelector('details.study-library-technical-details');
+        const details = /** @type {HTMLDetailsElement} */ (card.querySelector('details.study-library-technical-details'));
         expect(details?.open).toBe(false);
         expect(details?.querySelector('pre')?.textContent).toContain('"kind"');
         expect(details?.querySelector('pre')?.textContent).toContain('chapter-3#paragraph-8');
@@ -1401,7 +1407,7 @@ describe('study library page', () => {
     test('exports the collected local favorites and clears them through unstar actions without deleting records', async () => {
         vi.resetModules();
         makePageDom();
-        vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test${path}`}});
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test${path}`}});
         const confirm = vi.fn(() => true);
         vi.stubGlobal('confirm', confirm);
         const downloadClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
@@ -1477,32 +1483,32 @@ describe('study library page', () => {
         await import('../ext/js/pages/study-library.js');
         await vi.waitFor(() => expect(document.querySelector('[data-record-id="kept-library-record"]')).not.toBeNull());
 
-        document.getElementById('study-library-export-saved').click();
+        /** @type {HTMLElement} */ (document.getElementById('study-library-export-saved')).click();
         await vi.waitFor(() => expect(createObjectURL).toHaveBeenCalledOnce());
         const exported = /** @type {{parts: string[], type: string}} */ (/** @type {unknown} */ (createObjectURL.mock.calls[0][0]));
         expect(exported.type).toBe('application/json');
         const exportedData = /** @type {{format: string, saved: {id: string}[]}} */ (parseJson(exported.parts.join('')));
         expect(exportedData.format).toBe('study-saved-v1');
         expect(exportedData.saved.map(({id}) => id)).toEqual(['sync-fav', 'legacy-fav', 'failing-fav']);
-        expect(document.getElementById('study-library-status').textContent).toContain('未加载的原生收藏不会自动读入');
+        expect(/** @type {HTMLElement} */ (document.getElementById('study-library-status')).textContent).toContain('未加载的原生收藏不会自动读入');
 
-        document.getElementById('study-library-clear-saved').click();
+        /** @type {HTMLElement} */ (document.getElementById('study-library-clear-saved')).click();
         await vi.waitFor(() => expect(calls.filter((call) => call.action === 'removeWord')).toHaveLength(3));
         expect(confirm).toHaveBeenCalledWith(expect.stringContaining('保留 Obsidian 笔记和 Anki 卡片'));
         expect(calls.filter((call) => call.action === 'removeWord').map((call) => call.payload.id)).toEqual(['sync-fav', 'legacy-fav', 'failing-fav']);
         expect(calls.some((call) => call.action === 'clearSaved')).toBe(false);
         expect(calls.some((call) => /delete/i.test(call.action))).toBe(false);
-        await vi.waitFor(() => expect(document.getElementById('study-library-status').textContent).toContain('已移除 2 条 · 1 条未完成'));
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (document.getElementById('study-library-status')).textContent).toContain('已移除 2 条 · 1 条未完成'));
         expect(document.querySelector('[data-record-id="kept-library-record"]')).not.toBeNull();
         const clearedRecord = document.querySelector('[data-record-id="kept-library-record"]');
         expect(clearedRecord?.textContent).toContain('Anki 查看');
         expect(clearedRecord?.querySelector('[aria-pressed="false"]')?.textContent).toBe('☆ 收藏');
-        document.querySelector('[data-library-category="favorites"]').click();
-        await vi.waitFor(() => expect(document.getElementById('study-library-status').textContent).toContain('本页 1 条已逐条核对'));
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="favorites"]')).click();
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (document.getElementById('study-library-status')).textContent).toContain('本页 1 条已逐条核对'));
         expect(document.querySelector('[data-record-id="kept-library-record"]')).toBeNull();
         expect(document.querySelector('[data-record-id="failing-fav"]')).not.toBeNull();
-        document.querySelector('[data-library-category="all"]').click();
-        await vi.waitFor(() => expect(document.getElementById('study-library-status').textContent).toContain('本页 1 条已逐条核对'));
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category="all"]')).click();
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (document.getElementById('study-library-status')).textContent).toContain('本页 1 条已逐条核对'));
         expect(document.querySelector('[data-record-id="kept-library-record"]')?.textContent).toContain('Anki 查看');
         expect(savedRows.map((row) => row.id)).toEqual(['failing-fav']);
         expect(downloadClick).toHaveBeenCalledOnce();

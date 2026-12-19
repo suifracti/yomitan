@@ -21,18 +21,22 @@ import {StudyService} from '../ext/js/study/study-service.js';
 import {readSubtitlePrefs, writeSubtitlePrefs} from '../ext/js/study/subtitle-prefs.js';
 import {prepareParallelSentence} from '../ext/js/display/study-translation.js';
 
+/** @typedef {import('../ext/js/study/youtube-reader.js').YoutubeReader} Reader */
+
 test('migrates the old engine once and shares manual sentence translation with auto-loaded captions', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {url: 'https://www.youtube.com/watch?v=abcdefghijk', html: '<div id="movie_player"><video></video></div><div id="secondary-inner"></div>'}});
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
+    /** @type {{studySubtitlePrefs: {engine: string, autoTranslate: boolean}, studyTranslationPrefs?: object}} */
     const store = {studySubtitlePrefs: {engine: 'google', autoTranslate: false}};
-    const local = {get: async () => ({...store}), set: async (value) => Object.assign(store, value)};
+    const local = {get: async () => ({...store}), set: async (/** @type {object} */ value) => /** @type {(target: object, source: object) => void} */ (Object.assign)(store, value)};
     const service = new StudyService(local);
-    const sendMessage = async ({studyAction, data}) => {
+    const sendMessage = async (/** @type {{studyAction: string, data: object}} */ {studyAction, data}) => {
         if (studyAction !== 'subtitlePrefsUpdate') { return {ok: false}; }
         return {ok: true, value: await service.handle('subtitlePrefsUpdate', data)};
     };
-    vi.stubGlobal('chrome', {runtime: {getURL: (path) => `chrome-extension://test/${path}`, sendMessage}, storage: {local, onChanged: {addListener() {}, removeListener() {}}}});
+    vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => `chrome-extension://test/${path}`, sendMessage}, storage: {local, onChanged: {addListener() {}, removeListener() {}}}});
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events: [{tStartMs: 0, dDurationMs: 3000, segs: [{utf8: 'A sentence for learning.'}]}]})}));
+    /** @type {Reader|undefined} */
     let reader;
     let dispose;
     try {
@@ -47,8 +51,8 @@ test('migrates the old engine once and shares manual sentence translation with a
         reader = new YoutubeReader({prefs: {engine: 'microsoft', autoTranslate: false}});
         reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en');
         reader.start();
-        await vi.waitFor(() => expect(reader.session?.cues.length).toBe(1));
-        expect(document.querySelector('#study-yt-reader select[data-engine]').value).toBe('microsoft');
+        await vi.waitFor(() => expect(/** @type {Reader} */ (reader).session?.cues.length).toBe(1));
+        expect(/** @type {HTMLSelectElement} */ (document.querySelector('#study-yt-reader select[data-engine]')).value).toBe('microsoft');
         const source = document.createElement('div');
         source.innerHTML = '<p>A sentence for learning.</p><button data-study-translate-sentence>翻译本句</button>';
         document.body.append(source);
@@ -56,7 +60,7 @@ test('migrates the old engine once and shares manual sentence translation with a
         dispose = prepareParallelSentence(source, {call, isCurrent: () => true, language: 'en'});
         await new Promise((resolve) => { setTimeout(resolve, 0); });
         expect(call).not.toHaveBeenCalled();
-        source.querySelector('button').click();
+        /** @type {HTMLButtonElement} */ (source.querySelector('button')).click();
         await vi.waitFor(() => expect(source.dataset.studySegmentTranslation).toBe('一句学习用的句子。'));
         expect(call.mock.calls.some(([action]) => action === 'subtitleTranslate')).toBe(true);
     } finally {
