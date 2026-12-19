@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {chromium, expect, test as base} from '@playwright/test';
+import {randomUUID} from 'node:crypto';
+import {startAnki} from './anki.mjs';
 import {execFileSync} from 'node:child_process';
 import {cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -32,7 +34,7 @@ export const test = base.extend({
     native: [false, {option: true}],
     installation: async ({realPackage, native}, use) => {
         const root = mkdtempSync(join(tmpdir(), 'study-test-'));
-        let context;
+        let context, anki;
         try {
             const ext = realPackage ? built : join(root, 'ext');
             if (!realPackage) {
@@ -43,7 +45,10 @@ export const test = base.extend({
             if (native) {
                 test.skip(process.platform === 'win32', 'Windows native messaging requires a registry entry outside the test profile.');
                 if (realPackage) { throw new Error('Native tests require a disposable manifest'); }
+                const key = randomUUID();
+                anki = await startAnki(key);
                 execFileSync('python3', ['-B', host, 'install', root]);
+                writeFileSync(join(root, 'bridge/test-key'), key);
                 // Pre-grant just the optional native permission without an interactive browser prompt.
                 const path = join(ext, 'manifest.json');
                 const manifest = JSON.parse(readFileSync(path, 'utf8'));
@@ -65,6 +70,7 @@ export const test = base.extend({
                         `--disable-extensions-except=${ext}`, `--load-extension=${ext}`,
                     ],
                 });
+                await context.route(/^https?:/, (route) => route.abort('blockedbyclient'));
                 context.setDefaultTimeout(30_000);
                 const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
                 const origin = new URL('/', worker.url()).href;
@@ -93,9 +99,10 @@ export const test = base.extend({
                 expect(pong).toEqual({ok: true, pong: true});
                 expect(existsSync(join(root, 'bridge/started'))).toBe(true);
             }
-            await use({...first, root, welcome, richStatus, restart: start});
+            await use({...first, root, anki, welcome, richStatus, restart: start});
         } finally {
             await context?.close();
+            await anki?.close();
             rmSync(root, {recursive: true, force: true, maxRetries: 3});
         }
     },

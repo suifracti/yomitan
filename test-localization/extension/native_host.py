@@ -23,6 +23,11 @@ def install(root):
     notes = root / 'notes'
     notes.mkdir()
     (runtime / 'bridge-config.json').write_text(json.dumps({'vault': str(notes)}))
+    from study_settings import YomitanLibrary
+    library = YomitanLibrary(runtime / 'bridge-config.json')
+    library.save_settings({**library.settings(), 'directory': 'Words', 'deck': 'Study',
+                           'model': 'Study', 'ankiEnabled': True,
+                           'deckByKind': {'meaning': 'Study::Meaning', 'context': 'Study::Context'}})
     command = shlex.join([sys.executable, '-I', '-B', str(Path(__file__).resolve()), 'serve', str(runtime)])
     launcher = runtime / 'launch-host'
     launcher.write_text(f'#!/bin/sh\nexec {command} "$@"\n')
@@ -36,52 +41,28 @@ def install(root):
 
 
 def serve(runtime):
-    import fcntl
+    import urllib.request
 
-    def offline(event, _args):
+    def offline(event, args):
+        if event == 'socket.connect' and args[1] == ('127.0.0.1', 8766):
+            return
         if event in ('socket.connect', 'subprocess.Popen', 'os.system', 'os.exec'):
             raise PermissionError('External services are disabled in integration tests')
 
     sys.addaudithook(offline)
     os.environ['HOME'] = str(runtime)
     sys.path.insert(0, str(runtime))
-    import study_library
+    # Only this temporary host may write to the fake AnkiConnect server.
+    key = (runtime / 'test-key').read_text()
+    original_request = urllib.request.Request
+
+    class TestRequest(original_request):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.add_header('X-Study-Test', key)
+
+    urllib.request.Request = TestRequest
     import study_translator
-    from study_cards import REVIEW_FIELDS
-
-    def fake_anki(action, params):
-        if action == 'deckNames':
-            return ['Study', 'Study::Meaning']
-        if action == 'modelNames':
-            return ['Study']
-        if action == 'modelFieldNames':
-            return REVIEW_FIELDS
-        if action == 'getActiveProfile':
-            return 'Test'
-        with (runtime / 'anki.jsonl').open('a+') as log:
-            fcntl.flock(log, fcntl.LOCK_EX)
-            log.seek(0)
-            notes = {i: json.loads(row) for i, row in enumerate(log, 100)}
-            if action == 'addNote':
-                log.write(json.dumps(params['note']) + '\n')
-                log.flush()
-                return 100 + len(notes)
-            if action == 'findNotes':
-                tag = params['query'].removeprefix('tag:')
-                return [i for i, note in notes.items() if tag in note['tags']]
-            if action == 'notesInfo':
-                return [{'noteId': i, 'tags': notes[i]['tags'],
-                         'fields': {k: {'value': v} for k, v in notes[i]['fields'].items()}}
-                        for i in params['notes']]
-            raise ValueError(f'Unsupported test Anki operation {action}')
-
-    # Install the external boundary before study_settings binds its default argument.
-    study_library.anki_call = fake_anki
-    from study_settings import YomitanLibrary
-    library = YomitanLibrary(runtime / 'bridge-config.json')
-    if library.settings()['deck'] != 'Study':
-        library.save_settings({**library.settings(), 'directory': 'Words', 'deck': 'Study',
-                               'model': 'Study', 'deckByKind': {'meaning': 'Study::Meaning'}})
     (runtime / 'started').touch()
     sys.argv = [str(runtime / 'study_translator.py'), *sys.argv[3:]]
     return study_translator.main()
