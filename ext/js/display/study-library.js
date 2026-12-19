@@ -604,8 +604,8 @@ export function mountStudyLibrary(container, getEntry, isCurrent, media = {}) {
         retry.disabled = true;
         retryCurrent.disabled = true;
         submitCards.disabled = true;
-        // A browser prompt may stay open indefinitely. Only race the permission,
-        // never a write. A late permission grant must not submit an abandoned save.
+        // Do not open a modal permission prompt over the recovery link. Bound
+        // only the permission check, never a write or a queued save.
         let granted = false;
         const request = async () => {
             /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -614,6 +614,7 @@ export function mountStudyLibrary(container, getEntry, isCurrent, media = {}) {
                 /** @type {Promise<boolean>} */
                 const expired = new Promise((resolve) => { timer = setTimeout(() => resolve(false), 3500); });
                 granted = await Promise.race([
+                    chrome.permissions.contains?.({permissions: ['nativeMessaging']}) ??
                     chrome.permissions.request({permissions: ['nativeMessaging']}),
                     expired,
                 ]);

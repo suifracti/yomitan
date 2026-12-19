@@ -63,7 +63,7 @@ test.each(['timeout', 'denied', 'missing host'])('save recovers after %s without
     try {
         const calls = setup(false);
         let grant;
-        chrome.permissions.request = () => reason === 'timeout' ?
+        chrome.permissions.contains = () => reason === 'timeout' ?
             new Promise((resolve) => { grant = resolve; }) : Promise.resolve(reason === 'missing host');
         const send = chrome.runtime.sendMessage;
         let attempts = 0;
@@ -89,4 +89,13 @@ test.each(['timeout', 'denied', 'missing host'])('save recovers after %s without
     } finally {
         vi.useRealTimers();
     }
+});
+
+test('ungranted save leaves permission management clickable without a modal prompt', async () => {
+    setup(false);
+    chrome.permissions.request = vi.fn(async () => false);
+    const root = card();
+    root.querySelector('[data-study-save]').click();
+    await vi.waitFor(() => expect(root.querySelector('.study-library-status a')).not.toBeNull());
+    expect(chrome.permissions.request).not.toHaveBeenCalled();
 });
