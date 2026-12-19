@@ -96,6 +96,8 @@ margin:0 0 16px;border:1px solid var(--r-line);border-radius:10px;background:var
 #${ROOT_ID} .r-tab{padding:6px 0 5px;border:0;border-bottom:2px solid transparent;background:none;color:var(--r-muted);font:inherit;font-size:12px;cursor:pointer}
 #${ROOT_ID} .r-tab[aria-selected=true]{color:var(--r-fg);border-bottom-color:var(--r-accent);font-weight:600}
 #${ROOT_ID} .r-list[hidden],#${ROOT_ID} .r-words[hidden]{display:none}
+#${ROOT_ID} [data-word-preview]{max-height:min(42vh,360px);overflow:auto;padding:6px 12px;border-top:1px solid var(--r-line);overflow-wrap:anywhere}
+#${ROOT_ID} [data-word-preview]>summary{cursor:pointer;color:var(--r-accent)}
 #${ROOT_ID} .r-words{max-height:min(60vh,520px);overflow:auto;border-top:1px solid var(--r-line)}
 #${ROOT_ID} .r-words-note{margin:0;padding:12px;color:var(--r-muted);font-size:12px}
 #${ROOT_ID} .r-listen-practice{padding:12px;border-top:1px solid var(--r-line)}

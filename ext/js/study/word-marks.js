@@ -248,6 +248,54 @@ export function recentEncounters(all, word, span = 7, now = new Date()) {
 
 /** @typedef {{word:string,sentence:string,meaning:string}} PageWord */
 /** @typedef {PageWord & {node:Text,start:number,sourceText:string,box?:HTMLInputElement,ignored?:boolean}} PageCandidate */
+/**
+ * @param {string} [level]
+ * @returns {number}
+ */
+function readingLevel(level) {
+    const ranks = /** @type {Record<string, number>} */ ({gk: 2, cet4: 3, cet6: 4, ky: 5, ielts: 7});
+    return ranks[level || 'gk'] ?? ranks.gk;
+}
+
+/**
+ * @param {string} token
+ * @param {Record<string, [number, number]>} levels
+ * @param {number} rank
+ * @returns {string|undefined}
+ */
+function possibleWord(token, levels, rank) {
+    const word = wordForms(token).find((w) => Object.hasOwn(levels, w));
+    const level = word ? levels[word] : null;
+    if (word && level && !FUNCTION_WORDS.has(word) && !FUNCTION_WORDS.has(token.toLowerCase()) &&
+    (level[0] ? level[0] > rank : level[1] > 8000)) { return word; }
+}
+
+/**
+ * Prefer a recommended example when a word occurs in multiple captions.
+ * @param {{id: string, text: string}[]} cues
+ * @param {Record<string, unknown>} words
+ * @param {Record<string, [number, number]>} levels
+ * @param {string|undefined} level
+ * @param {Set<string>} recommended
+ * @returns {{word: string, cue: {id: string, text: string}}[]}
+ */
+export function previewWords(cues, words, levels, level, recommended) {
+    const rank = readingLevel(level);
+    /** @type {Map<string, {word: string, cue: {id: string, text: string}}>} */
+    const results = new Map();
+    for (const cue of cues) {
+        for (const [word] of cue.text.matchAll(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)) {
+            const key = possibleWord(word, levels, rank);
+            if (!key || wordInfo(word, words)) { continue; }
+            const previous = results.get(key);
+            if ((!previous && results.size < 20) || (previous && recommended.has(cue.id) && !recommended.has(previous.cue.id))) {
+                results.set(key, {word, cue});
+            }
+        }
+    }
+    return [...results.values()];
+}
+
 /** @typedef {{known:string[],ignored:string[]}} KnownWords */
 export class WordMarks {
     constructor() {
@@ -367,7 +415,7 @@ export class WordMarks {
                 words[word] = {...normalizeInfo(words[word]), s: 'ignored'};
             }
         }
-        this._level = (/** @type {Record<string,number>} */({gk: 2, cet4: 3, cet6: 4, ky: 5, ielts: 7}))[marks?.level || 'gk'];
+        this._level = readingLevel(marks?.level);
         this._possible = marks?.possible !== false;
         this._shortcuts = marks?.shortcuts !== false;
         const phrases = status?.phrases && typeof status.phrases === 'object' ? /** @type {Record<string, unknown>} */ (status.phrases) : {};
@@ -579,10 +627,8 @@ export class WordMarks {
             }
             let info = wordInfo(token[0], this._words);
             if (!info && this._possible) {
-                const word = wordForms(token[0]).find((w) => Object.hasOwn(this._levels, w));
-                const level = word ? this._levels[word] : null;
-                if (word && level && !FUNCTION_WORDS.has(word) && !FUNCTION_WORDS.has(token[0].toLowerCase()) &&
-                (level[0] ? level[0] > this._level : level[1] > 8000)) {
+                const word = possibleWord(token[0], this._levels, this._level);
+                if (word) {
                     info = {word, s: 'possible', gloss: this._glosses[word] || ''};
                 }
             }
