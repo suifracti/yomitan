@@ -101,3 +101,32 @@ test('does not send remaining lookup segments to the newly selected service', as
         await env.teardown(global);
     }
 });
+
+test('a missing local translator offers a free service only after explicit consent', async () => {
+    const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {}});
+    const prefs = {engine: 'chrome', autoTranslate: false};
+    vi.stubGlobal('chrome', {storage: {local: {get: async () => ({studyTranslationPrefs: prefs})}}});
+    const call = vi.fn(async (/** @type {string} */ name, /** @type {object} */ data) => {
+        if (name === 'subtitlePrefsUpdate') { return Object.assign(prefs, data); }
+        if (name === 'subtitleTranslate') { return {items: [{id: 'part-0', translation: '早读'}]}; }
+        throw new Error(name);
+    });
+    const source = document.createElement('section');
+    source.innerHTML = '<p>Morning study.</p><button data-study-translate-sentence>翻译本句</button>';
+    const dispose = prepareParallelSentence(source, {call, isCurrent: () => true, language: 'en'});
+    try {
+        source.querySelector('button')?.click();
+        await vi.waitFor(() => expect(source.querySelector('.sf-parallel-status')?.textContent).toContain('内置翻译'));
+        expect(call).not.toHaveBeenCalled();
+        source.querySelector('.sf-parallel-status button')?.dispatchEvent(new Event('click'));
+        await vi.waitFor(() => expect(source.dataset.studySegmentTranslation).toBe('早读'));
+        expect(call.mock.calls).toEqual([
+            ['subtitlePrefsUpdate', {engine: 'google'}],
+            ['subtitleTranslate', expect.objectContaining({expectedEngine: 'google'})],
+        ]);
+    } finally {
+        dispose();
+        vi.unstubAllGlobals();
+        await env.teardown(global);
+    }
+});

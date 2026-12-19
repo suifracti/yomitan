@@ -91,7 +91,7 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
             void call('subtitleCancel', {requestId: request}).catch(() => {}); request = '';
         }
     };
-    const paint = async (explicit = false) => {
+    const paint = async (explicit = false, requiredEngine = '') => {
         const nextSentence = (original.textContent ?? '').trim();
         const completed = source.dataset.studySegmentSentence === sentence && Boolean(source.dataset.studySegmentTranslation) && view.childElementCount > 0;
         if (nextSentence === sentence && (awaitingCaption || (!explicit && (manual || completed || captionInterrupted)))) { return; }
@@ -138,9 +138,12 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
         status.setAttribute('role', 'status');
         view.append(status);
         action.hidden = shownInline();
+        let failedEngine = '';
         try {
             const prefs = await readSubtitlePrefs();
             const engine = prefs.engine;
+            if (requiredEngine && requiredEngine !== engine) { return; }
+            failedEngine = engine;
             if (run !== sequence || !isCurrent()) { return; }
             if (captionTranslation && !retryCaption && !shownInline()) {
                 awaitingCaption = true;
@@ -217,9 +220,26 @@ export function prepareParallelSentence(source, {call, isCurrent, language, capt
             status.textContent = ''; action.hidden = true;
             view.hidden = false;
             source.dispatchEvent(new CustomEvent('study-sentence-translated'));
-        } catch {
+        } catch (error) {
             if (run !== sequence || !isCurrent() || (!explicit && shownInline())) { return; }
-            status.textContent = '';
+            status.textContent = error instanceof Error ? error.message : '翻译服务暂不可用。';
+            const alternative = failedEngine === 'google' ? 'chrome' : 'google';
+            const change = doc.createElement('button');
+            change.type = 'button';
+            change.textContent = alternative === 'chrome' ? '切换到 Chrome 内置翻译' : '切换到 Google 免费翻译（联网）';
+            change.title = '更改字幕和本句翻译使用的服务，并重试当前句';
+            change.addEventListener('click', () => {
+                if (run !== sequence || !isCurrent()) { return; }
+                change.disabled = true;
+                const previous = sentence;
+                void call('subtitlePrefsUpdate', {engine: alternative}).then(() => {
+                    if (isCurrent() && previous === sentence) { return paint(true, alternative); }
+                }).catch((error_) => {
+                    change.disabled = false;
+                    status.replaceChildren(error_ instanceof Error ? error_.message : '切换失败。', change);
+                });
+            });
+            status.append(' ', change);
             for (const row of rows.filter((item) => item.chinese.dataset.complete !== 'true')) {
                 const retry = doc.createElement('button');
                 retry.type = 'button';
