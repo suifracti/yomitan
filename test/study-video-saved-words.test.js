@@ -462,3 +462,41 @@ test('replays the exact saved range after switching between raw and merged subti
         await env.teardown(global);
     }
 });
+
+test('an unsaved repeated caption can be dictated at its own time without a library request', async () => {
+    const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<div id="movie_player"><video></video></div><div id="secondary-inner"></div>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
+    const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
+    const sentence = 'A successful project needs patient work from the whole team.';
+    vi.stubGlobal('chrome', {
+        runtime: {getURL: (/** @type {string} */ p) => `chrome-extension://test/${p}`},
+        storage: {local: {get: async () => ({}), set: async () => {}}, onChanged: {addListener() {}, removeListener() {}}},
+    });
+    // A lecturer repeats the same sentence. Neither occurrence has been saved.
+    const events = [0, 24500].map((tStartMs) => ({tStartMs, dDurationMs: 4000, segs: [{utf8: sentence}]}));
+    vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events})}));
+
+    const call = vi.fn(async () => ({}));
+    const reader = new YoutubeReader({prefs: {merge: false}, call});
+    try {
+        const video = /** @type {HTMLVideoElement} */ (document.querySelector('video'));
+        video.play = vi.fn(async () => {});
+        video.pause = vi.fn();
+        reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en');
+        reader.start();
+        await vi.waitFor(() => expect(reader.session?.cues.length).toBe(2));
+        const buttons = document.querySelectorAll('[data-dictate-cue]');
+        expect(buttons).toHaveLength(2);
+        call.mockClear();
+        /** @type {HTMLButtonElement} */ (buttons[1]).click();
+        expect(reader.listening).toBe(true);
+        expect(video.currentTime).toBeCloseTo(24.5);
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-listen-reveal]')).click();
+        expect(document.querySelector('.r-listen-answer')?.textContent).toBe(sentence);
+        expect(document.querySelector('[data-listen-note]')).toBeNull();
+        expect(call).not.toHaveBeenCalled();
+    } finally {
+        reader.setPrefs({...reader.prefs, enabled: false});
+        vi.unstubAllGlobals();
+        await env.teardown(global);
+    }
+});

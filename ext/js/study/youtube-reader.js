@@ -1655,6 +1655,15 @@ export class YoutubeReader extends EventTarget {
         star.hidden = !this._recommended.has(cue.id);
         time.append(star);
         tools.append(loop);
+        if (/^en(?:-|$)/i.test(text.lang)) {
+            const dictate = this._button('听写', () => {
+                if (info.isCurrent()) { this._beginListening([], false, cue.id); }
+            });
+            dictate.className = 'r-loop';
+            dictate.dataset.dictateCue = '';
+            dictate.setAttribute('aria-label', `听写本句 ${timeLabel(cue.startMs)}`);
+            tools.append(dictate);
+        }
         row.append(time, text, tools, translated);
         const range = this._searchRanges.get(cue.id);
         if (range) {
@@ -2115,8 +2124,9 @@ export class YoutubeReader extends EventTarget {
     /**
      * @param {SavedPlayback[]} items
      * @param {boolean} [chronological]
+     * @param {string} [currentCue] A one-off listening exercise without a saved record.
      */
-    _beginListening(items, chronological = false) {
+    _beginListening(items, chronological = false, currentCue) {
         const view = this._view;
         const session = this._session;
         const video = this._video;
@@ -2158,7 +2168,13 @@ export class YoutubeReader extends EventTarget {
             records.push(item);
             savedByCue.set(key, records);
         }
-        let queue = [...savedByCue.keys()];
+        if (typeof currentCue === 'string') {
+            const row = this._rowInfo.get(currentCue);
+            if (!row || !row.isCurrent() || row.end <= row.start) { return; }
+            // Identify a live cue directly, even when a line repeats within one second.
+            index.set(currentCue, {...row, cueId: currentCue});
+        }
+        let queue = typeof currentCue === 'string' ? [currentCue] : [...savedByCue.keys()];
         if (chronological) {
             queue.sort((a, b) => /** @type {Clip} */ (index.get(a)).start - /** @type {Clip} */ (index.get(b)).start);
         }
@@ -2333,7 +2349,11 @@ export class YoutubeReader extends EventTarget {
         retry.dataset.listenRetry = '';
         const stop = this._button('退出', () => {
             this._endListening();
-            /** @type {HTMLElement|null} */ (view.words.querySelector('button[data-listen-saved]'))?.focus();
+            if (typeof currentCue === 'string') {
+                /** @type {HTMLElement|null} */ (this._rows.get(currentCue)?.querySelector('[data-dictate-cue]'))?.focus();
+            } else {
+                /** @type {HTMLElement|null} */ (view.words.querySelector('button[data-listen-saved]'))?.focus();
+            }
         });
         controls.append(miss, next, retry, stop);
         panel.append(title, hint, playback, dictation, written, answer, controls);
@@ -2343,6 +2363,7 @@ export class YoutubeReader extends EventTarget {
         view.words.before(panel);
         this._emit('listening');
         prompt();
+        if (typeof currentCue === 'string') { replay(false); }
     }
 
     /** */
