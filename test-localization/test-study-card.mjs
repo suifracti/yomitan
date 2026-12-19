@@ -43,6 +43,7 @@ test('source marker uses actual boundaries, recovers unique drift and never gues
 
 test('auto-size constraints preserve above anchor and fit tiny viewports',async()=>{
  const {fitStudyPopup}=await import('../ext/js/app/study-popup-size.js');
+ assert.deepEqual(fitStudyPopup({left:1050,top:100,width:550,height:300},440,240,{left:0,top:0,right:1280,bottom:800},true,1.25),{left:584,top:80,width:440,height:240});
  assert.deepEqual(fitStudyPopup({left:500,top:600,width:400,height:250},450,330,{left:0,top:0,right:800,bottom:900},true),{left:350,top:570,width:450,height:330});
  assert.deepEqual(fitStudyPopup({left:100,top:350,width:400,height:250},400,180,{left:0,top:0,right:800,bottom:900},false),{left:100,top:420,width:400,height:180});
  assert.deepEqual(fitStudyPopup({left:0,top:0,width:400,height:250},450,330,{left:0,top:0,right:240,bottom:160},true),{left:0,top:0,width:240,height:160});

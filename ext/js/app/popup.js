@@ -464,7 +464,7 @@ export class Popup extends EventDispatcher {
     async setFrameSize(width, height) {
         const viewport = this._getViewport(this._scaleRelativeToVisualViewport);
         const rect = this._frame.getBoundingClientRect();
-        const fitted = fitStudyPopup(rect, width, height, viewport, this._frame.dataset.below === 'true');
+        const fitted = fitStudyPopup(rect, width, height, viewport, this._frame.dataset.below === 'true', this._frame.currentCSSZoom || 1);
         this._frame.style.left = `${fitted.left}px`;
         this._frame.style.top = `${fitted.top}px`;
         this._setFrameSize(fitted.width, fitted.height);
