@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {expect, test} from 'vitest';
+import {expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 
 test('only explicitly mounted study controls are enhanced, without mutation feedback', async () => {
@@ -37,6 +37,24 @@ test('only explicitly mounted study controls are enhanced, without mutation feed
         expect(/** @type {HTMLElement} */ (document.querySelector('#website')).parentElement).toBe(document.body);
         expect(/** @type {HTMLElement} */ (document.querySelector('#website-check')).parentElement).toBe(document.body);
     } finally {
+        await env.teardown(global);
+    }
+});
+
+test('only the ball and menu take pointer events', async () => {
+    const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {url: 'https://reading.test/'}});
+    vi.stubGlobal('chrome', {storage: {onChanged: {addListener: vi.fn()}}});
+    try {
+        const {PageTranslate} = await import('../ext/js/study/page-translate.js');
+        const {mountTranslationBall} = await import('../ext/js/study/translation-ball.js');
+        mountTranslationBall(new PageTranslate());
+        const root = /** @type {HTMLElement} */ (document.querySelector('#study-translation-ball'));
+        expect(getComputedStyle(root).pointerEvents).toBe('none');
+        for (const control of root.children) {
+            expect(getComputedStyle(control).pointerEvents).toBe('auto');
+        }
+    } finally {
+        vi.unstubAllGlobals();
         await env.teardown(global);
     }
 });
