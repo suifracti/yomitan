@@ -79,3 +79,28 @@ jobs:
       - name: Bridge contract tests (browser-free)
         working-directory: test-localization
         run: python -m pytest -q --ignore-glob='*_browser*' --ignore-glob='*card_render*'
+  extension:
+    name: Fresh extension (Chromium)
+    if: github.repository == 'suifracti/yomitan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - run: npm run build -- --manifest chrome
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: study-extension-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - run: PW_DISABLE_TS_ESM=1 npx playwright test -c test-localization/extension --grep-invert @slow
