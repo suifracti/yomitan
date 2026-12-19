@@ -366,16 +366,21 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             }
         }
         dictionaryScroll.append(dictionaryForms, dictionaryInfo, dictionaryReference, dictionaryEtymology);
-        if (savedWithoutDictionary) {
+        const noDictionary = display.dictionaryEntries?.length === 0 && !display.getOptions?.()?.dictionaries?.some(({enabled}) => enabled);
+        const dictionaryHint = () => {
             const hint = d.createElement('p');
             hint.className = 'sf-gloss-unavailable scan-disable';
             const settings = d.createElement('a');
-            settings.href = '/settings.html#lookup';
-            settings.textContent = '词典设置 ↗';
+            settings.href = '/settings.html#dictionaries';
+            settings.textContent = '词典管理 ↗';
             settings.target = '_blank';
             settings.rel = 'noopener noreferrer';
-            hint.append(language === profileLanguage ? '词典没找到这个词。' : '当前词典和这条笔记的语言不同。', settings);
-            dictionaryScroll.prepend(hint);
+            const missing = language === profileLanguage ? '词典没找到这个词。' : '当前词典和这条笔记的语言不同。';
+            hint.append(noDictionary ? '暂无中文释义，当前没有启用的词典。' : missing, settings);
+            return hint;
+        };
+        if (savedWithoutDictionary && !noDictionary) {
+            dictionaryScroll.prepend(dictionaryHint());
         }
         const formNodes = entryHeader?.querySelectorAll('[data-study-meta-role="forms"], [data-sc-study-role="forms"]') || [];
         const formText = [...formNodes].map((node) => {
@@ -823,7 +828,11 @@ export function prepareStudyFocus(display, {call = studyCall} = {}) {
             glossSignature = signature;
             host.replaceChildren();
             if (senses.length === 0) {
-                if (!savedMeaning && !savedNotes) { host.append(make('p', 'sf-gloss-unavailable', '暂无中文释义')); }
+                if (noDictionary) {
+                    host.append(dictionaryHint());
+                } else if (!savedWithoutDictionary) {
+                    host.append(make('p', 'sf-gloss-unavailable', '暂无中文释义'));
+                }
                 return;
             }
             /**

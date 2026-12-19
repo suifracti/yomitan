@@ -26,6 +26,8 @@
 :root.study-focus-active[data-page-type="search"] #sticky-search-header { display: none !important; }
 :root.study-focus-active.sf-search-open[data-page-type="search"] #above-sticky-header { display: block !important; }
 :root.study-focus-active.sf-search-open[data-page-type="search"] #sticky-search-header { display: flex !important; }
+:root.study-focus-active #no-dictionaries,
+:root.study-focus-active #no-results,
 :root.study-focus-active[data-page-type="search"] #intro { display: none !important; }
 :root.study-focus-active.sf-search-open[data-page-type="search"] #sticky-search-header { padding-top: 0; position: relative; }
 :root.study-focus-active.sf-search-open[data-page-type="search"] #above-sticky-header .search-header { padding-block: 0; }
