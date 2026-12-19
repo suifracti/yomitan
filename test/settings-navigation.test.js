@@ -76,6 +76,16 @@ function makeStudySettingsRoot() {
 }
 
 describe('unified settings navigation', () => {
+    test('the category button belongs to the title row outside the settings form', () => {
+        const html = readFileSync(resolve(process.cwd(), 'ext/settings.html'), 'utf8');
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        const menus = page.querySelectorAll('[data-action=toggle-sidebar]');
+        expect(menus).toHaveLength(1);
+        expect(menus[0].closest('.settings-page-title')).not.toBeNull();
+        expect(menus[0].closest('form')).toBeNull();
+        expect(page.querySelector('#settings-form .save-bar button[type=submit]')).not.toBeNull();
+    });
+
     test('routes all six categories and legacy hashes to their matching category', () => {
         const cases = {
             '#lookup': 'lookup',
