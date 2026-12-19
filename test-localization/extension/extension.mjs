@@ -74,8 +74,9 @@ export const test = base.extend({
 
             const first = await start();
             const isWelcome = (page) => page.url() === first.origin + 'welcome.html';
-            const welcome = first.context.pages().find(isWelcome) ||
-                await first.context.waitForEvent('page', {predicate: isWelcome});
+            // A new tab can still be blank at the time Chromium emits its page event.
+            await expect.poll(() => first.context.pages().some(isWelcome), {timeout: 90_000}).toBe(true);
+            const welcome = first.context.pages().find(isWelcome);
             const status = welcome.locator('.study-dictionary-status p').first();
             await expect(status).toContainText('已安装', {timeout: realPackage ? 600_000 : 45_000});
             const wiktionary = welcome.locator('.study-dictionary-status p').nth(1);
