@@ -191,8 +191,8 @@ export function prepareStudyWorkspace(display, {shell, dictionary, tabs, word}) 
     };
     const layout = () => {
         if (!active) { return; }
-        const width = window.innerWidth;
-        const height = Math.max(30, window.innerHeight - Math.max(0, workspace.getBoundingClientRect().top));
+        const width = workspace.clientWidth;
+        const height = Math.max(30, (window.innerHeight - Math.max(0, workspace.getBoundingClientRect().top)) / (workspace.currentCSSZoom || 1));
         workspace.style.height = `${height}px`;
         const showMain = !sizes.main.collapsed;
         const showDictionary = sizes.open && !sizes.dictionary.collapsed;
@@ -317,6 +317,8 @@ export function prepareStudyWorkspace(display, {shell, dictionary, tabs, word}) 
         handle.onpointerup = onUp;
         handle.onpointercancel = onUp;
     }
+    const sizeObserver = new ResizeObserver(layout);
+    sizeObserver.observe(workspace);
     const chromeObserver = new MutationObserver(layout);
     chromeObserver.observe(root, {attributes: true, attributeFilter: ['class']});
     const onContents = () => {
@@ -331,6 +333,7 @@ export function prepareStudyWorkspace(display, {shell, dictionary, tabs, word}) 
     return {
         dispose: () => {
             active = false; drag = null;
+            sizeObserver.disconnect();
             chromeObserver.disconnect(); contentObserver.disconnect();
             workspace.removeEventListener('input', onContents);
             workspace.removeEventListener('toggle', onContents, true);
