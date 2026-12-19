@@ -112,7 +112,7 @@ test('one controller drives merged rows, in-video captions and the pinned sideba
     /** @type {string[]} */
     const saved = [];
     vi.stubGlobal('URL', Object.assign(URL, {createObjectURL: () => 'blob:x', revokeObjectURL: () => {}}));
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function record() { saved.push(/** @type {HTMLAnchorElement} */ (this).download); });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(/** @this {HTMLAnchorElement} */ function record() { saved.push(this.download); });
     reader.download('vtt');
     reader.download('json');
     expect(saved).toEqual(['abcdefghijk-en.vtt', 'abcdefghijk-en.json']);

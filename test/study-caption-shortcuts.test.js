@@ -26,14 +26,14 @@ test('A S D navigate captions and slow replay restores the original playback rat
         /** */
         disconnect() {}
     });
-    vi.stubGlobal('chrome', {runtime: {getURL: (path) => '/' + path}});
+    vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ path) => '/' + path}});
     vi.useFakeTimers();
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const {YoutubeOverlay} = await import('../ext/js/study/youtube-overlay.js');
     const reader = new YoutubeReader({prefs: {merge: false}, call: async () => ({items: []})});
     const overlay = new YoutubeOverlay(reader);
     try {
-        const video = document.querySelector('video');
+        const video = /** @type {HTMLVideoElement} */ (document.querySelector('video'));
         video.play = vi.fn(async () => {});
         const pause = vi.fn();
         video.pause = pause;

@@ -18,6 +18,8 @@
 import {expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 
+/** @typedef {import('../ext/js/study/subtitle-session.js').SubtitleSession} SubtitleSession */
+
 test('keeps shadow pause actions visible, repeats with R outside inputs, and cancels or finishes the countdown', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: '<div id="movie_player"><video></video><div class="ytp-right-controls"></div></div><div id="secondary-inner"></div><input>', url: 'https://www.youtube.com/watch?v=abcdefghijk'}});
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
@@ -30,9 +32,9 @@ test('keeps shadow pause actions visible, repeats with R outside inputs, and can
                       */
         disconnect() {}
     });
-    vi.stubGlobal('chrome', {runtime: {getURL: (p) => `chrome-extension://test/${p}`}});
+    vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ p) => `chrome-extension://test/${p}`}});
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events: [0, 3000].map((t) => ({tStartMs: t, dDurationMs: 3000, segs: [{utf8: 'A sentence to repeat.'}]}))})}));
-    const video = document.querySelector('video'); let paused = false;
+    const video = /** @type {HTMLVideoElement} */ (document.querySelector('video')); let paused = false;
     Object.defineProperty(video, 'paused', {get: () => paused});
     const play = vi.spyOn(video, 'play').mockImplementation(async () => {
         paused = false;
@@ -52,23 +54,23 @@ test('keeps shadow pause actions visible, repeats with R outside inputs, and can
         tick();
         video.currentTime = 2.98;
         tick();
-        const bar = document.querySelector('.o-shadow');
+        const bar = /** @type {HTMLElement} */ (document.querySelector('.o-shadow'));
         expect(bar.textContent).toContain('已暂停跟读'); expect(bar.textContent).toContain('3 秒');
-        document.querySelector('input').dispatchEvent(new KeyboardEvent('keydown', {key: 'r', bubbles: true}));
+        /** @type {HTMLInputElement} */ (document.querySelector('input')).dispatchEvent(new KeyboardEvent('keydown', {key: 'r', bubbles: true}));
         expect(play).not.toHaveBeenCalled();
         document.dispatchEvent(new KeyboardEvent('keydown', {key: 'r', bubbles: true}));
         expect(play).toHaveBeenCalledOnce(); expect(video.currentTime).toBe(0);
         tick();
         video.currentTime = 2.98;
         tick();
-        reader.session.acceptTranslation(reader.session.cues[0].id, '一句跟读用的句子。');
-        const translation = [...bar.querySelectorAll('button')].find((b) => b.textContent === '看译文');
+        /** @type {SubtitleSession} */ (reader.session).acceptTranslation(/** @type {SubtitleSession} */ (reader.session).cues[0].id, '一句跟读用的句子。');
+        const translation = /** @type {HTMLButtonElement} */ ([...bar.querySelectorAll('button')].find((b) => b.textContent === '看译文'));
         expect(translation).toBeDefined();
         translation.click();
         await vi.advanceTimersByTimeAsync(0);
         expect(bar.textContent).toContain('一句跟读用的句子。');
         await vi.advanceTimersByTimeAsync(3100); expect(paused).toBe(true);
-        [...bar.querySelectorAll('button')].find((b) => b.textContent === '空格 继续').click();
+        /** @type {HTMLButtonElement} */ ([...bar.querySelectorAll('button')].find((b) => b.textContent === '空格 继续')).click();
         video.currentTime = 3.1;
         tick();
         video.currentTime = 5.98;

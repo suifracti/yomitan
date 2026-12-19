@@ -57,7 +57,7 @@ afterEach(() => {
 
 describe('TextScanner Escape handler', () => {
     test('Escape reaches the frontend handler once', () => {
-        const onLookupKey = vi.fn(async () => true);
+        const onLookupKey = vi.fn(/** @type {(event: KeyboardEvent) => Promise<boolean>} */ (async () => true));
         createScanner(onLookupKey);
         press('Escape');
         expect(onLookupKey).toHaveBeenCalledTimes(1);

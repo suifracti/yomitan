@@ -34,8 +34,8 @@ test('model approval estimates only visible prose and remembers this website for
         const controller = new PageTranslate();
         const request = controller.approve('model');
         await vi.waitFor(() => expect(document.querySelector('.study-translation-confirm')).not.toBeNull());
-        expect(document.querySelector('.study-translation-confirm').textContent).toContain('9 Token');
-        document.querySelector('.study-translation-confirm button').click();
+        expect(/** @type {HTMLElement} */ (document.querySelector('.study-translation-confirm')).textContent).toContain('9 Token');
+        /** @type {HTMLButtonElement} */ (document.querySelector('.study-translation-confirm button')).click();
         expect(await request).toBe(true);
         const second = new PageTranslate();
         expect(await second.approve('model')).toBe(true);

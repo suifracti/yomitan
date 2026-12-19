@@ -30,46 +30,46 @@ test('keeps three video controls and three rare-setting groups, preserving old v
                       */
         disconnect() {}
     });
-    vi.stubGlobal('chrome', {runtime: {getURL: (p) => `chrome-extension://test/${p}`}});
+    vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ p) => `chrome-extension://test/${p}`}});
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events: [{tStartMs: 0, dDurationMs: 3000, segs: [{utf8: 'A sentence to learn.'}]}]})}));
     const reader = new YoutubeReader({prefs: {overlay: true, bilingual: true, blur: true, shadow: true, shadowRepeats: 5, merge: false}});
     const overlay = new YoutubeOverlay(reader);
     try {
-        const player = document.getElementById('movie_player');
-        player.getBoundingClientRect = () => ({left: 0, top: 0, right: 640, bottom: 360, width: 640, height: 360});
+        const player = /** @type {HTMLElement} */ (document.getElementById('movie_player'));
+        player.getBoundingClientRect = () => /** @type {DOMRect} */ ({left: 0, top: 0, right: 640, bottom: 360, width: 640, height: 360});
         reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en');
         overlay.start();
         reader.start();
         await vi.waitFor(() => expect(reader.session?.cues.length).toBe(1));
         // eslint-disable-next-line no-underscore-dangle
-        overlay._button.getBoundingClientRect = () => ({left: 560, top: 320, right: 608, bottom: 356, width: 48, height: 36});
+        /** @type {HTMLButtonElement} */ (overlay._button).getBoundingClientRect = () => /** @type {DOMRect} */ ({left: 560, top: 320, right: 608, bottom: 356, width: 48, height: 36});
         // eslint-disable-next-line no-underscore-dangle
         overlay._togglePanel(true);
         // eslint-disable-next-line no-underscore-dangle
-        const panel = overlay._panel;
+        const panel = /** @type {HTMLElement} */ (overlay._panel);
         // Three menus in the player: subtitles, shadowing and offset.
         expect(panel.querySelectorAll(':scope > .study-ui-select').length).toBe(3);
         const subtitleMode = /** @type {HTMLSelectElement} */ (panel.querySelector('select[data-subtitle-mode]'));
         expect(subtitleMode.value).toBe('blur');
-        expect(panel.querySelector('[data-shadow-mode]').value).toBe('5');
+        expect(/** @type {HTMLSelectElement} */ (panel.querySelector('[data-shadow-mode]')).value).toBe('5');
         expect(panel.querySelectorAll('select[data-engine],input,[data-download],[data-action]').length).toBe(0);
         subtitleMode.value = 'original'; subtitleMode.dispatchEvent(new Event('change'));
         expect([reader.prefs.overlay, reader.prefs.bilingual, reader.prefs.blur]).toEqual([true, false, false]);
-        const shadow = panel.querySelector('[data-shadow-mode]');
+        const shadow = /** @type {HTMLSelectElement} */ (panel.querySelector('[data-shadow-mode]'));
         shadow.value = '3';
         shadow.dispatchEvent(new Event('change'));
         expect(reader.prefs.shadowRepeats).toBe(3); expect(reader.prefs.shadow).toBe(true);
         // eslint-disable-next-line no-underscore-dangle
-        const menu = reader._view.menu;
+        const menu = /** @type {import('../ext/js/study/youtube-reader.js').ReaderView} */ (reader._view).menu;
         expect([...menu.querySelectorAll('legend')].map((n) => n.textContent)).toEqual(['翻译', '字幕处理', '文件']);
-        expect([...menu.querySelectorAll('[data-pref]')].map((n) => n.dataset.pref)).toEqual(['merge', 'aiSegment', 'resume']);
+        expect(/** @type {HTMLElement[]} */ ([...menu.querySelectorAll('[data-pref]')]).map((n) => n.dataset.pref)).toEqual(['merge', 'aiSegment', 'resume']);
         expect(menu.querySelector('[data-offset], [data-repeats]')).toBeNull();
-        expect(menu.querySelector('details summary').textContent).toBe('下载 ▾');
+        expect(/** @type {HTMLDetailsElement} */ (menu.querySelector('details summary')).textContent).toBe('下载 ▾');
         expect(Number.parseFloat(panel.style.left) + Number.parseFloat(panel.style.width)).toBeLessThanOrEqual(640);
         expect(Number.parseFloat(panel.style.bottom) + Number.parseFloat(panel.style.maxHeight)).toBeLessThanOrEqual(360);
         Object.defineProperty(document, 'fullscreenElement', {configurable: true, value: player}); document.dispatchEvent(new Event('fullscreenchange'));
-        expect(panel.querySelector('.p-note').hidden).toBe(true);
-        expect(getComputedStyle(panel.querySelector('.p-note')).display).toBe('none');
+        expect(/** @type {HTMLElement} */ (panel.querySelector('.p-note')).hidden).toBe(true);
+        expect(getComputedStyle(/** @type {HTMLElement} */ (panel.querySelector('.p-note'))).display).toBe('none');
     } finally {
         // eslint-disable-next-line no-underscore-dangle
         reader._reset();

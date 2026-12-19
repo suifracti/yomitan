@@ -84,8 +84,8 @@ test('official importer accepts bundled metadata and English definitions can be 
         const importer = new DictionaryImporter(new DictionaryImporterMediaLoader());
         const {result, errors} = await importer.importDictionary(database, await sample.generateAsync({type: 'arraybuffer'}), {prefixWildcardsSupported: false, yomitanVersion: '26.10.7.1'});
         expect(errors).toEqual([]);
-        expect(result.importSuccess).toBe(true);
-        const terms = await database.findTermsBulk([entries[0][0]], new Set([result.title]), 'exact');
+        expect(/** @type {import('dictionary-importer').Summary} */ (result).importSuccess).toBe(true);
+        const terms = await database.findTermsBulk([entries[0][0]], new Set([(/** @type {import('dictionary-importer').Summary} */ (result)).title]), 'exact');
         expect(terms.length).toBeGreaterThan(0);
         expect(terms[0].definitions).toEqual(entries[0][5]);
     } finally {

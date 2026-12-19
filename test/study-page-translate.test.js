@@ -28,10 +28,15 @@ test('long page blocks and pasted text send complete sentences to the same trans
     const original = /** @type {HTMLParagraphElement} */ (document.querySelector('p'));
     original.textContent = `${first} ${second}`;
     /** @typedef {{studyAction: string, data: {items?: {text: string}[]}}} TranslateMessage */
-    const sent = vi.fn((/** @type {TranslateMessage} */ message) => {
-        if (message.studyAction === 'subtitleSettings') { return {ok: true, value: {model: 'fixture', effort: 'low'}}; }
-        return {ok: true, value: {items: [{translation: '整句译文'}]}};
-    });
+    const sent = vi.fn(
+        /**
+         * @param {TranslateMessage} message
+         * @returns {object}
+         */ (message) => {
+            if (message.studyAction === 'subtitleSettings') { return {ok: true, value: {model: 'fixture', effort: 'low'}}; }
+            return {ok: true, value: {items: [{translation: '整句译文'}]}};
+        },
+    );
     vi.stubGlobal('chrome', {
         runtime: {sendMessage: async (/** @type {TranslateMessage} */ message) => sent(message)},
         storage: {local: {get: async () => ({studyTranslationPrefs: {engine: 'google'}})}},
@@ -70,13 +75,18 @@ test('restoring the page stops unsent chunks without interrupting the next trans
     const oldReply = deferPromise();
     /** @type {import('core').DeferredPromiseDetails<Reply|null>} */
     const currentReply = deferPromise();
-    const send = vi.fn(async (/** @type {{studyAction: string, data: {items?: {text: string}[]}}} */ message) => {
-        if (message.studyAction === 'subtitleSettings') { return {ok: true, value: {model: 'fixture', effort: 'low'}}; }
-        const text = message.data.items?.[0]?.text ?? '';
-        if (text.startsWith('First long paragraph.')) { return await oldReply.promise; }
-        if (text === 'Another paragraph.') { return await currentReply.promise; }
-        return {ok: true, value: {items: [{translation: '旧尾段不应发送'}]}};
-    });
+    const send = vi.fn(
+        /**
+         * @param {{studyAction: string, data: {items?: {text: string}[]}}} message
+         * @returns {Promise<object|null>}
+         */ async (message) => {
+            if (message.studyAction === 'subtitleSettings') { return {ok: true, value: {model: 'fixture', effort: 'low'}}; }
+            const text = message.data.items?.[0]?.text ?? '';
+            if (text.startsWith('First long paragraph.')) { return await oldReply.promise; }
+            if (text === 'Another paragraph.') { return await currentReply.promise; }
+            return {ok: true, value: {items: [{translation: '旧尾段不应发送'}]}};
+        },
+    );
     vi.stubGlobal('chrome', {
         runtime: {sendMessage: send},
         storage: {local: {get: async () => ({studyTranslationPrefs: {engine: 'google'}})}},
@@ -138,7 +148,13 @@ test('mixed-language blocks and selections use their source language, including 
     });
     vi.stubGlobal('chrome', {runtime: {sendMessage: async () => ({ok: true, value: {model: 'fixture', effort: 'low'}})}, storage: {local: {get: async () => ({studyTranslationPrefs: {engine: 'google'}})}}});
     const {PageTranslate} = await import('../ext/js/study/page-translate.js');
-    const translate = vi.fn(async (/** @type {string} */ text, /** @type {{language?: string}} */ options) => `${options.language}:${text}`);
+    const translate = vi.fn(
+        /**
+         * @param {string} text
+         * @param {{language?: string}} [options]
+         * @returns {Promise<string>}
+         */ async (text, options) => `${/** @type {{language?: string}} */ (options).language}:${text}`,
+    );
     const controller = new PageTranslate({translate});
     try {
         controller.prefs.mode = 'translation';
@@ -156,8 +172,8 @@ test('mixed-language blocks and selections use their source language, including 
         const quote = /** @type {HTMLElement} */ (document.getElementById('quote'));
         const range = document.createRange();
         range.selectNodeContents(quote);
-        Range.prototype.getBoundingClientRect = () => ({left: 10, right: 200, bottom: 20});
-        Range.prototype.getClientRects = () => [];
+        Range.prototype.getBoundingClientRect = () => /** @type {DOMRect} */ ({left: 10, right: 200, bottom: 20});
+        Range.prototype.getClientRects = () => /** @type {DOMRectList} */ (/** @type {ArrayLike<DOMRect>} */ ([]));
         window.getSelection()?.addRange(range);
         controller.showSelection();
         controller.selectionUi?.querySelector('button')?.click();
@@ -206,9 +222,14 @@ test('switching the global service cannot turn a free page request into an uncon
     /** @typedef {(reply: unknown) => void} ModelReply */
     /** @type {Receive} */
     let receive;
-    const sendModel = vi.fn((/** @type {ModelRequest} */ request) => ({
-        ok: true, result: {items: request.items.map(({id}) => ({id, translation: '模型译文'}))},
-    }));
+    const sendModel = vi.fn(
+        /**
+         * @param {ModelRequest} request
+         * @returns {object}
+         */ (request) => ({
+            ok: true, result: {items: request.items.map(({id}) => ({id, translation: '模型译文'}))},
+        }),
+    );
     const sender = {id: 'fixture', url: 'https://example.test/article', tab: {id: 7}, frameId: 0};
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify([['免费译文']]))));
     vi.stubGlobal('IntersectionObserver', class {
@@ -302,22 +323,27 @@ test('translates visible blocks and restores the exact original nodes in both mo
     const translate = vi.fn(async () => '你好，世界。');
     const controller = new PageTranslate({translate});
     try {
-        const original = document.querySelector('#source');
-        const link = original.querySelector('a');
+        const original = /** @type {HTMLElement} */ (document.querySelector('#source'));
+        const link = /** @type {HTMLAnchorElement} */ (original.querySelector('a'));
         const strong = original.querySelector('strong');
-        const clicked = vi.fn((/** @type {Event} */ event) => event.preventDefault());
+        const clicked = vi.fn(
+            /**
+             * @param {Event} event
+             * @returns {void}
+             */ (event) => event.preventDefault(),
+        );
         link.addEventListener('click', clicked);
         await controller.toggle();
         expect(observed).toContain(original);
         expect(observed).not.toContain(document.querySelector('nav'));
         await controller.translateNode(original);
-        const translation = document.querySelector('.study-page-translation');
-        expect(translation.firstChild.textContent).toBe('你好，世界。');
+        const translation = /** @type {HTMLElement} */ (document.querySelector('.study-page-translation'));
+        expect(/** @type {Text} */ (translation.firstChild).textContent).toBe('你好，世界。');
         controller.prefs.mode = 'translation';
         controller.paint();
         expect(original.classList.contains('study-original-hidden')).toBe(true);
         expect(translation.dataset.original).toBe('Hello world .');
-        const reveal = translation.querySelector('button');
+        const reveal = /** @type {HTMLButtonElement} */ (translation.querySelector('button'));
         expect(reveal?.getAttribute('aria-expanded')).toBe('false');
         reveal.click();
         expect(original.classList.contains('study-original-hidden')).toBe(false);
@@ -457,6 +483,7 @@ test('retries the same pinned selection with a newly chosen service after the se
     }});
     let selected = 'chrome';
     let finishWrite = () => {};
+    /** @type {[string, string|undefined][]} */
     const requests = [];
     vi.stubGlobal('chrome', {
         runtime: {sendMessage: async (/** @type {{studyAction: string, data?: {engine: string}}} */ message) => {

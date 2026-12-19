@@ -24,8 +24,10 @@ const head = '<head><style id="study-ui-style"></style></head>';
 
 test('level candidates exclude saved and function words, and page selection writes only unchecked words as known', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {html: head + '<p>We appreciate sophisticated architecture every day.</p>', url: 'https://example.test/article'}});
+    /** @typedef {{studyAction: string, data: {known?: {add?: string[], remove?: string[]}}}} WordMessage */
+    /** @type {WordMessage[]} */
     const calls = [];
-    vi.stubGlobal('chrome', {runtime: {sendMessage: async (message) => {
+    vi.stubGlobal('chrome', {runtime: {sendMessage: async (/** @type {WordMessage} */ message) => {
         calls.push(message);
         return {ok: true, value: message.studyAction === 'knownWords' ? {known: [], ignored: []} : true};
     }}});
@@ -36,20 +38,20 @@ test('level candidates exclude saved and function words, and page selection writ
     // eslint-disable-next-line no-underscore-dangle
     marks._levels = {we: [1, 1], appreciate: [3, 2000], sophisticated: [6, 9000], architecture: [3, 4000]}; marks._glosses = {appreciate: '欣赏', sophisticated: '复杂的', architecture: '建筑'};
     // eslint-disable-next-line no-underscore-dangle
-    marks._words = {architecture: {s: 'learning'}}; marks._highlights = {possible: new Set(), learning: new Set()};
+    marks._words = {architecture: {s: 'learning'}}; marks._highlights = {possible: /** @type {Highlight} */ (new Set()), learning: /** @type {Highlight} */ (new Set())};
     try {
         // eslint-disable-next-line no-underscore-dangle
-        marks._mark(document.querySelector('p').firstChild); expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate', 'sophisticated']);
-        await marks.openPageWords(); document.querySelector('#study-page-words input').checked = true;
-        const done = [...document.querySelectorAll('#study-page-words button')].find((n) => n.textContent === '完成'); done.click();
+        marks._mark(/** @type {Text} */ (/** @type {HTMLParagraphElement} */ (document.querySelector('p')).firstChild)); expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate', 'sophisticated']);
+        await marks.openPageWords(); /** @type {HTMLInputElement} */ (document.querySelector('#study-page-words input')).checked = true;
+        const done = /** @type {HTMLButtonElement} */ ([...document.querySelectorAll('#study-page-words button')].find((n) => n.textContent === '完成')); done.click();
         await vi.waitFor(() => expect(calls.some((c) => c.studyAction === 'knownWords' && c.data.known?.add?.includes('sophisticated'))).toBe(true));
         expect(calls.some((c) => c.studyAction === 'pageWordsSave')).toBe(false);
-        [...document.querySelectorAll('[role=status] button')].find((b) => b.textContent === '撤销').click();
+        /** @type {HTMLButtonElement} */ ([...document.querySelectorAll('[role=status] button')].find((b) => b.textContent === '撤销')).click();
         await vi.waitFor(() => expect(calls.some((c) => c.data.known?.remove?.includes('sophisticated'))).toBe(true));
         // eslint-disable-next-line no-underscore-dangle
         marks._words.sophisticated = {s: 'ignored'};
         // eslint-disable-next-line no-underscore-dangle
-        marks._mark(document.querySelector('p').firstChild);
+        marks._mark(/** @type {Text} */ (/** @type {HTMLParagraphElement} */ (document.querySelector('p')).firstChild));
         expect(marks.pageWords().map((r) => r.word)).toEqual(['appreciate']);
     } finally { vi.unstubAllGlobals(); await env.teardown(global); }
 });
@@ -98,11 +100,11 @@ test('page words follow live occurrences and do not submit a stale panel', async
     vi.stubGlobal('CSS', {highlights: new Map()});
     vi.stubGlobal('Highlight', Set);
     vi.stubGlobal('chrome', {
-        runtime: {sendMessage, getURL: (path) => path},
+        runtime: {sendMessage, getURL: (/** @type {string} */ path) => path},
         storage: {local: {get: async () => ({studyWordMarks: {encounters: false}})}, onChanged: {addListener() {}}},
     });
     const levels = {appreciate: [3, 2000], architecture: [3, 4000], facade: [6, 9000]};
-    vi.stubGlobal('fetch', async (url) => new Response(JSON.stringify(url.endsWith('word-levels.json') ? levels : {})));
+    vi.stubGlobal('fetch', async (/** @type {string} */ url) => new Response(JSON.stringify(url.endsWith('word-levels.json') ? levels : {})));
     const {WordMarks} = await import('../ext/js/study/word-marks.js');
     const marks = new WordMarks();
     try {
@@ -113,20 +115,20 @@ test('page words follow live occurrences and do not submit a stale panel', async
         second.remove();
         expect(listedSentence()).toBe('I appreciate the quiet.');
 
-        const updated = last.firstChild;
+        const updated = /** @type {Text} */ (last.firstChild);
         updated.data = 'The facade is unique.';
         expect(marks.pageWords().map(({word}) => word)).toEqual(['appreciate']);
         await vi.waitFor(() => expect(marks.pageWords().some(({word}) => word === 'facade')).toBe(true));
         await marks.openPageWords();
-        first.querySelector('a').firstChild.data = 'silence';
-        document.querySelector('#study-page-words input').checked = true;
-        const button = [...document.querySelectorAll('#study-page-words button')].find((node) => node.textContent === '完成');
+        /** @type {Text} */ (/** @type {HTMLAnchorElement} */ (first.querySelector('a')).firstChild).data = 'silence';
+        /** @type {HTMLInputElement} */ (document.querySelector('#study-page-words input')).checked = true;
+        const button = /** @type {HTMLButtonElement} */ ([...document.querySelectorAll('#study-page-words button')].find((node) => node.textContent === '完成'));
         button.click();
         expect(sendMessage).not.toHaveBeenCalled();
         expect(button.textContent).toBe('重新读取本页');
         button.click();
         await vi.waitFor(() => expect(document.querySelector('#study-page-words section')?.textContent).toContain('I appreciate the silence.'));
-        expect(document.querySelector('#study-page-words').textContent).toContain('The facade is unique.');
+        expect(/** @type {HTMLElement} */ (document.querySelector('#study-page-words')).textContent).toContain('The facade is unique.');
     } finally {
         // eslint-disable-next-line no-underscore-dangle -- Stop mutation callbacks before tearing down the document.
         marks._reset();
@@ -149,7 +151,7 @@ test('page word confirmation keeps the clicked choices and stops before writing 
     vi.stubGlobal('CSS', {highlights: new Map()});
     vi.stubGlobal('Highlight', Set);
     vi.stubGlobal('chrome', {
-        runtime: {sendMessage, getURL: (path) => path},
+        runtime: {sendMessage, getURL: (/** @type {string} */ path) => path},
         storage: {local: {get: async () => ({studyWordMarks: {encounters: false}})}, onChanged: {addListener() {}}},
     });
     const levels = {appreciate: [3, 2000], architecture: [3, 4000]};
@@ -160,17 +162,17 @@ test('page word confirmation keeps the clicked choices and stops before writing 
         await marks.start();
         await vi.waitFor(() => expect(marks.pageWords()).toHaveLength(2));
         await marks.openPageWords();
-        const panelButton = (/** @type {string} */ label) => [...document.querySelectorAll('#study-page-words button')].find((button) => button.textContent === label);
-        const [first, second] = document.querySelectorAll('#study-page-words button[role="switch"]');
+        const panelButton = (/** @type {string} */ label) => /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll('#study-page-words button')]).find((button) => button.textContent === label);
+        const [first, second] = /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll('#study-page-words button[role="switch"]'));
         first.click();
         panelButton('完成')?.click();
         second.click();
         read.resolve();
-        const notice = await vi.waitFor(() => {
+        const notice = /** @type {HTMLElement} */ (await vi.waitFor(() => {
             const node = document.querySelector('[role="status"]');
             expect(node?.textContent).toContain('准备保存 1 条笔记');
             return node;
-        });
+        }));
         expect(sendMessage).toHaveBeenCalledWith({studyAction: 'knownWords', data: {known: {add: ['architecture']}}});
         notice.querySelector('button')?.click();
         await vi.waitFor(() => expect(document.querySelector('[role="status"]')).toBeNull());

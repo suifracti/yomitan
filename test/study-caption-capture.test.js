@@ -16,11 +16,13 @@
  */
 
 // Exercise caption loading and track changes with controlled player responses.
-/* eslint-disable no-underscore-dangle */
 
 import {expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 import {installReaderStorage} from './mocks/study-reader-storage.js';
+
+/** @typedef {import('../ext/js/study/subtitle-session.js').SubtitleSession} SubtitleSession */
+/** @typedef {import('../ext/js/study/youtube-reader.js').ReaderView} ReaderView */
 
 /**
  * @param {string} url
@@ -44,30 +46,42 @@ test('selects captured tracks before English fallback and finally refetch', asyn
         const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
         const reader = new YoutubeReader({prefs: {enabled: false, merge: false, aiSegment: false}, call: async () => []});
         reader.start();
+        // eslint-disable-next-line no-underscore-dangle
         reader._videoId = 'abcdefghijk';
         const english = new URL('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en&kind=asr');
         const french = new URL(english); french.searchParams.set('lang', 'fr');
         capture(english.href, body);
         capture(french.href, body.replace('So in college,', 'À l’université,'));
-        reader._view = {load: document.createElement('button'), root: document.createElement('div')};
+        // eslint-disable-next-line no-underscore-dangle
+        reader._view = /** @type {ReaderView} */ ({load: document.createElement('button'), root: /** @type {HTMLElement} */ (document.createElement('div'))});
         const find = vi.spyOn(reader, '_findCaptionUrl').mockImplementation(async () => new URL(french));
         vi.spyOn(reader, '_status').mockImplementation(() => {});
         vi.spyOn(reader, '_present').mockImplementation(() => {});
         vi.spyOn(reader, '_restoreVideoState').mockResolvedValue();
+        // eslint-disable-next-line no-underscore-dangle
         await reader._load(0);
         expect(fetcher).not.toHaveBeenCalled();
-        expect(reader._rawSession.cues[0].text).toBe('À l’université,');
+        // eslint-disable-next-line no-underscore-dangle
+        expect(/** @type {SubtitleSession} */ (reader._rawSession).cues[0].text).toBe('À l’université,');
+        // eslint-disable-next-line no-underscore-dangle
         expect(reader._view.root.dataset).toMatchObject({captionSource: 'capture', captionTrack: 'fr|asr'});
         const arabic = new URL(english); arabic.searchParams.set('lang', 'ar');
         find.mockImplementation(async () => new URL(arabic));
+        // eslint-disable-next-line no-underscore-dangle
         await reader._load(0);
         expect(fetcher).not.toHaveBeenCalled();
-        expect(reader._rawSession.cues[0].text).toBe('So in college,');
-        expect(reader._rawSession.source.language).toBe('en');
+        // eslint-disable-next-line no-underscore-dangle
+        expect(/** @type {SubtitleSession} */ (reader._rawSession).cues[0].text).toBe('So in college,');
+        // eslint-disable-next-line no-underscore-dangle
+        expect(/** @type {SubtitleSession} */ (reader._rawSession).source.language).toBe('en');
+        // eslint-disable-next-line no-underscore-dangle
         expect(reader._view.root.dataset).toMatchObject({captionSource: 'capture', captionTrack: 'en|asr'});
+        // eslint-disable-next-line no-underscore-dangle
         reader._capturedCaptions.clear();
+        // eslint-disable-next-line no-underscore-dangle
         await reader._load(0);
         expect(fetcher).toHaveBeenCalledTimes(1);
+        // eslint-disable-next-line no-underscore-dangle
         expect(reader._view.root.dataset).toMatchObject({captionSource: 'refetch', captionTrack: 'ar|asr'});
     } finally {
         vi.unstubAllGlobals();
@@ -93,25 +107,34 @@ test('does not publish an old video after its track preference finishes saving',
     vi.stubGlobal('fetch', async () => new Response(body));
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const reader = new YoutubeReader({prefs: {merge: false, aiSegment: false}, call: async () => [{baseUrl: url.href, languageCode: 'en', vssId: '.en'}]});
+    // eslint-disable-next-line no-underscore-dangle
     reader._videoId = 'abcdefghijk';
-    reader._view = {load: document.createElement('button'), root: document.createElement('div')};
+    // eslint-disable-next-line no-underscore-dangle
+    reader._view = /** @type {ReaderView} */ ({load: document.createElement('button'), root: /** @type {HTMLElement} */ (document.createElement('div'))});
     vi.spyOn(reader, '_findCaptionUrl').mockResolvedValue(url);
     vi.spyOn(reader, '_status').mockImplementation(() => {});
     const present = vi.spyOn(reader, '_present').mockImplementation(() => {});
     vi.spyOn(reader, '_restoreVideoState').mockResolvedValue();
     try {
+        // eslint-disable-next-line no-underscore-dangle
         const loading = reader._load(0);
         await started;
+        // eslint-disable-next-line no-underscore-dangle
         reader._reset();
+        // eslint-disable-next-line no-underscore-dangle
         reader._videoId = 'zyxwvutsrqp';
-        reader._view = {load: document.createElement('button'), root: document.createElement('div')};
+        // eslint-disable-next-line no-underscore-dangle
+        reader._view = /** @type {ReaderView} */ ({load: document.createElement('button'), root: /** @type {HTMLElement} */ (document.createElement('div'))});
         release();
         await loading;
+        // eslint-disable-next-line no-underscore-dangle
         expect(reader._rawSession).toBeNull();
         expect(present).not.toHaveBeenCalled();
+        // eslint-disable-next-line no-underscore-dangle
         expect(reader._view.root.dataset.captionSource).toBeUndefined();
     } finally {
         release();
+        // eslint-disable-next-line no-underscore-dangle
         reader._reset();
         vi.unstubAllGlobals();
         await env.teardown(global);
@@ -130,7 +153,9 @@ test('switching tracks during translation releases the new track and discards th
     /** @type {() => void} */
     let release = () => {};
     const oldReply = new Promise((resolve) => { release = () => resolve(void 0); });
+    /** @type {{language: string, requestId: string}[]} */
     const languages = [];
+    /** @type {string[]} */
     const cancelled = [];
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const reader = new YoutubeReader({
@@ -140,7 +165,7 @@ test('switching tracks during translation releases the new track and discards th
                 return urls.map((baseUrl, i) => ({baseUrl, languageCode: i ? 'fr' : 'en', vssId: i ? '.fr' : '.en'}));
             }
             if (action === 'subtitleSettings') { return {model: 'fixture', effort: 'low'}; }
-            if (action === 'subtitleCancel') { cancelled.push(data.requestId); }
+            if (action === 'subtitleCancel') { cancelled.push(/** @type {{requestId: string}} */ (data).requestId); }
             if (action !== 'subtitleTranslate') { return []; }
             const {language, items, requestId} = /** @type {{language: string, items: {id: string}[], requestId: string}} */ (data);
             languages.push({language, requestId});
@@ -157,6 +182,7 @@ test('switching tracks during translation releases the new track and discards th
             {tStartMs: 0, dDurationMs: 1000, segs: [{utf8: 'La mauvaise piste.'}]},
         ]}));
         const button = /** @type {HTMLButtonElement} */ (document.querySelector('.r-translate'));
+        // eslint-disable-next-line no-underscore-dangle
         const original = reader._translate(false, true);
         await vi.waitFor(() => expect(languages.map((x) => x.language)).toEqual(['en']));
         expect(button.disabled).toBe(true);
@@ -180,6 +206,7 @@ test('switching tracks during translation releases the new track and discards th
         select.dispatchEvent(new Event('change'));
         await vi.waitFor(() => expect(reader.session?.source.language).toBe('en'));
         reader.updatePrefs({engine: 'model'});
+        // eslint-disable-next-line no-underscore-dangle
         const pending = reader._translate(false, true);
         const consent = await vi.waitFor(() => {
             const approve = /** @type {HTMLButtonElement|null} */ (document.querySelector('.study-translation-confirm button'));
@@ -205,6 +232,7 @@ test('switching tracks during translation releases the new track and discards th
         expect(select.value).toBe(reader.session?.source.trackKey);
     } finally {
         release();
+        // eslint-disable-next-line no-underscore-dangle
         reader._reset();
         vi.unstubAllGlobals();
         await env.teardown(global);
@@ -249,10 +277,9 @@ test('an imported subtitle stays active when the earlier website request finishe
         expect(reader.session?.source.acquisition).toBe('provider');
     } finally {
         release();
+        // eslint-disable-next-line no-underscore-dangle
         reader._reset();
         vi.unstubAllGlobals();
         await env.teardown(global);
     }
 });
-
-/* eslint-enable no-underscore-dangle */

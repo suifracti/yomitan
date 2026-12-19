@@ -23,19 +23,19 @@ test('only explicitly mounted study controls are enhanced, without mutation feed
     try {
         const {enhanceStudyUi} = await import('../ext/js/study/study-ui.js');
         expect(document.querySelector('.study-ui-select')).toBeNull();
-        const panel = document.querySelector('section');
+        const panel = /** @type {HTMLElement} */ (document.querySelector('section'));
         enhanceStudyUi(panel);
         enhanceStudyUi(panel);
-        const select = panel.querySelector('select');
+        const select = /** @type {HTMLSelectElement} */ (panel.querySelector('select'));
         select.value = 'b';
         select.dispatchEvent(new Event('study-ui-sync'));
-        panel.querySelector('.study-ui-switch button').click();
+        /** @type {HTMLButtonElement} */ (panel.querySelector('.study-ui-switch button')).click();
         await new Promise((resolve) => { setTimeout(resolve, 10); });
         expect(panel.querySelectorAll('.study-ui-select')).toHaveLength(1);
-        expect(panel.querySelector('.su-value').textContent).toBe('B ›');
-        expect(panel.querySelector('input').checked).toBe(true);
-        expect(document.querySelector('#website').parentElement).toBe(document.body);
-        expect(document.querySelector('#website-check').parentElement).toBe(document.body);
+        expect(/** @type {HTMLElement} */ (panel.querySelector('.su-value')).textContent).toBe('B ›');
+        expect(/** @type {HTMLInputElement} */ (panel.querySelector('input')).checked).toBe(true);
+        expect(/** @type {HTMLElement} */ (document.querySelector('#website')).parentElement).toBe(document.body);
+        expect(/** @type {HTMLElement} */ (document.querySelector('#website-check')).parentElement).toBe(document.body);
     } finally {
         await env.teardown(global);
     }

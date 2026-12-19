@@ -110,6 +110,7 @@ test('loads the player caption request read-only and keeps sentences per caption
 });
 
 test('explicit batch translation stays on its original rows and reaches the ordinary word-card context', async () => {
+    /** @type {string[]} */
     const calls = [];
     vi.stubGlobal('fetch', async () => ({ok: true, status: 200, text: async () => timedText}));
     const reader = new YoutubeReader({prefs: {merge: false, engine: 'model'},
@@ -127,21 +128,21 @@ test('explicit batch translation stays on its original rows and reaches the ordi
     reader.start();
     reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en');
     await vi.waitFor(() => expect(document.querySelector('#study-yt-reader .r-load')).not.toBe(null));
-    document.querySelector('#study-yt-reader .r-load').click();
+    /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-load')).click();
     await vi.waitFor(() => expect(document.querySelectorAll('#study-yt-reader .r-cue')).toHaveLength(3));
     // Loading may read track lists and claim listening progress, but never asks for a translation.
     const translationCalls = () => calls.filter((action) => action.startsWith('subtitle'));
     expect(translationCalls()).toEqual([]);
-    document.querySelector('video').currentTime = 0;
-    document.querySelector('#study-yt-reader .r-translate').click();
+    /** @type {HTMLVideoElement} */ (document.querySelector('video')).currentTime = 0;
+    /** @type {HTMLButtonElement} */ (document.querySelector('#study-yt-reader .r-translate')).click();
     await approveFullTranslation();
-    await vi.waitFor(() => expect([...document.querySelectorAll('.r-translation')].filter((r) => r.textContent.startsWith('译文'))).toHaveLength(3));
+    await vi.waitFor(() => expect([...document.querySelectorAll('.r-translation')].filter((r) => /** @type {string} */ (r.textContent).startsWith('译文'))).toHaveLength(3));
     const {youtubeStudyContext} = await import('../ext/js/study/youtube-study-context.js');
-    const node = document.querySelectorAll('#study-yt-reader .r-text')[1].firstChild;
+    const node = /** @type {Text} */ (document.querySelectorAll('#study-yt-reader .r-text')[1].firstChild);
     const range = document.createRange();
     range.setStart(node, 4);
     range.setEnd(node, 9);
-    const source = youtubeStudyContext.read(range);
+    const source = /** @type {NonNullable<ReturnType<import('../ext/js/study/youtube-study-context.js').YoutubeStudyContext['read']>>} */ (youtubeStudyContext.read(range));
     expect(source.videoTime).toBe(1);
     expect(source.translation).toBe('译文 1');
     expect(source.url).toContain('t=1s');

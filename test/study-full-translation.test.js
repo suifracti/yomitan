@@ -19,30 +19,35 @@ import {expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 import {confirmTranslation} from '../ext/js/study/translation-confirm.js';
 
+/** @typedef {import('../ext/js/study/youtube-reader.js').ReaderView} ReaderView */
+
 test('translates the full track forward then back, keeps progress on cancel, and confirms the model only once', async () => {
     const env = await builtinEnvironments.jsdom.setup(global, {jsdom: {url: 'https://www.youtube.com/watch?v=abcdefghijk', html: '<div id="movie_player"><video></video></div><div id="secondary-inner"></div>'}});
     const {YoutubeReader} = await import('../ext/js/study/youtube-reader.js');
     const cues = Array.from({length: 20}, (_, i) => ({tStartMs: i * 1000, dDurationMs: 1000, segs: [{utf8: `Sentence number ${i}.`}]}));
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events: cues})}));
-    vi.stubGlobal('chrome', {runtime: {getURL: (p) => `chrome-extension://test/${p}`}});
+    vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ p) => `chrome-extension://test/${p}`}});
+    /** @type {string[][]} */
     const batches = [];
+    /** @type {(() => void)|undefined} */
     let release;
+    /** @type {Promise<void>} */
     const blocked = new Promise((resolve) => { release = resolve; });
     const reader = new YoutubeReader({prefs: {merge: false, engine: 'model'},
-        call: async (/** @type {string} */ action, /** @type {{items: {id: string}[]}} */ data) => {
+        call: async (action, data) => {
             if (action === 'subtitleSettings') { return {model: 'test-model', effort: 'low'}; }
             if (action === 'subtitleTranslate') {
-                batches.push(data.items.map((item) => item.id));
+                batches.push(/** @type {{items: {id: string}[]}} */ (data).items.map((item) => item.id));
                 if (batches.length === 2) { await blocked; }
-                return {items: data.items.map((item) => ({id: item.id, translation: `译文 ${item.id}`}))};
+                return {items: /** @type {{items: {id: string}[]}} */ (data).items.map((item) => ({id: item.id, translation: `译文 ${item.id}`}))};
             }
             return true;
         }});
     try {
         reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en'); reader.start();
         await vi.waitFor(() => expect(reader.session?.cues.length).toBe(20));
-        const session = reader.session;
-        document.querySelector('video').currentTime = 10;
+        const session = /** @type {import('../ext/js/study/subtitle-session.js').SubtitleSession} */ (reader.session);
+        /** @type {HTMLVideoElement} */ (document.querySelector('video')).currentTime = 10;
         // eslint-disable-next-line no-underscore-dangle
         const run = reader._translate(false, true);
         const prompt = await vi.waitFor(() => {
@@ -55,8 +60,8 @@ test('translates the full track forward then back, keeps progress on cancel, and
         expect(await otherApproval).toBe(false);
         await vi.waitFor(() => expect(batches.length).toBe(2));
         // eslint-disable-next-line no-underscore-dangle
-        reader._view.cancel.click();
-        release();
+        /** @type {ReaderView} */ (reader._view).cancel.click();
+        /** @type {() => void} */ (release)();
         await run;
         expect(session.progress().translated).toBe(8);
         const translate = /** @type {HTMLButtonElement|null} */ (document.querySelector('.r-translate'));
@@ -69,10 +74,10 @@ test('translates the full track forward then back, keeps progress on cancel, and
         expect(batches[0]).toEqual(session.cues.slice(10, 18).map((c) => c.id));
         expect(batches.at(-1)).toEqual(session.cues.slice(6, 10).map((c) => c.id));
         // eslint-disable-next-line no-underscore-dangle
-        expect(reader._view.progress.textContent).toBe('已翻译 20/20');
+        expect(/** @type {ReaderView} */ (reader._view).progress.textContent).toBe('已翻译 20/20');
         expect(document.querySelector('.study-translation-confirm')).toBeNull();
     } finally {
-        release();
+        /** @type {() => void} */ (release)();
         // eslint-disable-next-line no-underscore-dangle
         reader._reset();
         vi.unstubAllGlobals();

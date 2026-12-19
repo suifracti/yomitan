@@ -178,13 +178,18 @@ test('my records opens two senses of the same sentence by their saved IDs', asyn
         ...(i === 0 ? {cards: [{noteId: 42, kind: 'context', front: 'How much did they charge?'}]} : {}),
     }));
     const other = {...notes[0], id: '3'.repeat(32), entry: {...notes[0].entry, word: 'charges', lemma: 'charge', sentence: 'She charges by the hour.'}};
-    const call = vi.fn(async (/** @type {string} */ action) => {
-        if (action === 'libraryList') {
-            return {canSearch: true, total: 3, items: [...notes, other], focusIds: notes.map(({id}) => id), focusTotal: 2, focusComplete: true, ankiNoteIds: [42]};
-        }
-        if (action === 'libraryMemory') { return {anki: {status: 'complete', total: 1, items: [{noteId: 42, fields: {Word: 'charge'}}]}}; }
-        throw new Error(`Unexpected action: ${action}`);
-    });
+    const call = vi.fn(
+        /**
+         * @param {string} action
+         * @returns {Promise<object>}
+         */ async (action) => {
+            if (action === 'libraryList') {
+                return {canSearch: true, total: 3, items: [...notes, other], focusIds: notes.map(({id}) => id), focusTotal: 2, focusComplete: true, ankiNoteIds: [42]};
+            }
+            if (action === 'libraryMemory') { return {anki: {status: 'complete', total: 1, items: [{noteId: 42, fields: {Word: 'charge'}}]}}; }
+            throw new Error(`Unexpected action: ${action}`);
+        },
+    );
     vi.stubGlobal('ResizeObserver', class {
         /** Layout is not measured in this DOM fixture. */
         observe() {}
@@ -259,11 +264,11 @@ test('opens settings through the background and keeps video and settings engine 
         await prepareSubtitleSettings(document);
         const picker = translationEngineSelect((engine) => { void writeSubtitlePrefs({engine}); });
         document.body.append(picker);
-        const select = picker.querySelector('select');
+        const select = /** @type {HTMLSelectElement} */ (picker.querySelector('select'));
         select.value = 'model';
         select.dispatchEvent(new Event('change'));
-        await vi.waitFor(() => expect(document.querySelector('[data-translation-model]').hidden).toBe(false));
-        expect(document.querySelector('select[name=subtitle-engine]').value).toBe('model');
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (document.querySelector('[data-translation-model]')).hidden).toBe(false));
+        expect(/** @type {HTMLSelectElement} */ (document.querySelector('select[name=subtitle-engine]')).value).toBe('model');
         expect(document.querySelectorAll('select[name=subtitle-engine]').length).toBe(1);
         expect(document.querySelectorAll('input[name=subtitle-engine]').length).toBe(0);
         expect(stored.studyTranslationPrefs.engine).toBe('model');

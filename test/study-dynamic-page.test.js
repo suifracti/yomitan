@@ -39,9 +39,14 @@ test('fast scrolling skips queued offscreen paragraphs before starting the new v
     const {PageTranslate} = await import('../ext/js/study/page-translate.js');
     /** @type {(() => void)[]} */
     const finish = [];
-    const translate = vi.fn((/** @type {string} */ text) => /** @type {Promise<string>} */ (new Promise((resolve) => {
-        finish.push(() => resolve('译：' + text));
-    })));
+    const translate = vi.fn(
+        /**
+         * @param {string} text
+         * @returns {Promise<string>}
+         */ (text) => /** @type {Promise<string>} */ (new Promise((resolve) => {
+            finish.push(() => resolve('译：' + text));
+        })),
+    );
     const controller = new PageTranslate({translate});
     try {
         await controller.toggle();
@@ -138,7 +143,7 @@ test('active page translation follows new comments, revealed replies and reused 
         /** @param {Element} target */
         observe(target) {
             if (!target.closest('[hidden]')) {
-                queueMicrotask(() => this.callback(/** @type {IntersectionObserverEntry[]} */ ([{target, isIntersecting: true}]), /** @type {IntersectionObserver} */ (this)));
+                queueMicrotask(() => this.callback(/** @type {IntersectionObserverEntry[]} */ ([{target, isIntersecting: true}]), /** @type {IntersectionObserver} */ (/** @type {unknown} */ (this))));
             }
         }
 
@@ -152,27 +157,27 @@ test('active page translation follows new comments, revealed replies and reused 
     const controller = new PageTranslate({translate: async (text) => '译：' + text});
     try {
         await controller.toggle();
-        const comment = document.querySelector('#comment');
-        await vi.waitFor(() => expect(comment.nextElementSibling.textContent).toBe('译：A first comment.'));
+        const comment = /** @type {HTMLElement} */ (document.querySelector('#comment'));
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (comment.nextElementSibling).textContent).toBe('译：A first comment.'));
         const firstTranslation = /** @type {Element} */ (comment.nextElementSibling);
         let previousWrites = 0;
         const observer = new MutationObserver((records) => { previousWrites += records.length; });
         observer.observe(firstTranslation, {attributeFilter: ['data-only']});
         const later = document.createElement('p');
         later.textContent = 'A later comment.';
-        document.querySelector('main').append(later);
-        document.querySelector('section').hidden = false;
-        await vi.waitFor(() => expect(later.nextElementSibling.textContent).toBe('译：A later comment.'));
-        await vi.waitFor(() => expect(document.querySelector('#reply').nextElementSibling.textContent).toBe('译：A hidden reply.'));
+        /** @type {HTMLElement} */ (document.querySelector('main')).append(later);
+        /** @type {HTMLElement} */ (document.querySelector('section')).hidden = false;
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (later.nextElementSibling).textContent).toBe('译：A later comment.'));
+        await vi.waitFor(() => expect(/** @type {Element} */ (/** @type {HTMLElement} */ (document.querySelector('#reply')).nextElementSibling).textContent).toBe('译：A hidden reply.'));
         observer.disconnect();
         expect(comment.nextElementSibling).toBe(firstTranslation);
         expect(previousWrites).toBe(0);
-        comment.querySelector('span').textContent = 'An updated comment.';
-        await vi.waitFor(() => expect(comment.nextElementSibling.textContent).toBe('译：An updated comment.'));
+        /** @type {HTMLSpanElement} */ (comment.querySelector('span')).textContent = 'An updated comment.';
+        await vi.waitFor(() => expect(/** @type {HTMLElement} */ (comment.nextElementSibling).textContent).toBe('译：An updated comment.'));
         controller.stop();
         const stopped = document.createElement('p');
         stopped.textContent = 'After stopping.';
-        document.querySelector('main').append(stopped);
+        /** @type {HTMLElement} */ (document.querySelector('main')).append(stopped);
         await new Promise((resolve) => { setTimeout(resolve, 10); });
         expect(document.querySelector('.study-page-translation')).toBeNull();
     } finally {

@@ -52,7 +52,7 @@ function makeNavigationRoot() {
             <section data-settings-category-panel="interface"></section>
             <section data-settings-category-panel="advanced"></section>
         </main>`;
-    return document.querySelector('#settings-root');
+    return /** @type {HTMLElement} */ (document.querySelector('#settings-root'));
 }
 
 /** @returns {HTMLElement} */
@@ -112,16 +112,16 @@ describe('unified settings navigation', () => {
         const root = makeNavigationRoot();
         window.history.replaceState(null, '', '/settings.html#interface');
         prepareSettingsNavigation(root);
-        const visible = () => [...root.querySelectorAll('[data-settings-category-panel]')].filter((panel) => !panel.hidden);
+        const visible = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[data-settings-category-panel]')]).filter((panel) => !panel.hidden);
         expect(visible().map((panel) => panel.dataset.settingsCategoryPanel)).toEqual(['interface']);
-        expect(root.ownerDocument.querySelector('[data-settings-category-link=interface]').getAttribute('aria-current')).toBe('page');
+        expect(/** @type {HTMLElement} */ (root.ownerDocument.querySelector('[data-settings-category-link=interface]')).getAttribute('aria-current')).toBe('page');
 
-        const draft = root.querySelector('#library-directory');
+        const draft = /** @type {HTMLInputElement} */ (root.querySelector('#library-directory'));
         draft.value = 'English/notes-in-progress';
         window.history.replaceState(null, '', '/settings.html#ai');
         window.dispatchEvent(new HashChangeEvent('hashchange'));
         expect(visible().map((panel) => panel.dataset.settingsCategoryPanel)).toEqual(['ai']);
-        expect(root.ownerDocument.querySelector('[data-settings-category-link=ai]').getAttribute('aria-current')).toBe('page');
+        expect(/** @type {HTMLElement} */ (root.ownerDocument.querySelector('[data-settings-category-link=ai]')).getAttribute('aria-current')).toBe('page');
         window.history.replaceState(null, '', '/settings.html#save');
         window.dispatchEvent(new HashChangeEvent('hashchange'));
         expect(visible().map((panel) => panel.dataset.settingsCategoryPanel)).toEqual(['save']);
@@ -147,27 +147,27 @@ describe('unified settings navigation', () => {
         await first;
 
         expect(mocks.studyCall.mock.calls.map(([action]) => action)).toEqual(['settings']);
-        expect(root.querySelector('#status').textContent).toContain('本地设置已读取');
+        expect(/** @type {HTMLElement} */ (root.querySelector('#status')).textContent).toContain('本地设置已读取');
         expect(outsideStatus.textContent).toBe('outside');
     });
 
     test('canonical settings page has six panels and no learning-settings iframe', () => {
         const html = readFileSync(resolve(process.cwd(), 'ext/settings.html'), 'utf8');
         const page = new DOMParser().parseFromString(html, 'text/html');
-        const panels = [...page.querySelectorAll('[data-settings-category-panel]')];
+        const panels = /** @type {HTMLElement[]} */ ([...page.querySelectorAll('[data-settings-category-panel]')]);
         expect(panels.map((panel) => panel.dataset.settingsCategoryPanel)).toEqual(['lookup', 'ai', 'save', 'audio', 'interface', 'advanced']);
         expect(page.querySelector('#study-settings-frame')).toBeNull();
         expect(page.querySelector('#library-settings-form')).not.toBeNull();
-        expect(page.querySelector('details#legacy-anki-settings')?.open).toBe(false);
+        expect(/** @type {HTMLDetailsElement|null} */ (page.querySelector('details#legacy-anki-settings'))?.open).toBe(false);
         expect(page.querySelector('[data-settings-category-panel=save] #anki')).not.toBeNull();
         expect(page.querySelector('[data-settings-category-panel=ai] #status')).not.toBeNull();
         expect(page.querySelector('[data-settings-category-panel=save] #status')).toBeNull();
-        expect(page.querySelector('#library-save-state').textContent).toBe('尚未读取');
-        expect(page.querySelector('.deck-routing-details').open).toBe(false);
+        expect(/** @type {HTMLElement} */ (page.querySelector('#library-save-state')).textContent).toBe('尚未读取');
+        expect(/** @type {HTMLDetailsElement} */ (page.querySelector('.deck-routing-details')).open).toBe(false);
         expect(page.querySelector('[data-settings-category-panel=advanced] #anki')).toBeNull();
-        expect(page.querySelector('[data-settings-category-panel=advanced] #advanced-checkbox')?.dataset.setting).toBe('general.showAdvanced');
-        expect(page.querySelector('[data-settings-category-panel=advanced] #debug-checkbox')?.dataset.setting).toBe('general.showDebug');
-        expect(page.querySelector('#advanced-checkbox').closest('[data-settings-category-panel]')?.dataset.settingsCategoryPanel).toBe('advanced');
+        expect(/** @type {HTMLInputElement|null} */ (page.querySelector('[data-settings-category-panel=advanced] #advanced-checkbox'))?.dataset.setting).toBe('general.showAdvanced');
+        expect(/** @type {HTMLInputElement|null} */ (page.querySelector('[data-settings-category-panel=advanced] #debug-checkbox'))?.dataset.setting).toBe('general.showDebug');
+        expect(/** @type {HTMLElement|null} */ (/** @type {HTMLInputElement} */ (page.querySelector('#advanced-checkbox')).closest('[data-settings-category-panel]'))?.dataset.settingsCategoryPanel).toBe('advanced');
         expect(page.querySelector('[data-settings-category-panel=advanced] a[href="/info.html"]')).not.toBeNull();
         expect(page.querySelector('.sidebar-bottom')).toBeNull();
         expect(page.querySelector('#popup-preview-frame')).not.toBeNull();

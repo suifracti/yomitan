@@ -34,25 +34,38 @@ test('explains saved video words, opens uncarded words for card selection, and r
     const events = [0, 24500].map((tStartMs) => ({tStartMs, dDurationMs: 4000, segs: [{utf8: sentence}]}));
     vi.stubGlobal('fetch', async () => ({ok: true, text: async () => JSON.stringify({events})}));
     let opened;
-    const open = vi.fn(async (/** @type {Range} */ range, /** @type {boolean|undefined} */ panel, /** @type {string|undefined} */ recordId) => {
-        opened = {text: range.toString(), panel, recordId, at: youtubeStudyContext.read(range)?.videoTime};
-    });
+    const open = vi.fn(
+        /**
+         * @param {Range} range
+         * @param {boolean|'audio'} [panel]
+         * @param {string} [recordId]
+         * @returns {Promise<void>}
+         */ async (range, panel, recordId) => {
+            opened = {text: range.toString(), panel, recordId, at: youtubeStudyContext.read(range)?.videoTime};
+        },
+    );
     youtubeStudyContext.openCard = open;
     const savedItems = [
         {id: '1'.repeat(32), word: 'successful', sentence, videoTime: 24, cards: 0, sense: {gloss: '成功的'}},
         {id: '2'.repeat(32), word: 'project', sentence, videoTime: 0, cards: 2},
         {id: '3'.repeat(32), word: 'successful', sentence, videoTime: 24, cards: 1, sense: {gloss: '有成效的'}},
     ];
-    const call = vi.fn(async (/** @type {string} */ action, /** @type {{cue?: {videoTime: number}}} */ data) => {
-        if (action === 'libraryVideoWords') {
-            const cue = data?.cue;
-            if (!cue) { return {items: savedItems}; }
-            const translation = ['项目要成功，团队得一起耐心投入。', '有成效的项目离不开全队耐心协作。'];
-            return {items: savedItems.filter(({videoTime}) => cue.videoTime === videoTime)
-                .map((item, i) => (cue.videoTime === 24 ? {...item, translation: translation[i]} : item))};
-        }
-        return {words: 2, cards: 2, openUrl: 'obsidian://open?vault=test&file=summary'};
-    });
+    const call = vi.fn(
+        /**
+         * @param {string} action
+         * @param {object & {cue?: {videoTime: number}}} [data]
+         * @returns {Promise<object>}
+         */ async (action, data) => {
+            if (action === 'libraryVideoWords') {
+                const cue = data?.cue;
+                if (!cue) { return {items: savedItems}; }
+                const translation = ['项目要成功，团队得一起耐心投入。', '有成效的项目离不开全队耐心协作。'];
+                return {items: savedItems.filter(({videoTime}) => cue.videoTime === videoTime)
+                    .map((item, i) => (cue.videoTime === 24 ? {...item, translation: translation[i]} : item))};
+            }
+            return {words: 2, cards: 2, openUrl: 'obsidian://open?vault=test&file=summary'};
+        },
+    );
     const reader = new YoutubeReader({prefs: {merge: false}, call});
     try {
         reader.rememberRequest('https://www.youtube.com/api/timedtext?v=abcdefghijk&lang=en'); reader.start();
@@ -83,7 +96,7 @@ test('explains saved video words, opens uncarded words for card selection, and r
         expect(call).toHaveBeenCalledWith('openPageLibrary', {mediaKey: 'youtube:abcdefghijk'});
         expect(savedPanel.textContent).toContain('还没制卡'); expect(savedPanel.textContent).toContain('已制 2 张卡');
         expect(savedPanel.textContent).not.toContain('—');
-        savedPanel.querySelector('[data-saved-card]').click(); await Promise.resolve();
+        /** @type {HTMLElement} */ (savedPanel.querySelector('[data-saved-card]')).click(); await Promise.resolve();
         expect(open).toHaveBeenCalledOnce();
         expect(opened).toEqual({text: 'successful', panel: true, at: 24.5, recordId: '1'.repeat(32)});
         expect(savedPanel.textContent).toContain('暂时没有：至少要有一个还在学的词出现在字幕里');
@@ -186,7 +199,7 @@ test('explains saved video words, opens uncarded words for card selection, and r
         words.click();
         await vi.waitFor(() => expect(savedPanel.querySelector('[data-listen-saved]')).not.toBeNull());
         await reader.writeSummary();
-        expect(savedPanel.querySelector('.r-summary').textContent).toContain('已保存 · 打开笔记 ↗');
+        expect(/** @type {HTMLElement} */ (savedPanel.querySelector('.r-summary')).textContent).toContain('已保存 · 打开笔记 ↗');
     } finally {
         // eslint-disable-next-line no-underscore-dangle
         reader._reset();
@@ -357,10 +370,18 @@ test('a library video handoff keeps the saved occurrence and can prepare a full 
         /** @type {HTMLButtonElement} */ (document.querySelector('[data-listen-play]')).click();
         expect(video.currentTime).toBe(25.5);
         const {youtubeStudyContext} = await import('../ext/js/study/youtube-study-context.js');
-        const open = vi.fn(async (/** @type {Range} */ range, /** @type {boolean|'audio'} */ panel, /** @type {string} */ recordId) => {
-            return {word: range.toString(), panel, recordId, at: youtubeStudyContext.read(range)?.videoTime};
-        });
-        youtubeStudyContext.openCard = open;
+        const open = vi.fn(
+            /**
+             * @param {Range} range
+             * @param {boolean|'audio'} [panel]
+             * @param {string} [recordId]
+             * @returns {Promise<object>}
+             */ async (range, panel, recordId) => {
+                return {word: range.toString(), panel, recordId, at: youtubeStudyContext.read(range)?.videoTime};
+            },
+        );
+        // The reader ignores the return value, but the test inspects it through the mock.
+        /** @type {{openCard: ((range: Range, panel?: boolean|'audio', recordId?: string) => Promise<unknown>)|null}} */ (youtubeStudyContext).openCard = open;
         reader.setPrefs({...reader.prefs, enabled: false});
         await request('openVideoListening', libraryPage, {id});
         reader.setPrefs({...reader.prefs, enabled: true});
