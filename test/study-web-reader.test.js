@@ -16,7 +16,7 @@
  */
 
 import {createHash} from 'node:crypto';
-import {afterAll, expect, test, vi} from 'vitest';
+import {afterAll, beforeEach, expect, test, vi} from 'vitest';
 import {builtinEnvironments} from 'vitest/environments';
 import {installReaderStorage} from './mocks/study-reader-storage.js';
 import {deferPromise} from '../ext/js/core/utilities.js';
@@ -25,6 +25,18 @@ import {StudyService} from '../ext/js/study/study-service.js';
 const html = '<!DOCTYPE html><html><head></head><body><main><video></video></main><div id="dock"></div><div id="layer"></div></body></html>';
 const environment = await builtinEnvironments.jsdom.setup(global, {jsdom: {html, url: 'https://course.example.org/watch?id=7&utm=x'}});
 afterAll(() => environment.teardown(global));
+
+// Readers and overlays normally live for the lifetime of the page. This suite
+// shares one DOM, so release each test's polling intervals before teardown.
+beforeEach(() => {
+    const intervals = vi.spyOn(/** @type {Window} */ (window), 'setInterval');
+    return () => {
+        for (const result of intervals.mock.results) {
+            if (result.type === 'return') { window.clearInterval(result.value); }
+        }
+        intervals.mockRestore();
+    };
+});
 vi.stubGlobal('ResizeObserver', class {
     /** */
     observe() {}
