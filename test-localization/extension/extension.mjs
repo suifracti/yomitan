@@ -63,9 +63,12 @@ export const test = base.extend({
                 context = await chromium.launchPersistentContext(join(root, 'profile'), {
                     executablePath: process.env.CHROMIUM_EXECUTABLE || chromium.executablePath(),
                     headless: false,
+                    // A simulated viewport can extend below the native surface.
+                    // Use real window bounds so resized extension iframes receive pointer events.
+                    viewport: null,
                     env: {...process.env, HOME: root, XDG_CONFIG_HOME: root},
                     args: [
-                        '--headless=new', '--disable-background-networking', '--disable-sync',
+                        '--headless=new', '--window-size=1660,1100', '--disable-background-networking', '--disable-sync',
                         '--proxy-server=http://127.0.0.1:1', '--proxy-bypass-list=<-loopback>',
                         `--disable-extensions-except=${ext}`, `--load-extension=${ext}`,
                     ],
