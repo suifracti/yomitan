@@ -134,6 +134,23 @@ describe('TextScanner Escape handler', () => {
 });
 
 describe('Escape during a lookup', () => {
+    test('a visible mini lookup follows a smaller viewport', () => {
+        const close = prepareStudyMini(/** @type {import('../ext/js/display/display.js').Display} */ (/** @type {unknown} */ ({})));
+        try {
+            document.dispatchEvent(new CustomEvent('study-mini-lookup', {detail: {query: 'first', entries: [], rect: {left: 500, bottom: 420, top: 400}}}));
+            const mini = /** @type {HTMLElement} */ (document.querySelector('.study-mini'));
+            expect(mini.style.left).toBe('500px');
+            vi.stubGlobal('innerWidth', 360);
+            vi.stubGlobal('innerHeight', 250);
+            window.dispatchEvent(new Event('resize'));
+            expect(Number.parseFloat(mini.style.left) + Number.parseFloat(mini.style.width)).toBeLessThanOrEqual(352);
+            expect(Number.parseFloat(mini.style.top)).toBeLessThanOrEqual(242);
+        } finally {
+            vi.unstubAllGlobals();
+            close();
+        }
+    });
+
     test('closing the mini panel discards a pending lookup but permits the next one', async () => {
         const scanner = createPopupScanner();
         const close = prepareStudyMini(/** @type {import('../ext/js/display/display.js').Display} */ (/** @type {unknown} */ ({})));
