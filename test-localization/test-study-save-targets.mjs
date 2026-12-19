@@ -74,6 +74,9 @@ test('Anki enabled: remember still saves only a note and binds later additions w
  assert.equal(h.calls.filter(p=>p.action==='librarySave').length,1);
  assert.equal(h.calls.some(p=>['cards','libraryCards','libraryDraftCommit','addNote'].includes(p.action)),false);
  assert.equal((await h.service.saveIntents()).length,0);
- await h.service.sync.learned(entry,{meaning:'later meaning',translation:'later translation',notes:''});
+ const update={meaning:'later meaning',translation:'later translation',notes:''};
+ await h.service.sync.learned(entry,update);
+ assert.equal((await h.service.sync.pending()).length,0);
+ await h.service.sync.learned({...entry,recordId:result.id},update);
  assert.equal((await h.service.sync.pending()).some(task=>task.id===id),true);
 });
