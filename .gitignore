@@ -49,3 +49,6 @@ __pycache__/
 
 # Local one-time companion acceptance grant (not a learning database)
 companion-app/acceptance-grant.json*
+
+# Per-checkout validation state
+/.ai-guard/live_gate.json

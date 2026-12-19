@@ -732,6 +732,29 @@ export default [
     },
     {
         files: [
+            'ext/data/study/word-glosses.json',
+            'ext/data/study/word-levels.json',
+        ],
+
+        // Match the compact separators used by tools/build_study_dictionary.py.
+        rules: {
+            '@stylistic/comma-spacing': ['error', {before: false, after: false}],
+            'jsonc/key-spacing': ['error', {beforeColon: false, afterColon: false}],
+        },
+    },
+    {
+        files: [
+            '.ai-guard.json',
+            '.ai-guard/live_gate.json',
+            'docs/问题台账.json',
+        ],
+
+        rules: {
+            'jsonc/indent': ['error', 1],
+        },
+    },
+    {
+        files: [
             '.vscode/launch.json',
         ],
 
