@@ -2750,6 +2750,9 @@ button.hotkey-list-item-enabled-button[data-scope-count='0'] {
 
 /* Media-specific styles */
 @media (max-width: 800px), (hover: none) and (max-width: 1100px) {
+    body:not(.sidebar-visible) .sidebar:hover {
+        max-width: 100%;
+    }
     .fab-container {
         visibility: visible;
     }
