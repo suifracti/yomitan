@@ -13,6 +13,9 @@ for (const realPackage of [false, true]) {
                 expect(result.gloss).toContain(result.enabled ? '学习' : '暂无中文释义');
             }
             expect(second.enabled).toBe(first.enabled);
+            if (realPackage && first.enabled) {
+                expect(installation.richStatus).toContain('已启用');
+            }
             // Y143 only covers the stale disabled entry. Import, launch and unrelated UI errors must fail.
             test.fail(true, 'Y143: stale dictionary settings disable the newly installed English dictionary');
             expect([first.enabled, second.enabled]).toEqual([true, true]);
