@@ -60,6 +60,7 @@ function makePageDom() {
     document.body.innerHTML = `
         <main>
             <p id="study-library-status"></p>
+            <section id="study-library-resume" hidden></section>
             <p id="study-library-today"></p>
             <button id="study-library-open-anki"></button>
             <button data-library-category="all" aria-pressed="true">全部</button>
@@ -104,6 +105,26 @@ describe('study library page', () => {
         await refreshToday();
         expect(line.textContent).toBe('今天的复习已完成');
         expect(line.querySelector('a')).toBeNull();
+    });
+
+    test('continue last uses the newest saved material and respects filters', async () => {
+        vi.resetModules();
+        makePageDom();
+        const entry = {word: 'care', sentence: 'Take care.', title: 'Practice', videoTime: 73.6, url: 'https://www.youtube.com/watch?v=abcdefghijk&t=1s'};
+        const video = {id: 'a'.repeat(32), vaultSaved: true, entry};
+        const items = [{...video, id: 'b'.repeat(32), learningState: 'favorite-only'}, video];
+        vi.stubGlobal('chrome', {runtime: {getURL: (/** @type {string} */ name) => `chrome-extension://test${name}`}, storage: {local: {get: async () => ({})}}});
+        mocks.applicationMain.mockImplementation(async (_enabled, callback) => callback(makeApplication()));
+        mocks.studyCall.mockImplementation(async (action) => (action === 'libraryList' ? {items, total: 2} : []));
+        await import('../ext/js/pages/study-library.js');
+        const resume = /** @type {HTMLElement} */ (document.getElementById('study-library-resume'));
+        await vi.waitFor(() => expect(resume.hidden).toBe(false));
+        expect(resume.textContent).toContain('Practice');
+        expect(resume.textContent).toContain('1:13');
+        expect(resume.querySelector('a')?.href).toContain('t=73s');
+        expect(resume.querySelector('a[href*="studyRecordId"]')?.getAttribute('href')).toContain(video.id);
+        /** @type {HTMLButtonElement} */ (document.querySelector('[data-library-category=linked]')).click();
+        expect(resume.hidden).toBe(true);
     });
 
     test('practices old translated word and sentence notes before normal paging', async () => {
