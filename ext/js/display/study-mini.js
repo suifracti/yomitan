@@ -31,7 +31,22 @@ export function prepareStudyMini(display) {
     let recentPanel = null;
     /** @type {?Range} */
     let selectedRange = null;
+    /** @type {import('study').MiniLookup['rect']} */
+    let anchor;
+    const position = () => {
+        if (!panel) { return; }
+        const rect = anchor;
+        const width = Math.min(280, Math.max(0, window.innerWidth - 16));
+        panel.style.width = `${width}px`;
+        const height = panel.getBoundingClientRect().height;
+        const left = Math.max(8, Math.min(rect?.left ?? 8, window.innerWidth - width - 8));
+        const below = (rect?.bottom ?? 40) + 6;
+        const top = Math.max(8, Math.min(below + height <= window.innerHeight - 8 ? below : (rect?.top ?? 40) - height - 6, window.innerHeight - height - 8));
+        panel.style.left = `${left}px`;
+        panel.style.top = `${top}px`;
+    };
     const close = () => {
+        window.removeEventListener('resize', position);
         if (panel) { recentPanel = panel; }
         panel?.remove();
         panel = null;
@@ -50,6 +65,8 @@ export function prepareStudyMini(display) {
             panel = recentPanel;
             recentPanel = null;
             d.body.append(panel);
+            position();
+            window.addEventListener('resize', position);
         } else { display.close(); }
         return true;
     };
@@ -98,6 +115,8 @@ export function prepareStudyMini(display) {
             panel.setAttribute('aria-label', '卡片内简短查词');
             d.body.append(panel);
         }
+        anchor = rect;
+        window.addEventListener('resize', position);
         panel.replaceChildren();
         const header = d.createElement('header');
         const word = d.createElement('strong');
@@ -136,14 +155,7 @@ export function prepareStudyMini(display) {
             body.append(row);
         }
         panel.append(header, body);
-        const width = Math.min(280, Math.max(0, window.innerWidth - 16));
-        panel.style.width = `${width}px`;
-        const height = panel.getBoundingClientRect().height;
-        const left = Math.max(8, Math.min(rect?.left ?? 8, window.innerWidth - width - 8));
-        const below = (rect?.bottom ?? 40) + 6;
-        const top = Math.max(8, Math.min(below + height <= window.innerHeight - 8 ? below : (rect?.top ?? 40) - height - 6, window.innerHeight - height - 8));
-        panel.style.left = `${left}px`;
-        panel.style.top = `${top}px`;
+        position();
         event.preventDefault(); // Frontend must not rebuild the main card.
     });
     return () => {
