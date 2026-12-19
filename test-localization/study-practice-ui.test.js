@@ -57,3 +57,45 @@ test('missing practiceCheck reports failure without affecting the draft or submi
     expect(root.querySelector('[data-study-card-front]').value).toContain('run');
     expect(calls.some(c => /libraryCardsAdd|rememberEntry/.test(c.action))).toBe(false);
 });
+
+test.each(['timeout', 'denied', 'missing host'])('save recovers after %s without replaying a late grant', async (reason) => {
+    vi.useFakeTimers();
+    try {
+        const calls = setup(false);
+        let grant;
+        chrome.permissions.contains = () => reason === 'timeout' ?
+            new Promise((resolve) => { grant = resolve; }) : Promise.resolve(reason === 'missing host');
+        const send = chrome.runtime.sendMessage;
+        let attempts = 0;
+        chrome.runtime.sendMessage = async (request) => {
+            if (request.studyAction !== 'rememberEntry') { return send(request); }
+            attempts++;
+            return {ok: false, error: '未连接本机翻译桥。'};
+        };
+        const root = card();
+        const save = root.querySelector('[data-study-save]');
+        save.click();
+        await vi.advanceTimersByTimeAsync(4500);
+        expect(save.disabled).toBe(false);
+        expect(root.querySelector('[data-study-add-card]').disabled).toBe(false);
+        const status = root.querySelector('.study-library-status');
+        expect(status.textContent).toContain('本机');
+        expect(status.querySelector('a')?.getAttribute('href')).toBe(reason === 'missing host' ? '/settings.html#advanced' : '/permissions.html');
+        grant?.(true);
+        await vi.advanceTimersByTimeAsync(50);
+        expect(calls.some(({action}) => action === 'libraryCardsAdd')).toBe(false);
+        expect(attempts).toBe(reason === 'missing host' ? 1 : 0);
+        expect(status.textContent).not.toContain('已保存');
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
+test('ungranted save leaves permission management clickable without a modal prompt', async () => {
+    setup(false);
+    chrome.permissions.request = vi.fn(async () => false);
+    const root = card();
+    root.querySelector('[data-study-save]').click();
+    await vi.waitFor(() => expect(root.querySelector('.study-library-status a')).not.toBeNull());
+    expect(chrome.permissions.request).not.toHaveBeenCalled();
+});

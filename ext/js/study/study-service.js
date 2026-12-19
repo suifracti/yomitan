@@ -646,7 +646,12 @@ export class StudyService {
             }
             return next;
         });
-        return await this.resumeSaveIntent(task);
+        try {
+            return await this.resumeSaveIntent(task);
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : '本次未完成保存。';
+            throw new Error(`${reason} 已排队，接上本机桥后可点「继续补齐」补交。`, {cause: error});
+        }
     }
 
     /**
