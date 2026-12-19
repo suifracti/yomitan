@@ -52,9 +52,15 @@ test.describe('S3 article to notes and cards', () => {
         await expect(library.locator('#study-library-list')).toContainText('Every morning I study a new language.');
         // The transient article popup may be dismissed when the library tab takes focus.
         // Continue from the saved record, including its original sentence and record ID.
+        await expect(library.locator('#study-library-status')).toContainText('已读取 1 / 1');
+        const record = await library.locator('#study-library-list [data-record-id]').first().getAttribute('data-record-id');
+        expect(record).toMatch(/^[a-f0-9]{32}$/);
         const opened = context.waitForEvent('page');
         await library.locator('#study-library-list .study-library-primary-action').click();
         const saved = await opened;
+        // Search initially renders the query, then replaces the editor after native read-back.
+        await expect(saved.locator('#study-context')).toHaveAttribute('data-study-record-id', record);
+        await expect(saved.locator('.sf-record-note-source').first()).toContainText('当前笔记');
         await expect(saved.locator('.study-source p').first()).toContainText('Every morning I study a new language.');
         expect(anki.notes).toHaveLength(0);
         await saved.locator('[data-study-add-card]').click();
