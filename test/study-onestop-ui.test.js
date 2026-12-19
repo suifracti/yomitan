@@ -49,6 +49,12 @@ test('custom menus keep native bindings and the player uses three submenus', asy
         const toggle = switchRow(input);
         /** @type {HTMLButtonElement} */ (toggle.querySelector('button')).click();
         expect(input.checked).toBe(true);
+        const label = document.createElement('label');
+        label.innerHTML = '<input type="checkbox"><span>黄色点线</span>学习中';
+        document.body.append(label);
+        const tier = switchRow(/** @type {HTMLInputElement} */ (label.firstElementChild));
+        expect(label.textContent).toBe('黄色点线学习中');
+        expect(tier.querySelector(':scope>span>span')?.textContent).toBe('黄色点线');
         const {YoutubeOverlay} = await import('../ext/js/study/youtube-overlay.js');
         const reader = /** @type {EventTarget & {updatePrefs: ReturnType<typeof vi.fn>, setOffset: ReturnType<typeof vi.fn>, offsetMs: number}} */ (new EventTarget());
         reader.updatePrefs = vi.fn();

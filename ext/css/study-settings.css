@@ -351,6 +351,11 @@ body.preview-sidebar-visible .preview-frame-container .preview-close {
 .word-mark-familiar {
     text-decoration: underline solid 1px rgb(63 140 90 / 28%);
 }
+.study-dictionary-status > a {
+    display: inline-block;
+    margin-inline-start: 12px;
+    margin-block: 4px;
+}
 .word-mark-tiers {
     margin: 4px 0;
     padding: 6px 10px;
