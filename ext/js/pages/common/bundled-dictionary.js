@@ -59,7 +59,7 @@ export async function prepareBundledDictionary(controller, container = document.
             `增强英语词典已安装，当前配置${enabled ? '已启用' : '未启用'}。`) :
             '增强英语词典未安装。查词结果中的“ECDICT 英汉词典”是旧版，不包含已恢复的英文解释、词形等字段。';
         if (duplicate) { label.textContent += ' 两份 ECDICT 同时启用，点击去除重复即可；旧数据保留。'; }
-        button.hidden = Boolean(installed && installed.importSuccess !== false && enabled && !duplicate);
+        button.hidden = installed?.importSuccess === false || Boolean(installed && enabled && !duplicate);
         return installed;
     };
     /** @param {boolean} explicit */
@@ -75,9 +75,15 @@ export async function prepareBundledDictionary(controller, container = document.
                         const response = await fetch(chrome.runtime.getURL('/data/study/ecdict.zip'));
                         if (!response.ok) { throw new Error('内置词典文件读取失败'); }
                         const archive = await response.arrayBuffer();
+                        let phase = 0;
                         return await new DictionaryWorker().importDictionary(archive, {
                             prefixWildcardsSupported: false, yomitanVersion: chrome.runtime.getManifest().version,
-                        }, null);
+                        }, ({nextStep, index, count}) => {
+                            if (nextStep) { ++phase; }
+                            const stage = ['准备', '读取词典', '读取索引', '校验词条', '写入词条'][phase] ?? '完成校验';
+                            const percent = count > 0 ? ` ${Math.min(100, Math.round(index / count * 100))}%` : '';
+                            label.textContent = `正在初始化增强英语词典：${stage}${percent}。请保持此页面打开。`;
+                        });
                     },
                     enable: async (summary) => {
                         const full = await controller.getOptionsFull();
@@ -106,7 +112,11 @@ export async function prepareBundledDictionary(controller, container = document.
                 await refresh();
             });
         } catch (error) {
-            label.textContent = `初始化未完成：${error instanceof Error ? error.message : String(error)}。可以重试；未删除任何现有词典。`;
+            // A failed worker can leave an unfinished summary. A second import would be refused.
+            const installed = await refresh().catch(() => null);
+            if (installed?.importSuccess === false) { return; }
+            const reason = (error instanceof Error ? error.message : String(error)).replace(/[。.]+$/u, '');
+            label.textContent = `初始化未完成：${reason}。${installed ? '' : '可以重试；'}未删除任何现有词典。`;
         } finally {
             button.disabled = false;
         }
