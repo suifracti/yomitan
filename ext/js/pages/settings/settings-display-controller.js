@@ -164,9 +164,6 @@ export class SettingsDisplayController {
         const element = /** @type {HTMLElement} */ (e.currentTarget);
         const action = element.dataset.action;
         switch (action) {
-            case 'toggle-sidebar':
-                document.body.classList.toggle('sidebar-visible');
-                break;
             case 'toggle-preview-sidebar':
                 document.body.classList.toggle('preview-sidebar-visible');
                 break;

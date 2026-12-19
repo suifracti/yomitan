@@ -174,3 +174,24 @@ describe('unified settings navigation', () => {
         expect(page.querySelector('#open-popup-preview')).not.toBeNull();
     });
 });
+
+test('the settings menu closes on Escape or reselecting the current category', () => {
+    const root = makeNavigationRoot();
+    const toggle = document.createElement('button');
+    toggle.dataset.action = 'toggle-sidebar';
+    root.prepend(toggle);
+    const nav = prepareSettingsNavigation(root);
+    try {
+        expect(toggle.getAttribute('aria-label')).toBe('设置分类');
+        toggle.click();
+        expect(toggle.getAttribute('aria-expanded')).toBe('true');
+        window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(toggle);
+        toggle.click();
+        root.querySelector('a')?.click();
+        expect(document.body.classList.contains('sidebar-visible')).toBe(false);
+    } finally { nav.dispose(); }
+    toggle.click();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+});

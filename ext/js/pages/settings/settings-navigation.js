@@ -69,6 +69,31 @@ export function prepareSettingsNavigation(root = document) {
     const panels = /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[data-settings-category-panel]')]);
     const documentRoot = root.ownerDocument || document;
     const links = /** @type {HTMLAnchorElement[]} */ ([...documentRoot.querySelectorAll('[data-settings-category-link]')]);
+    const menu = documentRoot.querySelector('button[data-action="toggle-sidebar"]');
+    const narrow = window.matchMedia?.('(max-width: 800px), (hover: none) and (max-width: 1100px)');
+    /** @param {boolean} open */
+    const setOpen = (open) => {
+        documentRoot.body.classList.toggle('sidebar-visible', open);
+        menu?.setAttribute('aria-expanded', String(open));
+    };
+    const toggle = () => { setOpen(menu?.getAttribute('aria-expanded') !== 'true'); };
+    const close = () => { setOpen(false); };
+    /** @param {KeyboardEvent} event */
+    const escape = (event) => {
+        if (event.key !== 'Escape' || menu?.getAttribute('aria-expanded') !== 'true') { return; }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        close();
+        if (menu instanceof HTMLElement) { menu.focus(); }
+    };
+    if (menu) {
+        menu.setAttribute('aria-label', '设置分类');
+        close();
+        menu.addEventListener('click', toggle);
+        for (const link of links) { link.addEventListener('click', close); }
+        window.addEventListener('keydown', escape, true);
+        narrow?.addEventListener('change', close);
+    }
     /** @type {?ReturnType<typeof resolveSettingsCategory>} */
     let activeCategory = null;
     const update = () => {
@@ -104,13 +129,23 @@ export function prepareSettingsNavigation(root = document) {
         }
         return category;
     };
-    const onHashChange = () => { update(); };
+    const onHashChange = () => {
+        close(); update();
+    };
     window.addEventListener('hashchange', onHashChange);
     update();
 
     const state = {
         update,
-        dispose: () => { window.removeEventListener('hashchange', onHashChange); initializedRoots.delete(root); },
+        dispose: () => {
+            window.removeEventListener('hashchange', onHashChange);
+            window.removeEventListener('keydown', escape, true);
+            narrow?.removeEventListener('change', close);
+            menu?.removeEventListener('click', toggle);
+            for (const link of links) { link.removeEventListener('click', close); }
+            close();
+            initializedRoots.delete(root);
+        },
     };
     initializedRoots.set(root, state);
     return state;
