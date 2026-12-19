@@ -178,6 +178,22 @@ class SenseTests(AutoSyncTests):
         return self.library.handle({'action': 'librarySave', 'makeCard': False,
             'entry': {'word': word, 'sentence': sentence, 'meaning': '跑', 'url': 'https://example.test/learn', **extra}})
 
+    def test_explicit_lemma_groups_new_contexts_without_rewriting_legacy_notes(self):
+        old = self.save_word('remembered', 'I remembered the way.')
+        legacy = self.vault / old['path']
+        before = legacy.read_bytes()
+        first = self.save_word('remembered', 'He remembered her name.', lemma='remember', groupByLemma=True, meaning='记得，' + '牢牢记住' * 12)
+        second = self.save_word('remember', 'I remember the path.')
+        self.assertNotEqual(first['id'], second['id'])
+        self.assertEqual(first['path'], second['path'])
+        self.assertNotEqual(first['path'], old['path'])
+        doc = (self.vault / first['path']).read_text()
+        self.assertIn('# remember\n', doc)
+        self.assertIn(r'remember\#1 · 记得，' + '牢牢记住' * 12, doc)
+        self.assertEqual(legacy.read_bytes(), before)
+        self.assertEqual(self.library.locate(first['id']).read(first['id'])[0]['entry']['word'], 'remembered')
+        self.assertEqual(self.library.locate(second['id']).read(second['id'])[0]['entry']['word'], 'remember')
+
     def test_new_senses_are_idempotent_and_old_notes_are_not_migrated(self):
         old = self.save_word()
         path = self.vault / old['path']

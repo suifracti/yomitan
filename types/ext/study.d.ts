@@ -70,6 +70,7 @@ export type LibraryEntry = {
     subtitleSource?: SubtitleSourceV1;
     language?: string;
     lemma?: string;
+    groupByLemma?: boolean;
     reading?: string;
     dictionaryNotes?: string;
     dictionaryTranslation?: string;

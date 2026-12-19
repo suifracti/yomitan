@@ -43,7 +43,7 @@ def word_contexts(self, content):
             ident = record['id']
             if (start < previous_end or not re.fullmatch(r'[a-f0-9]{32}', ident) or
                     ident != opening or ident != closing or ident in contexts or
-                    record['entry']['word'].casefold() != metadata['word'].casefold() or
+                    not self.matches_document(record['entry'], metadata['word']) or
                     record['entry'].get('language', 'en') != self.language or
                     raw != self.metadata(record)):
                 raise ValueError('语境元数据不一致，停止自动覆盖。')

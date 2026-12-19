@@ -82,3 +82,26 @@ export function findFormExample(texts, form) {
     }
     return '';
 }
+
+/**
+ * Trust a single explicit base on the matching entry. A word with its own
+ * competing inflections (e.g. saw, sawed, sawing) can be a separate word.
+ * @param {?Element} entry
+ * @param {string} word
+ * @param {string} term
+ * @returns {string}
+ */
+export function dictionaryFormLemma(entry, word, term) {
+    if (!entry || !/^[a-z]+$/i.test(word) || word.toLowerCase() !== term.toLowerCase()) { return term; }
+    const bases = new Set();
+    for (const row of entry.querySelectorAll('[data-study-meta-role="forms"] .study-form-item')) {
+        const label = row.querySelector('.study-form-label')?.textContent?.trim();
+        const value = row.querySelector('strong')?.textContent?.trim().toLowerCase() ?? '';
+        if (label === '原形：' && /^[a-z]+$/.test(value)) {
+            bases.add(value);
+        } else if (value !== word.toLowerCase()) {
+            return term;
+        }
+    }
+    return bases.size === 1 ? [...bases][0] : term;
+}

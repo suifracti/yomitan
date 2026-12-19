@@ -129,7 +129,7 @@ def subtitle_identity(v):
 
 
 def normalize_entry(value):
-    if not isinstance(value, dict) or set(value) - (set(FIELDS) | {'videoTime', 'language', 'lemma', 'reading', 'dictionaryNotes', 'dictionaryTranslation', 'subtitleSource', 'sense', 'kind', 'baseWord'}):
+    if not isinstance(value, dict) or set(value) - (set(FIELDS) | {'videoTime', 'language', 'lemma', 'reading', 'dictionaryNotes', 'dictionaryTranslation', 'subtitleSource', 'sense', 'kind', 'baseWord', 'groupByLemma'}):
         raise ValueError('学习记录不接受额外字段或文件路径。')
     result = {k: text(value.get(k, ''), n, k in ('word', 'sentence')) for k, n in FIELDS.items()}
     lang = language(value.get('language', 'en'))
@@ -138,6 +138,11 @@ def normalize_entry(value):
     for key, limit in [('lemma', 128), ('reading', 128), ('dictionaryNotes', 4000), ('dictionaryTranslation', 4000)]:
         if key in value:
             result[key] = text(value[key], limit)
+    if 'groupByLemma' in value:
+        if (value['groupByLemma'] is not True or lang != 'en' or value.get('kind')
+                or not re.fullmatch('[a-zA-Z]+', result['word']) or not re.fullmatch('[a-zA-Z]+', result.get('lemma', ''))):
+            raise ValueError('请核对词典中的单词和原形。')
+        result['groupByLemma'] = True
     if 'sense' in value:
         sense = value['sense']
         if not isinstance(sense, dict) or set(sense) != {'key', 'gloss'}:
@@ -633,7 +638,7 @@ class StudyLibrary:
             grouped = list(self.records.glob('*--w' + word_id + '.md'))
             if len(grouped) > 1:
                 raise ValueError('同一个单词存在多篇文档，请先人工确认。')
-            label = re.sub(r'[\\/:*?"<>|\x00-\x1f]', ' ', entry['word'].casefold()[:48]).strip(' .') or '学习记录'
+            label = re.sub(r'[\\/:*?"<>|\x00-\x1f]', ' ', self.group_word(entry).casefold()[:48]).strip(' .') or '学习记录'
             p = grouped[0] if grouped else self.records / (label + '--w' + word_id + '.md')
         elif entry:
             label = ' · '.join(filter(None, [entry['word'][:24], entry['title'][:24]]))
@@ -644,17 +649,29 @@ class StudyLibrary:
         self.check_path(p)
         return p
 
+    def group_word(self, entry):
+        # A legacy lemma can describe one sense of an ambiguous surface (e.g. saw).
+        if (self.language == 'en' and entry.get('groupByLemma') is True and not entry.get('kind')
+                and re.fullmatch('[a-zA-Z]+', entry['word']) and re.fullmatch('[a-zA-Z]+', entry.get('lemma') or '')):
+            return entry['lemma']
+        return entry['word']
+
+    def matches_document(self, entry, word):
+        # Pre-existing documents may be named after the original spelling.
+        return word.casefold() in (entry['word'].casefold(), self.group_word(entry).casefold())
+
     def word_id(self, entry):
-        return word_group_id(self.language, entry['word'])
+        return word_group_id(self.language, self.group_word(entry))
 
     def metadata(self, record):
         return json.dumps(record, ensure_ascii=True, separators=(',', ':')).replace('<', '\\u003c').replace('>', '\\u003e')
 
     def word_header(self, entry):
-        metadata = {'word': entry['word'], 'language': self.language}
-        return (f'---\ntype: english-study-word\nword: {json.dumps(entry["word"], ensure_ascii=False)}\n'
+        word = self.group_word(entry)
+        metadata = {'word': word, 'language': self.language}
+        return (f'---\ntype: english-study-word\nword: {json.dumps(word, ensure_ascii=False)}\n'
                 f'language: {self.language}\nword_id: {self.word_id(entry)}\n---\n'
-                f'<!-- english-study-word-v1:{self.metadata(metadata)} -->\n\n# {safe_markdown(entry["word"])}\n\n')
+                f'<!-- english-study-word-v1:{self.metadata(metadata)} -->\n\n# {safe_markdown(word)}\n\n')
 
     def context_block(self, record, body):
         return (f'<!-- english-study-context-v1:{self.metadata(record)} -->\n' + body +
@@ -672,7 +689,7 @@ class StudyLibrary:
         for match in re.finditer(pattern, content, re.M | re.S):
             record = json.loads(match[1])
             ident = record['id']
-            if (ident != match[3] or ident in contexts or record['entry']['word'].casefold() != metadata['word'].casefold()
+            if (ident != match[3] or ident in contexts or not self.matches_document(record['entry'], metadata['word'])
                     or record['entry'].get('language', 'en') != self.language or match[1] != self.metadata(record)):
                 raise ValueError('语境元数据不一致，停止自动覆盖。')
             contexts[ident] = (record, match[2], hashlib.sha256(match[0].encode()).hexdigest(), match.span())
@@ -743,7 +760,8 @@ class StudyLibrary:
             if p.exists():
                 content = self.file_content(p)
                 contexts = self.word_contexts(content)
-                if next(iter(contexts.values()))[0]['entry']['word'].casefold() != record['entry']['word'].casefold():
+                header = json.loads(re.search(r'^<!-- english-study-word-v1:(.+) -->$', content, re.M)[1])
+                if not self.matches_document(record['entry'], header['word']):
                     raise ValueError('已有同名单词文档的词面不同，不会覆盖。')
                 context = contexts.get(record['id'])
                 if expected is None:
@@ -1233,7 +1251,7 @@ class StudyLibrary:
                                  '；轨道：' + safe_markdown(c['trackName']) + ' [' + str(c['trackIndex']) + ']；语言：' + c['language'] + '\n')
                     if e.get('sense') or self.group_words:
                         from study_senses import sense_key, gloss
-                        body += f'\n{heading} 义项\n\n' + paragraph(sense_key(e) + ' · ' + (gloss(e) or '默认义项，尚未细分')) + '\n\n' + source_line(e)
+                        body += f'\n{heading} 义项\n\n' + paragraph(sense_key(e) + ' · ' + (gloss(e, full=True) or '默认义项，尚未细分')) + '\n\n' + source_line(e)
                     if e.get('kind') == 'expression':
                         linked = getattr(self, 'base_word_link', '')
                         label = safe_markdown(e['baseWord'])

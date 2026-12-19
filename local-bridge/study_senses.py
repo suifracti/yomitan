@@ -56,13 +56,13 @@ def recall_round(rows):
     return first + repeat[:5 - len(first)]
 
 
-def gloss(entry):
+def gloss(entry, *, full=False):
     value = entry.get('sense', {}).get('gloss') or entry.get('meaning', '')
     value = re.sub(r'^词典简释[^：]*：|^本句含义[：:]?', '', value).strip().split('\n')[0]
     # Hover payloads never include an English sentence or a note/source excerpt.
     if not re.search(r'[\u3400-\u9fff]', value) or re.search(r'https?://|[。！？!?]', value):
         return ''
-    return value[:40]
+    return value if full else value[:40]
 
 
 def normalize_action(p):
