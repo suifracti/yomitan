@@ -6,7 +6,14 @@ test.use({native: true});
 test('a restart offers the saved sentence and its original article', async ({installation}) => {
     await enableDictionary(installation);
     const popup = await articlePopup(installation);
-    await popup.locator('[data-study-save=note]').click();
+    // The iframe grows after the heading mounts. Wait for the real pointer
+    // to reach the button inside it before issuing the single save click.
+    const save = popup.locator('[data-study-save=note]');
+    await expect.poll(async () => {
+        await save.hover();
+        return save.evaluate((button) => button.matches(':hover'));
+    }, {timeout: 5000}).toBe(true);
+    await save.click();
     await expect(popup.locator('.study-library-status')).toContainText('笔记已保存');
     const {context, origin} = await installation.restart();
     const library = await context.newPage();
